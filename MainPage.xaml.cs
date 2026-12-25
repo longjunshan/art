@@ -1,23 +1,99 @@
-﻿namespace Art;
+using Art.Models;
+using Microsoft.Maui.Controls.Shapes;
+
+namespace Art;
 
 public partial class MainPage : ContentPage
 {
-	int count = 0;
+	readonly SudokuGrid grid = new();
+	readonly Border[] keys = new Border[SudokuGrid.Size];
+	int? selectedDigit;
 
 	public MainPage()
 	{
 		InitializeComponent();
+		GridView.Drawable = new SudokuGridDrawable(grid);
+
+		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
+			AddKey(digit);
+
+		Refresh();
 	}
 
-	private void OnCounterClicked(object? sender, EventArgs e)
+	void AddKey(int digit)
 	{
-		count++;
+		var key = new Border
+		{
+			StrokeThickness = 0,
+			StrokeShape = new RoundRectangle { CornerRadius = 6 },
+			Content = new Label
+			{
+				Text = digit.ToString(),
+				TextColor = Color.FromArgb("#5AABB5"),
+				FontFamily = "OpenSansSemibold",
+				FontSize = 28,
+				HorizontalOptions = LayoutOptions.Center,
+				VerticalOptions = LayoutOptions.Center
+			}
+		};
 
-		if (count == 1)
-			CounterBtn.Text = $"Clicked {count} time";
-		else
-			CounterBtn.Text = $"Clicked {count} times";
+		var tap = new TapGestureRecognizer();
+		tap.Tapped += (_, _) =>
+		{
+			selectedDigit = digit;
+			Refresh();
+		};
+		key.GestureRecognizers.Add(tap);
 
-		SemanticScreenReader.Announce(CounterBtn.Text);
+		keys[digit - 1] = key;
+		Keypad.Add(key, (digit - 1) % 3, (digit - 1) / 3);
+	}
+
+	void OnCellTapped(object? sender, TappedEventArgs e)
+	{
+		var cell = CellAt(e);
+		if (selectedDigit is not int digit || cell.Value is not null)
+			return;
+
+		if (!cell.Candidates.Remove(digit))
+			cell.Candidates.Add(digit);
+		Refresh();
+	}
+
+	void OnCellDoubleTapped(object? sender, TappedEventArgs e)
+	{
+		if (selectedDigit is not int digit)
+			return;
+
+		var cell = CellAt(e);
+		cell.Value = cell.Value == digit ? null : digit;
+		cell.Candidates.Clear();
+		Refresh();
+	}
+
+	SudokuCell CellAt(TappedEventArgs e)
+	{
+		var position = e.GetPosition(GridView)!.Value;
+		var cellSize = GridView.Width / SudokuGrid.Size;
+		var row = Math.Clamp((int)(position.Y / cellSize), 0, SudokuGrid.Size - 1);
+		var column = Math.Clamp((int)(position.X / cellSize), 0, SudokuGrid.Size - 1);
+		return grid.Cells[row, column];
+	}
+
+	void Refresh()
+	{
+		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
+			keys[digit - 1].BackgroundColor = Color.FromArgb(digit == selectedDigit ? "#D3D2D5" : "#EFEFEF");
+
+		GridView.Invalidate();
+	}
+
+	void OnSizeChanged(object? sender, EventArgs e)
+	{
+		// The keypad is 70% as wide as the grid.
+		var container = (View)sender!;
+		var gridSize = Math.Max(0, Math.Min(container.Height, (container.Width - 8) / 1.7));
+		GridView.WidthRequest = GridView.HeightRequest = gridSize;
+		Keypad.WidthRequest = Keypad.HeightRequest = gridSize * 0.7;
 	}
 }
