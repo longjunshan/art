@@ -14,9 +14,33 @@
             <Grid x:Name="Keypad"
                   VerticalOptions="End"
                   ColumnDefinitions="*,*,*"
-                  RowDefinitions="*,*,*"
+                  RowDefinitions="*,*,*,*"
                   ColumnSpacing="4"
-                  RowSpacing="4" />
+                  RowSpacing="4">
+                <Grid.Resources>
+                    <Style x:Key="ActionKey" TargetType="Border">
+                        <Setter Property="BackgroundColor" Value="#CCE7EA" />
+                        <Setter Property="StrokeThickness" Value="0" />
+                        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+                    </Style>
+                </Grid.Resources>
+
+                <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Afficher tous les candidats">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnFillCandidatesTapped" />
+                    </Border.GestureRecognizers>
+                    <Image Source="candidates.png" WidthRequest="40" HeightRequest="40" />
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Demander une astuce">
+                    <Image Source="hint.png" WidthRequest="40" HeightRequest="40" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler le dernier coup">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnUndoTapped" />
+                    </Border.GestureRecognizers>
+                    <Image Source="undo.png" WidthRequest="40" HeightRequest="40" />
+                </Border>
+            </Grid>
         </HorizontalStackLayout>
     </Grid>
 

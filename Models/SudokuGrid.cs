@@ -4,6 +4,8 @@ public class SudokuGrid
 {
 	public const int Size = 9;
 
+	readonly Stack<(int? Value, int[] Candidates)[]> history = new();
+
 	/// <summary>
 	/// The cells, indexed by zero-based row and column.
 	/// </summary>
@@ -32,20 +34,100 @@ public class SudokuGrid
 	}
 
 	/// <summary>
+	/// Adds a candidate to a cell, or removes it if it is already there.
+	/// </summary>
+	public void ToggleCandidate(int row, int column, int digit)
+	{
+		SaveState();
+		var candidates = Cells[row, column].Candidates;
+		if (!candidates.Remove(digit))
+			candidates.Add(digit);
+	}
+
+	/// <summary>
+	/// Sets the value of a cell and removes it from the candidates of the same row, column and box.
+	/// Erases the value if the cell already holds this digit.
+	/// </summary>
+	public void ToggleValue(int row, int column, int digit)
+	{
+		SaveState();
+		var cell = Cells[row, column];
+		cell.Candidates.Clear();
+		if (cell.Value == digit)
+		{
+			cell.Value = null;
+			return;
+		}
+
+		cell.Value = digit;
+		for (var otherRow = 0; otherRow < Size; otherRow++)
+		{
+			for (var otherColumn = 0; otherColumn < Size; otherColumn++)
+			{
+				if (ShareUnit(row, column, otherRow, otherColumn))
+					Cells[otherRow, otherColumn].Candidates.Remove(digit);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Fills every empty cell with the digits missing from its row, column and box.
+	/// </summary>
+	public void FillCandidates()
+	{
+		SaveState();
+		for (var row = 0; row < Size; row++)
+		{
+			for (var column = 0; column < Size; column++)
+			{
+				var cell = Cells[row, column];
+				cell.Candidates.Clear();
+				if (cell.Value is not null)
+					continue;
+
+				for (var digit = 1; digit <= Size; digit++)
+				{
+					if (!IsUsedByPeer(row, column, digit))
+						cell.Candidates.Add(digit);
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// Reverts the last change, if any.
+	/// </summary>
+	public void Undo()
+	{
+		if (!history.TryPop(out var state))
+			return;
+
+		for (var i = 0; i < Cells.Length; i++)
+		{
+			var cell = Cells[i / Size, i % Size];
+			cell.Value = state[i].Value;
+			cell.Candidates.Clear();
+			cell.Candidates.UnionWith(state[i].Candidates);
+		}
+	}
+
+	void SaveState() =>
+		history.Push(Cells.Cast<SudokuCell>().Select(cell => (cell.Value, cell.Candidates.ToArray())).ToArray());
+
+	/// <summary>
 	/// Whether another cell of the same row, column or box holds the same value.
 	/// </summary>
-	public bool HasConflict(int row, int column)
-	{
-		var value = Cells[row, column].Value;
-		if (value is null)
-			return false;
+	public bool HasConflict(int row, int column) =>
+		Cells[row, column].Value is int value && IsUsedByPeer(row, column, value);
 
+	bool IsUsedByPeer(int row, int column, int digit)
+	{
 		for (var otherRow = 0; otherRow < Size; otherRow++)
 		{
 			for (var otherColumn = 0; otherColumn < Size; otherColumn++)
 			{
 				if ((otherRow, otherColumn) != (row, column)
-					&& Cells[otherRow, otherColumn].Value == value
+					&& Cells[otherRow, otherColumn].Value == digit
 					&& ShareUnit(row, column, otherRow, otherColumn))
 					return true;
 			}

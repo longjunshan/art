@@ -8,6 +8,7 @@ public partial class MainPage : ContentPage
 	readonly SudokuGrid grid = new();
 	readonly Border[] keys = new Border[SudokuGrid.Size];
 	readonly SudokuGridDrawable drawable;
+	SudokuCell? toggledCell;
 
 	public MainPage(Puzzle puzzle)
 	{
@@ -48,39 +49,58 @@ public partial class MainPage : ContentPage
 		key.GestureRecognizers.Add(tap);
 
 		keys[digit - 1] = key;
-		Keypad.Add(key, (digit - 1) % 3, (digit - 1) / 3);
+		Keypad.Add(key, (digit - 1) % 3, (digit - 1) / 3 + 1);
+	}
+
+	void OnFillCandidatesTapped(object? sender, TappedEventArgs e)
+	{
+		grid.FillCandidates();
+		Refresh();
+	}
+
+	void OnUndoTapped(object? sender, TappedEventArgs e)
+	{
+		grid.Undo();
+		Refresh();
 	}
 
 	void OnCellTapped(object? sender, TappedEventArgs e)
 	{
-		var cell = SelectCell(e);
+		var (row, column) = SelectCell(e);
+		var cell = grid.Cells[row, column];
+		toggledCell = null;
 		if (drawable.SelectedDigit is int digit && cell.Value is null)
 		{
-			if (!cell.Candidates.Remove(digit))
-				cell.Candidates.Add(digit);
+			grid.ToggleCandidate(row, column, digit);
+			toggledCell = cell;
 		}
 		Refresh();
 	}
 
 	void OnCellDoubleTapped(object? sender, TappedEventArgs e)
 	{
-		var cell = SelectCell(e);
+		var (row, column) = SelectCell(e);
+		var cell = grid.Cells[row, column];
 		if (drawable.SelectedDigit is int digit && !cell.IsGiven)
 		{
-			cell.Value = cell.Value == digit ? null : digit;
-			cell.Candidates.Clear();
+			// The first click of the double-click has already toggled a candidate: revert it,
+			// so that the whole double-click counts as a single change.
+			if (toggledCell == cell)
+				grid.Undo();
+			toggledCell = null;
+			grid.ToggleValue(row, column, digit);
 		}
 		Refresh();
 	}
 
-	SudokuCell SelectCell(TappedEventArgs e)
+	(int Row, int Column) SelectCell(TappedEventArgs e)
 	{
 		var position = e.GetPosition(GridView)!.Value;
 		var cellSize = GridView.Width / SudokuGrid.Size;
 		var row = Math.Clamp((int)(position.Y / cellSize), 0, SudokuGrid.Size - 1);
 		var column = Math.Clamp((int)(position.X / cellSize), 0, SudokuGrid.Size - 1);
 		drawable.SelectedCell = (row, column);
-		return grid.Cells[row, column];
+		return (row, column);
 	}
 
 	void Refresh()
@@ -93,10 +113,11 @@ public partial class MainPage : ContentPage
 
 	void OnSizeChanged(object? sender, EventArgs e)
 	{
-		// The keypad is 70% as wide as the grid.
+		// The keypad is 70% as wide as the grid, with 3 columns and 4 rows of square keys.
 		var container = (View)sender!;
 		var gridSize = Math.Max(0, Math.Min(container.Height, (container.Width - 8) / 1.7));
 		GridView.WidthRequest = GridView.HeightRequest = gridSize;
-		Keypad.WidthRequest = Keypad.HeightRequest = gridSize * 0.7;
+		Keypad.WidthRequest = gridSize * 0.7;
+		Keypad.HeightRequest = Keypad.WidthRequest * 4 / 3;
 	}
 }
