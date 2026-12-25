@@ -1,0 +1,33 @@
+<ContentPage x:Class="Art.NewGamePage"
+             Title="Nouvelle partie">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="0,24" Spacing="32">
+
+            <VerticalStackLayout x:Name="DifficultyButtons" Padding="32,0" Spacing="12">
+                <Label Text="Difficulté" FontSize="16" TextColor="{StaticResource Gray400}" HorizontalOptions="Center" />
+                <Button Text="Facile" CommandParameter="easy" Clicked="OnDifficultyClicked" />
+                <Button Text="Moyen" CommandParameter="medium" Clicked="OnDifficultyClicked" />
+                <Button Text="Difficile" CommandParameter="hard" Clicked="OnDifficultyClicked" />
+                <Button Text="Expert" CommandParameter="expert" Clicked="OnDifficultyClicked" />
+                <Button Text="Extrême" CommandParameter="extreme" Clicked="OnDifficultyClicked" />
+                <Button Text="Diabolique" CommandParameter="diabolical" Clicked="OnDifficultyClicked" />
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Gray100}" />
+
+            <VerticalStackLayout Padding="32,0" Spacing="12">
+                <Label Text="Ou entrez un identifiant de puzzle" FontSize="16" TextColor="{StaticResource Gray400}" HorizontalOptions="Center" />
+                <Entry x:Name="IdentifierEntry"
+                       Placeholder="Identifiant"
+                       Keyboard="Numeric"
+                       FontSize="18"
+                       TextChanged="OnIdentifierChanged"
+                       Completed="OnLoadClicked" />
+                <Button x:Name="LoadButton" Text="Charger le puzzle" IsEnabled="False" Clicked="OnLoadClicked" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

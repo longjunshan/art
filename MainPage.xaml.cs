@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Art.Models;
 using Microsoft.Maui.Controls.Shapes;
 
@@ -10,23 +9,16 @@ public partial class MainPage : ContentPage
 	readonly Border[] keys = new Border[SudokuGrid.Size];
 	readonly SudokuGridDrawable drawable;
 
-	public MainPage()
+	public MainPage(Puzzle puzzle)
 	{
 		InitializeComponent();
+		Title = $"Puzzle {puzzle.Id}";
+		grid.Load(puzzle.Values);
 		GridView.Drawable = drawable = new SudokuGridDrawable(grid);
 
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
 			AddKey(digit);
 
-		Refresh();
-		LoadPuzzle();
-	}
-
-	async void LoadPuzzle()
-	{
-		using var stream = await FileSystem.OpenAppPackageFileAsync("puzzles.json");
-		var puzzles = await JsonSerializer.DeserializeAsync<Puzzle[]>(stream, JsonSerializerOptions.Web);
-		grid.Load(puzzles![0].Values);
 		Refresh();
 	}
 

@@ -1,7 +1,6 @@
 <ContentPage x:Class="Art.MainPage"
              BackgroundColor="White"
-             Padding="20"
-             Shell.NavBarIsVisible="False">
+             Padding="20">
 
     <Grid SizeChanged="OnSizeChanged">
         <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">

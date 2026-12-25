@@ -4,8 +4,8 @@
     Title="Art">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Title="Nouvelle partie"
+        ContentTemplate="{DataTemplate local:NewGamePage}"
+        Route="NewGamePage" />
 
 </Shell>
