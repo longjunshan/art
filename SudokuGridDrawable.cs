@@ -5,6 +5,7 @@ namespace Art;
 public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 {
 	static readonly Color SelectedDigitColor = Color.FromArgb("#CCE7EA");
+	static readonly Color ErrorColor = Color.FromArgb("#D32F2F");
 
 	public int? SelectedDigit { get; set; }
 
@@ -20,7 +21,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 			{
 				canvas.FillColor = BackgroundOf(row, column);
 				canvas.FillRectangle(column * cellSize, row * cellSize, cellSize, cellSize);
-				DrawCell(canvas, grid.Cells[row, column], column * cellSize, row * cellSize, cellSize);
+				DrawCell(canvas, row, column, cellSize);
 			}
 		}
 
@@ -44,22 +45,27 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 			return SelectedDigitColor;
 
 		if (SelectedCell is var (selectedRow, selectedColumn)
-			&& (row == selectedRow
-				|| column == selectedColumn
-				|| (row / 3 == selectedRow / 3 && column / 3 == selectedColumn / 3)))
+			&& SudokuGrid.ShareUnit(row, column, selectedRow, selectedColumn))
 			return Color.FromArgb("#EEF7F9");
 
 		return Colors.White;
 	}
 
-	void DrawCell(ICanvas canvas, SudokuCell cell, float x, float y, float size)
+	void DrawCell(ICanvas canvas, int row, int column, float size)
 	{
+		var cell = grid.Cells[row, column];
+		var x = column * size;
+		var y = row * size;
+
 		if (cell.Value is int value)
 		{
+			var hasConflict = grid.HasConflict(row, column);
 			canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
-			canvas.FontColor = Color.FromArgb("#282828");
+			canvas.FontColor = hasConflict ? ErrorColor : Color.FromArgb("#282828");
 			canvas.FontSize = size * 0.43f;
 			canvas.DrawString(value.ToString(), x, y, size, size, HorizontalAlignment.Center, VerticalAlignment.Center);
+			if (hasConflict)
+				DrawErrorCross(canvas, x, y, size);
 			return;
 		}
 
@@ -78,6 +84,20 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 			}
 			canvas.DrawString(digit.ToString(), candidateX, candidateY, candidateSize, candidateSize, HorizontalAlignment.Center, VerticalAlignment.Center);
 		}
+	}
+
+	static void DrawErrorCross(ICanvas canvas, float x, float y, float size)
+	{
+		// Small cross in the top right corner of the cell.
+		var left = x + size * 0.76f;
+		var right = x + size * 0.9f;
+		var top = y + size * 0.1f;
+		var bottom = y + size * 0.24f;
+
+		canvas.StrokeColor = ErrorColor;
+		canvas.StrokeSize = size * 0.04f;
+		canvas.DrawLine(left, top, right, bottom);
+		canvas.DrawLine(left, bottom, right, top);
 	}
 
 	static void DrawLines(ICanvas canvas, float position, float length)
