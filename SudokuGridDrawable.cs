@@ -4,13 +4,25 @@ namespace Art;
 
 public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 {
+	static readonly Color SelectedDigitColor = Color.FromArgb("#CCE7EA");
+
+	public int? SelectedDigit { get; set; }
+
+	public (int Row, int Column)? SelectedCell { get; set; }
+
 	public void Draw(ICanvas canvas, RectF dirtyRect)
 	{
 		var cellSize = dirtyRect.Width / SudokuGrid.Size;
 
 		for (var row = 0; row < SudokuGrid.Size; row++)
+		{
 			for (var column = 0; column < SudokuGrid.Size; column++)
+			{
+				canvas.FillColor = BackgroundOf(row, column);
+				canvas.FillRectangle(column * cellSize, row * cellSize, cellSize, cellSize);
 				DrawCell(canvas, grid.Cells[row, column], column * cellSize, row * cellSize, cellSize);
+			}
+		}
 
 		canvas.StrokeColor = Color.FromArgb("#BABABA");
 		canvas.StrokeSize = 1;
@@ -26,7 +38,21 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 		}
 	}
 
-	static void DrawCell(ICanvas canvas, SudokuCell cell, float x, float y, float size)
+	Color BackgroundOf(int row, int column)
+	{
+		if (SelectedDigit is not null && grid.Cells[row, column].Value == SelectedDigit)
+			return SelectedDigitColor;
+
+		if (SelectedCell is var (selectedRow, selectedColumn)
+			&& (row == selectedRow
+				|| column == selectedColumn
+				|| (row / 3 == selectedRow / 3 && column / 3 == selectedColumn / 3)))
+			return Color.FromArgb("#EEF7F9");
+
+		return Colors.White;
+	}
+
+	void DrawCell(ICanvas canvas, SudokuCell cell, float x, float y, float size)
 	{
 		if (cell.Value is int value)
 		{
@@ -45,6 +71,11 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 		{
 			var candidateX = x + (digit - 1) % 3 * candidateSize;
 			var candidateY = y + (digit - 1) / 3 * candidateSize;
+			if (digit == SelectedDigit)
+			{
+				canvas.FillColor = SelectedDigitColor;
+				canvas.FillRectangle(candidateX, candidateY, candidateSize, candidateSize);
+			}
 			canvas.DrawString(digit.ToString(), candidateX, candidateY, candidateSize, candidateSize, HorizontalAlignment.Center, VerticalAlignment.Center);
 		}
 	}

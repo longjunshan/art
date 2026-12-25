@@ -7,12 +7,12 @@ public partial class MainPage : ContentPage
 {
 	readonly SudokuGrid grid = new();
 	readonly Border[] keys = new Border[SudokuGrid.Size];
-	int? selectedDigit;
+	readonly SudokuGridDrawable drawable;
 
 	public MainPage()
 	{
 		InitializeComponent();
-		GridView.Drawable = new SudokuGridDrawable(grid);
+		GridView.Drawable = drawable = new SudokuGridDrawable(grid);
 
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
 			AddKey(digit);
@@ -40,7 +40,7 @@ public partial class MainPage : ContentPage
 		var tap = new TapGestureRecognizer();
 		tap.Tapped += (_, _) =>
 		{
-			selectedDigit = digit;
+			drawable.SelectedDigit = digit;
 			Refresh();
 		};
 		key.GestureRecognizers.Add(tap);
@@ -51,39 +51,40 @@ public partial class MainPage : ContentPage
 
 	void OnCellTapped(object? sender, TappedEventArgs e)
 	{
-		var cell = CellAt(e);
-		if (selectedDigit is not int digit || cell.Value is not null)
-			return;
-
-		if (!cell.Candidates.Remove(digit))
-			cell.Candidates.Add(digit);
+		var cell = SelectCell(e);
+		if (drawable.SelectedDigit is int digit && cell.Value is null)
+		{
+			if (!cell.Candidates.Remove(digit))
+				cell.Candidates.Add(digit);
+		}
 		Refresh();
 	}
 
 	void OnCellDoubleTapped(object? sender, TappedEventArgs e)
 	{
-		if (selectedDigit is not int digit)
-			return;
-
-		var cell = CellAt(e);
-		cell.Value = cell.Value == digit ? null : digit;
-		cell.Candidates.Clear();
+		var cell = SelectCell(e);
+		if (drawable.SelectedDigit is int digit)
+		{
+			cell.Value = cell.Value == digit ? null : digit;
+			cell.Candidates.Clear();
+		}
 		Refresh();
 	}
 
-	SudokuCell CellAt(TappedEventArgs e)
+	SudokuCell SelectCell(TappedEventArgs e)
 	{
 		var position = e.GetPosition(GridView)!.Value;
 		var cellSize = GridView.Width / SudokuGrid.Size;
 		var row = Math.Clamp((int)(position.Y / cellSize), 0, SudokuGrid.Size - 1);
 		var column = Math.Clamp((int)(position.X / cellSize), 0, SudokuGrid.Size - 1);
+		drawable.SelectedCell = (row, column);
 		return grid.Cells[row, column];
 	}
 
 	void Refresh()
 	{
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
-			keys[digit - 1].BackgroundColor = Color.FromArgb(digit == selectedDigit ? "#D3D2D5" : "#EFEFEF");
+			keys[digit - 1].BackgroundColor = Color.FromArgb(digit == drawable.SelectedDigit ? "#D3D2D5" : "#EFEFEF");
 
 		GridView.Invalidate();
 	}
