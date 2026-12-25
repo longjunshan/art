@@ -17,6 +17,21 @@ public class SudokuGrid
 	}
 
 	/// <summary>
+	/// Fills the grid from the 81 digits of a puzzle, with 0 for the empty cells.
+	/// </summary>
+	public void Load(string values)
+	{
+		for (var i = 0; i < Cells.Length; i++)
+		{
+			var digit = values[i] - '0';
+			var cell = Cells[i / Size, i % Size];
+			cell.Value = digit == 0 ? null : digit;
+			cell.IsGiven = digit != 0;
+			cell.Candidates.Clear();
+		}
+	}
+
+	/// <summary>
 	/// Whether another cell of the same row, column or box holds the same value.
 	/// </summary>
 	public bool HasConflict(int row, int column)

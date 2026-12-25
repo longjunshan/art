@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Art.Models;
 using Microsoft.Maui.Controls.Shapes;
 
@@ -17,6 +18,15 @@ public partial class MainPage : ContentPage
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
 			AddKey(digit);
 
+		Refresh();
+		LoadPuzzle();
+	}
+
+	async void LoadPuzzle()
+	{
+		using var stream = await FileSystem.OpenAppPackageFileAsync("puzzles.json");
+		var puzzles = await JsonSerializer.DeserializeAsync<Puzzle[]>(stream, JsonSerializerOptions.Web);
+		grid.Load(puzzles![0].Values);
 		Refresh();
 	}
 
@@ -63,7 +73,7 @@ public partial class MainPage : ContentPage
 	void OnCellDoubleTapped(object? sender, TappedEventArgs e)
 	{
 		var cell = SelectCell(e);
-		if (drawable.SelectedDigit is int digit)
+		if (drawable.SelectedDigit is int digit && !cell.IsGiven)
 		{
 			cell.Value = cell.Value == digit ? null : digit;
 			cell.Candidates.Clear();
