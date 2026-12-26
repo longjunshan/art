@@ -1,13 +1,17 @@
 using Art.Models;
 
-namespace Art.Solving;
+namespace Art.Solving.Techniques;
 
 /// <summary>
 /// A digit restricted to the intersection of a box with a row or a column.
 /// </summary>
-public static class Intersections
+public class LockedCandidates : ITechnique
 {
-	public static IEnumerable<Step> Find(SudokuGrid grid)
+	public string Name => "Candidats verrouillés";
+
+	public TechniqueLevel Level => TechniqueLevel.LockedCandidates;
+
+	public IEnumerable<Step> FindSteps(SudokuGrid grid)
 	{
 		foreach (var unit in Unit.All)
 		{
@@ -23,7 +27,7 @@ public static class Intersections
 					if (eliminations.Length == 0)
 						continue;
 
-					yield return new Step("Candidats verrouillés",
+					yield return new Step(Name,
 						$"Dans {unit.Name}, le {digit} se trouve forcément dans {other.Name}. On peut le retirer ailleurs dans {other.Name}.")
 					{
 						Cells = [.. unit.Cells.Union(other.Cells)],

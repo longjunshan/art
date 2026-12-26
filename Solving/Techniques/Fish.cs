@@ -1,19 +1,21 @@
 using Art.Models;
 
-namespace Art.Solving;
+namespace Art.Solving.Techniques;
 
 /// <summary>
-/// X-Wing, Swordfish and Jellyfish: a digit that occupies the same columns in as many rows, or the reverse.
+/// A digit that occupies the same columns in as many rows, or the reverse: X-Wing, Swordfish or Jellyfish.
 /// </summary>
-public static class Fish
+public class Fish(string name, TechniqueLevel level, int size) : ITechnique
 {
-	static readonly string[] Names = ["", "", "X-Wing", "Swordfish", "Jellyfish"];
+	public string Name => name;
 
-	public static IEnumerable<Step> Find(SudokuGrid grid, int size) =>
-		Find(grid, size, Unit.Rows, Unit.Columns, "lignes", "colonnes")
-			.Concat(Find(grid, size, Unit.Columns, Unit.Rows, "colonnes", "lignes"));
+	public TechniqueLevel Level => level;
 
-	static IEnumerable<Step> Find(SudokuGrid grid, int size, Unit[] units, Unit[] crossUnits, string unitName, string crossName)
+	public IEnumerable<Step> FindSteps(SudokuGrid grid) =>
+		FindSteps(grid, Unit.Rows, Unit.Columns, "lignes", "colonnes")
+			.Concat(FindSteps(grid, Unit.Columns, Unit.Rows, "colonnes", "lignes"));
+
+	IEnumerable<Step> FindSteps(SudokuGrid grid, Unit[] units, Unit[] crossUnits, string unitName, string crossName)
 	{
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
 		{
@@ -30,7 +32,7 @@ public static class Fish
 				if (eliminations.Length == 0)
 					continue;
 
-				yield return new Step(Names[size],
+				yield return new Step(Name,
 					$"Dans les {unitName} {combination.Select(i => i + 1).ToText()}, le {digit} n'est possible que dans les {crossName} {crossIndexes.Select(i => i + 1).ToText()}. On peut le retirer ailleurs dans ces {crossName}.")
 				{
 					Cells = [.. combination.SelectMany(i => units[i].Cells).Union(crossIndexes.SelectMany(i => crossUnits[i].Cells))],

@@ -34,7 +34,8 @@ public class GeneratorTests
 		var grid = new SudokuGrid();
 		grid.Load(values);
 		grid.FillCandidates();
-		while (Solver.FindEasiestStep(grid, hardestTechnique) is var (_, step))
+		var techniques = Solver.Techniques.Where(technique => technique.Level <= hardestTechnique).ToArray();
+		while (Solver.FindFirstStep(grid, techniques) is var (_, step))
 			grid.Apply(step);
 		return grid.IsSolved;
 	}

@@ -74,12 +74,13 @@ public static class Generator
 		grid.Load(values);
 		grid.FillCandidates();
 
+		var techniques = Solver.Techniques.Where(technique => technique.Level <= difficulty.HardestTechnique).ToArray();
 		var levels = new List<TechniqueLevel>();
 		while (!grid.IsSolved)
 		{
-			if (Solver.FindEasiestStep(grid, difficulty.HardestTechnique) is not var (level, step))
+			if (Solver.FindFirstStep(grid, techniques) is not var (technique, step))
 				return false;
-			levels.Add(level);
+			levels.Add(technique.Level);
 			grid.Apply(step);
 		}
 

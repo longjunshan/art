@@ -1,7 +1,15 @@
+using Art.Models;
+
 namespace Art.Solving;
 
 static class Extensions
 {
+	/// <summary>
+	/// Returns every candidate of the cells.
+	/// </summary>
+	public static IEnumerable<Candidate> CandidatesOf(this SudokuGrid grid, IEnumerable<Position> cells) =>
+		cells.SelectMany(cell => grid[cell].Candidates.Select(digit => new Candidate(cell, digit)));
+
 	/// <summary>
 	/// Returns every way to choose the given number of items.
 	/// </summary>

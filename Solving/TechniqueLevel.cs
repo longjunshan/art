@@ -31,7 +31,12 @@ public enum TechniqueLevel
 	Chains,
 
 	/// <summary>
-	/// Chains without a recognizable shape. They are only used for hints, never required by a generated puzzle.
+	/// XY-Chain.
 	/// </summary>
-	OtherChains
+	LongChains,
+
+	/// <summary>
+	/// Techniques too rare or without a recognizable shape: never required by a generated puzzle.
+	/// </summary>
+	HintsOnly
 }

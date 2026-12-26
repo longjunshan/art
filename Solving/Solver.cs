@@ -1,4 +1,5 @@
 using Art.Models;
+using Art.Solving.Techniques;
 
 namespace Art.Solving;
 
@@ -10,47 +11,55 @@ public static class Solver
 	/// <summary>
 	/// The techniques, from the easiest to the hardest.
 	/// </summary>
-	static readonly (TechniqueLevel Level, Func<SudokuGrid, IEnumerable<Step>> Find)[] Techniques =
+	public static ITechnique[] Techniques { get; } =
 	[
-		(TechniqueLevel.Singles, Singles.FindNaked),
-		(TechniqueLevel.Singles, Singles.FindHidden),
-		(TechniqueLevel.LockedCandidates, Intersections.Find),
-		(TechniqueLevel.Subsets, grid => Subsets.FindNaked(grid, 2)),
-		(TechniqueLevel.Subsets, grid => Subsets.FindHidden(grid, 2)),
-		(TechniqueLevel.Subsets, grid => Subsets.FindNaked(grid, 3)),
-		(TechniqueLevel.Subsets, grid => Subsets.FindHidden(grid, 3)),
-		(TechniqueLevel.Patterns, grid => Fish.Find(grid, 2)),
-		(TechniqueLevel.Patterns, grid => Chains.FindNamed(grid, 4, 4)),
-		(TechniqueLevel.Chains, grid => Chains.FindNamed(grid, 5, 6)),
-		(TechniqueLevel.Chains, grid => Fish.Find(grid, 3)),
-		(TechniqueLevel.Chains, grid => Subsets.FindNaked(grid, 4)),
-		(TechniqueLevel.Chains, grid => Subsets.FindHidden(grid, 4)),
-		(TechniqueLevel.Chains, grid => Fish.Find(grid, 4)),
-		(TechniqueLevel.OtherChains, grid => Chains.Find(grid, 4, 6))
+		new NakedSingle(),
+		new HiddenSingle(),
+		new LockedCandidates(),
+		new NakedSubset("Paire nue", TechniqueLevel.Subsets, 2),
+		new HiddenSubset("Paire cachée", TechniqueLevel.Subsets, 2),
+		new NakedSubset("Triplet nu", TechniqueLevel.Subsets, 3),
+		new HiddenSubset("Triplet caché", TechniqueLevel.Subsets, 3),
+		new Fish("X-Wing", TechniqueLevel.Patterns, 2),
+		new Skyscraper(),
+		new TwoStringKite(),
+		new TurbotFish(),
+		new XYWing(),
+		new WWing(),
+		new XChain(),
+		new Fish("Swordfish", TechniqueLevel.Chains, 3),
+		new NakedSubset("Quadruplet nu", TechniqueLevel.HintsOnly, 4),
+		new HiddenSubset("Quadruplet caché", TechniqueLevel.HintsOnly, 4),
+		new Fish("Jellyfish", TechniqueLevel.Chains, 4),
+		new UnnamedChain(4, 6)
 	];
 
 	/// <summary>
-	/// Returns the possible steps, easiest first. Steps that bring nothing more than easier ones are left out,
-	/// and long chains are only there when nothing else is possible.
+	/// The techniques to try when the others find nothing.
+	/// </summary>
+	public static ITechnique[] LastResortTechniques { get; } = [new XYChain(), new UnnamedChain(7, 10)];
+
+	/// <summary>
+	/// Returns the possible steps, easiest first. Steps that bring nothing more than easier ones are left out.
 	/// </summary>
 	public static Step[] FindSteps(SudokuGrid grid)
 	{
 		if (FindCorrection(grid) is Step correction)
 			return [correction];
 
-		var steps = WithoutRepeats(Techniques.SelectMany(technique => technique.Find(grid)));
-		return steps.Length > 0 ? steps : WithoutRepeats(Chains.Find(grid, 7, 10));
+		var steps = WithoutRepeats(Techniques.SelectMany(technique => technique.FindSteps(grid)));
+		return steps.Length > 0 ? steps : WithoutRepeats(LastResortTechniques.SelectMany(technique => technique.FindSteps(grid)));
 	}
 
 	/// <summary>
-	/// Returns the first step found with the techniques up to the given level, or null if there is none.
+	/// Returns the first step found with the given techniques, or null if there is none.
 	/// </summary>
-	public static (TechniqueLevel Level, Step Step)? FindEasiestStep(SudokuGrid grid, TechniqueLevel maxLevel)
+	public static (ITechnique Technique, Step Step)? FindFirstStep(SudokuGrid grid, IEnumerable<ITechnique> techniques)
 	{
-		foreach (var (level, find) in Techniques.TakeWhile(technique => technique.Level <= maxLevel))
+		foreach (var technique in techniques)
 		{
-			if (find(grid).FirstOrDefault() is Step step)
-				return (level, step);
+			if (technique.FindSteps(grid).FirstOrDefault() is Step step)
+				return (technique, step);
 		}
 		return null;
 	}
