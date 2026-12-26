@@ -1,6 +1,6 @@
 using Art.Models;
 
-namespace Art;
+namespace Art.Drawing;
 
 /// <summary>
 /// Converts between the cells of the grid and their place on the screen.

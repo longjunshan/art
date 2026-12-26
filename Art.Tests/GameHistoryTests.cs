@@ -8,15 +8,12 @@ public sealed class GameHistoryTests : IDisposable
 {
 	static readonly DateOnly Today = new(2026, 12, 26);
 
-	readonly string folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+	readonly TestClock clock = new(Today);
+	readonly string folder = Directory.CreateTempSubdirectory().FullName;
 
 	string FilePath => Path.Combine(folder, "games.json");
 
-	public void Dispose()
-	{
-		if (Directory.Exists(folder))
-			Directory.Delete(folder, recursive: true);
-	}
+	public void Dispose() => Directory.Delete(folder, recursive: true);
 
 	[Fact]
 	public void GamesAreKeptInTheFile()
@@ -24,9 +21,9 @@ public sealed class GameHistoryTests : IDisposable
 		var game = Game.Create("Expert", Puzzles.Easy);
 		game.Candidates = "12,3";
 		game.IsCompleted = true;
-		new GameHistory(FilePath).Save(game, Today);
+		LoadHistory().Save(game);
 
-		var savedGame = Assert.Single(new GameHistory(FilePath).Games);
+		var savedGame = Assert.Single(LoadHistory().Games);
 
 		Assert.Equal("Expert", savedGame.Name);
 		Assert.Equal(Puzzles.Easy, savedGame.Puzzle);
@@ -39,13 +36,13 @@ public sealed class GameHistoryTests : IDisposable
 	[Fact]
 	public void PlayTimeIsKeptInTheFile()
 	{
-		var history = new GameHistory(FilePath);
+		var history = LoadHistory();
 		var game = Game.Create("Expert", Puzzles.Easy);
-		history.Save(game, Today);
+		history.Save(game);
 		game.PlayTime = new TimeSpan(1, 2, 3);
 		history.SaveIfStarted(game);
 
-		var savedGame = Assert.Single(new GameHistory(FilePath).Games);
+		var savedGame = Assert.Single(LoadHistory().Games);
 
 		Assert.Equal(new TimeSpan(1, 2, 3), savedGame.PlayTime);
 		Assert.Equal([Today], savedGame.PlayedDays);
@@ -54,7 +51,7 @@ public sealed class GameHistoryTests : IDisposable
 	[Fact]
 	public void PlayTimeOfAGameWithoutMovesIsNotSaved()
 	{
-		var history = new GameHistory(FilePath);
+		var history = LoadHistory();
 		history.SaveIfStarted(Game.Create("Expert", Puzzles.Easy));
 
 		Assert.Empty(history.Games);
@@ -66,9 +63,9 @@ public sealed class GameHistoryTests : IDisposable
 	{
 		var game = Game.Create("Expert", Puzzles.Easy);
 		(game.PlayTime, game.HintCost, game.Score) = (new TimeSpan(0, 12, 34), 30, 650);
-		new GameHistory(FilePath).Save(game, Today);
+		LoadHistory().Save(game);
 
-		var savedGame = Assert.Single(new GameHistory(FilePath).Games);
+		var savedGame = Assert.Single(LoadHistory().Games);
 
 		Assert.Equal(30, savedGame.HintCost);
 		Assert.Equal(650, savedGame.Score);
@@ -78,12 +75,11 @@ public sealed class GameHistoryTests : IDisposable
 	[Fact]
 	public void GamesSavedBeforeTheClockCanStillBeRead()
 	{
-		Directory.CreateDirectory(folder);
 		File.WriteAllText(FilePath, $$"""
 			[{"Difficulty":"Expert","Values":"{{Puzzles.Easy}}","Digits":"{{Puzzles.Easy}}","Candidates":"","IsCompleted":true,"PlayedDays":["2026-12-26"]}]
 			""");
 
-		var game = Assert.Single(new GameHistory(FilePath).Games);
+		var game = Assert.Single(LoadHistory().Games);
 
 		Assert.True(game.IsCompleted);
 		Assert.False(game.HasPlayTime);
@@ -107,11 +103,13 @@ public sealed class GameHistoryTests : IDisposable
 	[Fact]
 	public void GameIsListedOnEveryDayItWasPlayed()
 	{
-		var history = new GameHistory(FilePath);
+		var history = LoadHistory();
 		var game = Game.Create("Facile", Puzzles.Easy);
-		history.Save(game, Today.AddDays(-1));
-		history.Save(game, Today);
-		history.Save(game, Today);
+		foreach (var day in new[] { Today.AddDays(-1), Today, Today })
+		{
+			clock.Today = day;
+			history.Save(game);
+		}
 
 		Assert.Same(game, Assert.Single(history.PlayedOn(Today)));
 		Assert.Same(game, Assert.Single(history.PlayedOn(Today.AddDays(-1))));
@@ -146,11 +144,15 @@ public sealed class GameHistoryTests : IDisposable
 	[InlineData(2, -1, -2)]
 	public void StreakCountsConsecutiveDays(int expected, params int[] days)
 	{
-		var history = new GameHistory(FilePath);
+		var history = LoadHistory();
 		foreach (var day in days)
-			history.Save(Game.Create("Facile", Puzzles.Easy), Today.AddDays(day));
+		{
+			clock.Today = Today.AddDays(day);
+			history.Save(Game.Create("Facile", Puzzles.Easy));
+		}
+		clock.Today = Today;
 
-		Assert.Equal(expected, history.GetStreak(Today));
+		Assert.Equal(expected, history.GetStreak());
 	}
 
 	[Fact]
@@ -183,4 +185,6 @@ public sealed class GameHistoryTests : IDisposable
 		Assert.Equal(game.Digits, grid.Digits);
 		Assert.Equal(game.Candidates, grid.Candidates);
 	}
+
+	GameHistory LoadHistory() => new(FilePath, clock);
 }

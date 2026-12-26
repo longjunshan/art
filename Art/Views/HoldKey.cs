@@ -1,6 +1,7 @@
 using System.Diagnostics;
+using Art.Drawing;
 
-namespace Art;
+namespace Art.Views;
 
 /// <summary>
 /// The background of a key that can be tapped or held. It fills with red while it is held,
@@ -82,7 +83,7 @@ public class HoldKey : GraphicsView, IDrawable
 		if (progress <= 0 || !CanBeHeld)
 			return;
 
-		canvas.FillColor = Color.FromArgb("#E57373");
+		canvas.FillColor = Palette.Warning;
 		canvas.FillRectangle(0, 0, dirtyRect.Width * Math.Min(progress, 1), dirtyRect.Height);
 	}
 }

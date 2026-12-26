@@ -1,47 +1,56 @@
+using Art.Drawing;
 using Art.Generation;
 using Art.History;
 
-namespace Art;
+namespace Art.Pages;
 
 /// <summary>
 /// Shows the days when the player has played, and the games of the selected day.
 /// </summary>
 public partial class HistoryPage : ContentPage
 {
-	readonly HistoryDrawable drawable = new();
+	readonly GameHistory history = App.GameHistory;
+	readonly HistoryDrawable chart = new();
 
 	public HistoryPage()
 	{
 		InitializeComponent();
-		Chart.Drawable = drawable;
-		drawable.SelectedDay = DateOnly.FromDateTime(DateTime.Now);
+		chart.SelectedDay = history.Today;
+		Chart.Drawable = chart;
 	}
 
 	protected override void OnAppearing()
 	{
 		base.OnAppearing();
-		Refresh();
+		ShowChart();
+		ShowStreak();
+		ShowGames();
 	}
 
-	void Refresh()
+	void ShowChart()
 	{
-		drawable.Today = DateOnly.FromDateTime(DateTime.Now);
-		drawable.GameCounts = App.GameHistory.Games.SelectMany(game => game.PlayedDays).CountBy(day => day).ToDictionary();
+		chart.Today = history.Today;
+		chart.GameCounts = history.CountGamesByDay();
 		Chart.Invalidate();
+	}
 
-		StreakLabel.Text = App.GameHistory.GetStreak(drawable.Today) switch
+	void ShowStreak() =>
+		StreakLabel.Text = history.GetStreak() switch
 		{
 			0 => "Jouez aujourd'hui pour commencer une série",
 			1 => "Série en cours : 1 jour",
 			var streak => $"Série en cours : {streak} jours d'affilée"
 		};
 
-		var games = App.GameHistory.PlayedOn(drawable.SelectedDay);
+	void ShowGames()
+	{
+		var games = history.PlayedOn(chart.SelectedDay);
 
 		// The list is emptied first: otherwise, it would keep showing the old status of a game that has just been completed.
 		BindableLayout.SetItemsSource(GameList, null);
 		BindableLayout.SetItemsSource(GameList, games);
-		var day = drawable.SelectedDay.ToString("dddd d MMMM yyyy", AppCulture.French);
+
+		var day = chart.SelectedDay.ToString("dddd d MMMM yyyy", AppCulture.French);
 		DayLabel.Text = games.Length switch
 		{
 			0 => $"Aucune partie le {day}",
@@ -52,11 +61,12 @@ public partial class HistoryPage : ContentPage
 
 	void OnChartTapped(object? sender, TappedEventArgs e)
 	{
-		if (drawable.DayAt(e.GetPosition(Chart)!.Value, Chart.Width) is not DateOnly day)
+		if (chart.DayAt(e.GetPosition(Chart)!.Value, Chart.Width) is not DateOnly day)
 			return;
 
-		drawable.SelectedDay = day;
-		Refresh();
+		chart.SelectedDay = day;
+		Chart.Invalidate();
+		ShowGames();
 	}
 
 	async void OnGameTapped(object? sender, TappedEventArgs e)
@@ -65,15 +75,15 @@ public partial class HistoryPage : ContentPage
 
 		// The puzzles entered by the player have no difficulty.
 		var difficulty = Difficulty.All.FirstOrDefault(difficulty => difficulty.Name == game.Name);
-		await Navigation.PushAsync(new MainPage(game.ResumeOrRestart(), difficulty));
+		await Navigation.PushAsync(new GamePage(game.ResumeOrRestart(), difficulty));
 	}
 
 	void OnChartSizeChanged(object? sender, EventArgs e)
 	{
 		// The days are big enough to be touched on a phone, where the year has to be scrolled.
-		var pitch = DeviceInfo.Idiom == DeviceIdiom.Phone ? 24 : Math.Clamp(ChartScroll.Width / HistoryDrawable.WeekCount, 14, 28);
-		Chart.WidthRequest = pitch * HistoryDrawable.WeekCount;
-		Chart.HeightRequest = HistoryDrawable.HeaderHeight + pitch * 7;
+		var daySize = DeviceInfo.Idiom == DeviceIdiom.Phone ? 24 : Math.Clamp(ChartScroll.Width / HistoryDrawable.WeekCount, 14, 28);
+		Chart.WidthRequest = daySize * HistoryDrawable.WeekCount;
+		Chart.HeightRequest = HistoryDrawable.HeaderHeight + daySize * HistoryDrawable.DaysPerWeek;
 		Dispatcher.Dispatch(async () => await ChartScroll.ScrollToAsync(Chart, ScrollToPosition.End, animated: false));
 	}
 }

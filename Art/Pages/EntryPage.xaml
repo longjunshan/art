@@ -1,5 +1,4 @@
-<ContentPage x:Class="Art.EntryPage"
-             xmlns:local="clr-namespace:Art"
+<ContentPage x:Class="Art.Pages.EntryPage"
              Title="Saisir une grille"
              Padding="{OnIdiom 20, Phone='0,8'}"
              SafeAreaEdges="Container">
@@ -9,34 +8,39 @@
     </Shell.TitleView>
 
     <Grid SizeChanged="OnSizeChanged">
-        <StackLayout x:Name="EntryLayout" HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
-            <local:BoardView x:Name="GridView" CellTapped="OnCellTapped" />
+        <StackLayout x:Name="EntryLayout" HorizontalOptions="Center" VerticalOptions="Center">
 
-            <Grid x:Name="Keypad"
-                  VerticalOptions="End"
-                  ColumnDefinitions="*,*,*"
-                  RowDefinitions="*,*,*,*"
-                  ColumnSpacing="4"
-                  RowSpacing="4">
+            <BoardView x:Name="Board" CellTapped="OnCellTapped" />
+
+            <Keypad x:Name="Keypad" VerticalOptions="End" DigitTapped="OnDigitTapped">
                 <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Tout effacer">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnClearTapped" />
                     </Border.GestureRecognizers>
-                    <Image Source="clear.png" WidthRequest="40" HeightRequest="40" />
+                    <Image Source="clear.png" Style="{StaticResource ActionIcon}" />
                 </Border>
-                <Border Grid.Column="1" Style="{StaticResource ActionKey}" BackgroundColor="{StaticResource Primary}" ToolTipProperties.Text="Vérifier la grille et commencer la partie">
+                <Border Grid.Column="1"
+                        Style="{StaticResource ActionKey}"
+                        BackgroundColor="{x:Static Palette.Primary}"
+                        ToolTipProperties.Text="Vérifier la grille et commencer la partie">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnPlayTapped" />
                     </Border.GestureRecognizers>
-                    <Label Text="Jouer" FontFamily="OpenSansSemibold" FontSize="18" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Label Text="Jouer"
+                           FontFamily="{x:Static AppFonts.SemiboldFamily}"
+                           FontSize="18"
+                           TextColor="White"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler la dernière saisie">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnUndoTapped" />
                     </Border.GestureRecognizers>
-                    <Image Source="undo.png" WidthRequest="40" HeightRequest="40" />
+                    <Image Source="undo.png" Style="{StaticResource ActionIcon}" />
                 </Border>
-            </Grid>
+            </Keypad>
+
         </StackLayout>
     </Grid>
 

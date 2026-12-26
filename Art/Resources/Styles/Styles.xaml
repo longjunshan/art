@@ -12,17 +12,17 @@
     </Style>
 
     <Style TargetType="ActivityIndicator">
-        <Setter Property="Color" Value="{StaticResource Primary}" />
+        <Setter Property="Color" Value="{x:Static Palette.Primary}" />
     </Style>
 
     <Style TargetType="Label">
         <Setter Property="TextColor" Value="Black" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontFamily" Value="{x:Static AppFonts.RegularFamily}" />
         <Setter Property="FontSize" Value="14" />
     </Style>
 
     <Style TargetType="Label" x:Key="PageTitle">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontFamily" Value="{x:Static AppFonts.SemiboldFamily}" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="HorizontalOptions" Value="{OnPlatform Center, Android=Start}" />
         <Setter Property="VerticalOptions" Value="Center" />
@@ -35,8 +35,8 @@
 
     <Style TargetType="Button" x:Key="PrimaryButton">
         <Setter Property="TextColor" Value="White" />
-        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="BackgroundColor" Value="{x:Static Palette.Primary}" />
+        <Setter Property="FontFamily" Value="{x:Static AppFonts.SemiboldFamily}" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="CornerRadius" Value="32" />
         <Setter Property="MinimumHeightRequest" Value="64" />
@@ -45,15 +45,39 @@
     <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}" />
 
     <Style TargetType="Button" x:Key="SecondaryButton" BasedOn="{StaticResource PrimaryButton}">
-        <Setter Property="TextColor" Value="{StaticResource Primary}" />
-        <Setter Property="BackgroundColor" Value="#EFEFEF" />
+        <Setter Property="TextColor" Value="{x:Static Palette.Primary}" />
+        <Setter Property="BackgroundColor" Value="{x:Static Palette.Surface}" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="PanelPrimaryButton" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="PanelSecondaryButton" BasedOn="{StaticResource PanelPrimaryButton}">
+        <Setter Property="TextColor" Value="{x:Static Palette.Primary}" />
+        <Setter Property="BackgroundColor" Value="White" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="Panel">
+        <Setter Property="BackgroundColor" Value="{x:Static Palette.Surface}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="Padding" Value="12" />
     </Style>
 
     <!-- The keys above the digits, in the keypad. -->
     <Style TargetType="Border" x:Key="ActionKey">
-        <Setter Property="BackgroundColor" Value="#CCE7EA" />
+        <Setter Property="BackgroundColor" Value="{x:Static Palette.PrimaryLight}" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+    </Style>
+
+    <Style TargetType="Image" x:Key="ActionIcon">
+        <Setter Property="WidthRequest" Value="40" />
+        <Setter Property="HeightRequest" Value="40" />
     </Style>
 
 </ResourceDictionary>

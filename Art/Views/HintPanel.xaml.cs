@@ -1,7 +1,7 @@
 using Art.Models;
 using Art.Solving;
 
-namespace Art;
+namespace Art.Views;
 
 /// <summary>
 /// Lists the steps that move the puzzle forward, then explains the one chosen by the player.

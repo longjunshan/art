@@ -1,0 +1,225 @@
+using Art.Generation;
+using Art.History;
+using Art.Models;
+using Art.Solving;
+using Art.Views;
+
+namespace Art.Pages;
+
+public partial class GamePage : ContentPage
+{
+	readonly Difficulty? difficulty;
+	readonly GameSession session;
+	readonly SudokuGrid grid;
+	readonly IDispatcherTimer clockTimer;
+	Window? window;
+	bool hasToggledCandidate;
+
+	/// <param name="game">The game to start or to continue.</param>
+	/// <param name="difficulty">The criteria to create another puzzle at the end of the game, if they are known.</param>
+	public GamePage(Game game, Difficulty? difficulty)
+	{
+		InitializeComponent();
+		Title = TitleLabel.Text = game.Name;
+		this.difficulty = difficulty;
+
+		session = new GameSession(game, App.GameHistory);
+		grid = session.Grid;
+		grid.Changed += Refresh;
+		grid.DigitPlaced += OnDigitPlaced;
+		Board.Show(grid);
+
+		clockTimer = Dispatcher.CreateTimer();
+		// Shorter than a second, so that no second is skipped.
+		clockTimer.Interval = TimeSpan.FromMilliseconds(200);
+		clockTimer.Tick += (_, _) => ShowPlayTime();
+
+		ShowPlayTime();
+		Refresh();
+	}
+
+	protected override void OnAppearing()
+	{
+		base.OnAppearing();
+
+		// The clock is also paused when the player locks the phone or uses another app.
+		// The page doesn't know its window yet, but the app has only one.
+		window = Application.Current!.Windows[0];
+		window.Stopped += OnWindowStopped;
+		window.Resumed += OnWindowResumed;
+		StartClock();
+	}
+
+	protected override void OnDisappearing()
+	{
+		base.OnDisappearing();
+		LoadingView.Cancel();
+
+		PauseClock();
+		if (window is not null)
+		{
+			window.Stopped -= OnWindowStopped;
+			window.Resumed -= OnWindowResumed;
+		}
+	}
+
+	void OnWindowStopped(object? sender, EventArgs e) => PauseClock();
+
+	void OnWindowResumed(object? sender, EventArgs e) => StartClock();
+
+	void StartClock()
+	{
+		// The page can appear in the background, when the puzzle takes a long time to create.
+		if (grid.IsSolved || App.IsInBackground)
+			return;
+
+		session.StartClock();
+		clockTimer.Start();
+	}
+
+	void PauseClock()
+	{
+		clockTimer.Stop();
+		session.PauseClock();
+		ShowPlayTime();
+	}
+
+	void ShowPlayTime()
+	{
+		session.UpdatePlayTime();
+		ClockLabel.Text = session.Game.PlayTimeText;
+	}
+
+	void Refresh()
+	{
+		if (Board.SelectedDigit is int selectedDigit && grid.IsComplete(selectedDigit))
+			Board.SelectedDigit = NextDigitToPlace(selectedDigit);
+
+		Keypad.Update(grid, Board.SelectedDigit);
+		UndoKey.CanBeHeld = !grid.IsUntouched;
+	}
+
+	/// <summary>
+	/// Returns the first incomplete digit after the given one, starting again from 1 after 9, or null if there is none.
+	/// </summary>
+	int? NextDigitToPlace(int digit)
+	{
+		int[] nextDigits = [.. SudokuGrid.AllDigits[digit..], .. SudokuGrid.AllDigits[..digit]];
+		return nextDigits.Where(nextDigit => !grid.IsComplete(nextDigit)).Cast<int?>().FirstOrDefault();
+	}
+
+	void OnDigitTapped(object? sender, int digit)
+	{
+		Board.SelectedDigit = digit;
+		Board.ForgetLastTap();
+		Refresh();
+	}
+
+	void OnCellTapped(object? sender, CellTap tap)
+	{
+		if (HintPanel.IsVisible || grid.IsSolved)
+			return;
+
+		Board.SelectedCell = tap.Cell;
+		if (Board.SelectedDigit is not int digit)
+			return;
+
+		if (tap.IsDoubleTap)
+			PlaceDigit(tap.Cell, digit);
+		else
+			ToggleCandidate(tap.Cell, digit);
+	}
+
+	void ToggleCandidate(Position cell, int digit)
+	{
+		hasToggledCandidate = grid[cell].IsEmpty;
+		if (hasToggledCandidate)
+			grid.ToggleCandidate(cell, digit);
+	}
+
+	void PlaceDigit(Position cell, int digit)
+	{
+		if (grid[cell].IsGiven)
+			return;
+
+		// The first tap of the double tap has already toggled a candidate: revert it,
+		// so that the whole double tap counts as a single change.
+		if (hasToggledCandidate)
+			grid.Undo();
+		grid.ToggleValue(cell, digit);
+	}
+
+	void OnFillCandidatesTapped(object? sender, TappedEventArgs e) => grid.FillCandidates();
+
+	void OnUndoTapped(object? sender, EventArgs e)
+	{
+		grid.Undo();
+		Board.ForgetLastTap();
+	}
+
+	async void OnUndoHeld(object? sender, EventArgs e)
+	{
+		var isConfirmed = await DisplayAlertAsync(
+			"Recommencer la grille ?",
+			"Vos chiffres et vos notes seront effacés. Le temps écoulé et les astuces utilisées restent comptés.",
+			"Recommencer", "Annuler");
+		if (!isConfirmed)
+			return;
+
+		grid.Restart();
+		Board.SelectedCell = null;
+		Board.ForgetLastTap();
+	}
+
+	void OnHintTapped(object? sender, TappedEventArgs e) => HintPanel.Open(grid);
+
+	void OnHintChanged(object? sender, EventArgs e)
+	{
+		Keypad.IsVisible = !HintPanel.IsVisible;
+		Board.Hint = HintPanel.CurrentStep;
+		Board.ForgetLastTap();
+	}
+
+	void OnStepRevealed(object? sender, Step step) => session.PayForHint(step);
+
+	/// <summary>
+	/// Rewards the player when a row, a column, a box or the whole grid is complete.
+	/// </summary>
+	async void OnDigitPlaced(Position position)
+	{
+		if (grid.IsSolved)
+		{
+			// A completed game can no longer be changed.
+			Keypad.InputTransparent = true;
+			PauseClock();
+		}
+
+		var completeUnits = grid.IsSolved
+			? Unit.All
+			: Unit.All.Where(unit => unit.Cells.Contains(position) && grid.IsComplete(unit));
+		Position[] cells = [.. completeUnits.SelectMany(unit => unit.Cells).Distinct()];
+		if (cells.Length == 0)
+			return;
+
+		var isFinished = await Board.PlayWavesAsync(position, cells, waveCount: grid.IsSolved ? 3 : 1);
+		if (isFinished && grid.IsSolved)
+			ShowCompletion();
+	}
+
+	void ShowCompletion()
+	{
+		Keypad.IsVisible = HintPanel.IsVisible = false;
+		CompletionPanel.Open(session.Game, session.Score!, App.GameHistory.GetStreak(), canStartNewGame: difficulty is not null);
+	}
+
+	async void OnNewGameRequested(object? sender, EventArgs e)
+	{
+		// The new game replaces this one, so that the back button doesn't return to a completed grid.
+		if (await LoadingView.StartGameAsync(difficulty!))
+			Navigation.RemovePage(this);
+	}
+
+	async void OnCloseRequested(object? sender, EventArgs e) => await Navigation.PopAsync();
+
+	void OnSizeChanged(object? sender, EventArgs e) => BoardLayout.Arrange((View)sender!, GameLayout, Board, Keypad);
+}

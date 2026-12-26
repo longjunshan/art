@@ -1,0 +1,59 @@
+using Art.Models;
+
+namespace Art.Views;
+
+/// <summary>
+/// The nine digits, on 3 columns and 3 rows, below a row of keys declared by the page.
+/// </summary>
+public class Keypad : Grid
+{
+	const int ColumnCount = 3;
+	const int RowCount = 4;
+
+	readonly DigitKey[] keys;
+
+	public event EventHandler<int>? DigitTapped;
+
+	/// <summary>
+	/// Whether the keys disappear when their digit is complete.
+	/// </summary>
+	public bool HidesCompleteDigits { get; set; }
+
+	public Keypad()
+	{
+		ColumnSpacing = RowSpacing = 4;
+		for (var i = 0; i < ColumnCount; i++)
+			ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+		for (var i = 0; i < RowCount; i++)
+			RowDefinitions.Add(new RowDefinition(GridLength.Star));
+
+		keys = [.. SudokuGrid.AllDigits.Select(CreateKey)];
+		SizeChanged += (_, _) => ResizeKeys();
+	}
+
+	public void Update(SudokuGrid grid, int? selectedDigit)
+	{
+		foreach (var key in keys)
+		{
+			key.IsVisible = !HidesCompleteDigits || !grid.IsComplete(key.Digit);
+			key.Update(grid.RemainingCount(key.Digit), isSelected: key.Digit == selectedDigit);
+		}
+	}
+
+	DigitKey CreateKey(int digit)
+	{
+		var key = new DigitKey(digit);
+		key.Tapped += (_, _) => DigitTapped?.Invoke(this, digit);
+
+		var (row, column) = Math.DivRem(digit - 1, ColumnCount);
+		this.Add(key, column, row + 1);
+		return key;
+	}
+
+	void ResizeKeys()
+	{
+		var keyHeight = (Height - (RowCount - 1) * RowSpacing) / RowCount;
+		foreach (var key in keys)
+			key.ResizeText(keyHeight);
+	}
+}

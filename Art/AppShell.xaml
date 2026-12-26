@@ -1,11 +1,10 @@
 <Shell
     x:Class="Art.AppShell"
-    xmlns:local="clr-namespace:Art"
     Title="Art">
 
     <ShellContent
         Title="Nouvelle partie"
-        ContentTemplate="{DataTemplate local:NewGamePage}"
+        ContentTemplate="{DataTemplate NewGamePage}"
         Route="NewGamePage" />
 
 </Shell>

@@ -1,6 +1,6 @@
 using Art.History;
 
-namespace Art;
+namespace Art.Views;
 
 /// <summary>
 /// Congratulates the player at the end of a game and offers to start another one.

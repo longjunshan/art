@@ -1,30 +1,36 @@
+using Art.Drawing;
 using Microsoft.Maui.Controls.Shapes;
 
-namespace Art;
+namespace Art.Views;
 
 /// <summary>
 /// A key of the keypad, with the number of times that its digit still has to be placed.
 /// </summary>
 public class DigitKey : Border
 {
-	readonly Label digitLabel = new()
-	{
-		TextColor = Color.FromArgb("#5AABB5"),
-		FontFamily = "OpenSansSemibold",
-		HorizontalOptions = LayoutOptions.Center
-	};
+	readonly Label digitLabel;
+	readonly Label remainingLabel;
 
-	readonly Label remainingLabel = new()
-	{
-		TextColor = Color.FromArgb("#777777"),
-		HorizontalOptions = LayoutOptions.Center
-	};
+	public int Digit { get; }
 
 	public event EventHandler? Tapped;
 
 	public DigitKey(int digit)
 	{
-		digitLabel.Text = digit.ToString();
+		Digit = digit;
+		digitLabel = new Label
+		{
+			Text = digit.ToString(),
+			TextColor = Palette.Primary,
+			FontFamily = AppFonts.SemiboldFamily,
+			HorizontalOptions = LayoutOptions.Center
+		};
+		remainingLabel = new Label
+		{
+			TextColor = Palette.KeyCaption,
+			HorizontalOptions = LayoutOptions.Center
+		};
+
 		StrokeThickness = 0;
 		StrokeShape = new RoundRectangle { CornerRadius = 6 };
 		Content = new VerticalStackLayout
@@ -43,7 +49,7 @@ public class DigitKey : Border
 	public void Update(int remainingCount, bool isSelected)
 	{
 		remainingLabel.Text = remainingCount.ToString();
-		BackgroundColor = Color.FromArgb(isSelected ? "#D3D2D5" : "#EFEFEF");
+		BackgroundColor = isSelected ? Palette.SelectedSurface : Palette.Surface;
 	}
 
 	/// <summary>

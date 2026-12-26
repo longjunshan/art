@@ -1,0 +1,7 @@
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art")]
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Drawing")]
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Pages")]
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Views")]
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Generation", AssemblyName = "Art.Core")]
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.History", AssemblyName = "Art.Core")]
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Solving", AssemblyName = "Art.Core")]

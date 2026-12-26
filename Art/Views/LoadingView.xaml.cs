@@ -1,7 +1,8 @@
 using Art.Generation;
 using Art.History;
+using Art.Pages;
 
-namespace Art;
+namespace Art.Views;
 
 /// <summary>
 /// Covers a page while a puzzle is being created, then opens the puzzle.
@@ -15,7 +16,7 @@ public partial class LoadingView : ContentView
 	/// <summary>
 	/// Creates a puzzle and opens it. Returns false if the player has cancelled.
 	/// </summary>
-	public async Task<bool> StartGame(Difficulty difficulty)
+	public async Task<bool> StartGameAsync(Difficulty difficulty)
 	{
 		if (IsVisible)
 			return false;
@@ -29,7 +30,7 @@ public partial class LoadingView : ContentView
 		try
 		{
 			var puzzle = await Task.Run(() => Generator.Generate(difficulty, cancellation.Token));
-			await Navigation.PushAsync(new MainPage(Game.Create(difficulty.Name, puzzle), difficulty));
+			await Navigation.PushAsync(new GamePage(Game.Create(difficulty.Name, puzzle), difficulty));
 			return true;
 		}
 		catch (OperationCanceledException)

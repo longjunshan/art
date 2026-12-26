@@ -1,0 +1,67 @@
+<ContentPage x:Class="Art.Pages.GamePage"
+             Padding="{OnIdiom 20, Phone='0,8'}"
+             SafeAreaEdges="Container">
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*,Auto">
+            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" LineBreakMode="TailTruncation" />
+            <!-- As wide as the back button, to keep the title centered on iOS. -->
+            <Label x:Name="ClockLabel"
+                   Grid.Column="1"
+                   FontSize="16"
+                   TextColor="{x:Static Palette.MutedText}"
+                   MinimumWidthRequest="57"
+                   HorizontalTextAlignment="End"
+                   VerticalOptions="Center"
+                   Margin="{OnPlatform 0, Android='0,0,16,0'}" />
+        </Grid>
+    </Shell.TitleView>
+
+    <Grid SizeChanged="OnSizeChanged">
+        <StackLayout x:Name="GameLayout" HorizontalOptions="Center" VerticalOptions="Center">
+
+            <BoardView x:Name="Board" CellTapped="OnCellTapped" />
+
+            <Keypad x:Name="Keypad" VerticalOptions="End" HidesCompleteDigits="True" DigitTapped="OnDigitTapped">
+                <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Afficher tous les candidats">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnFillCandidatesTapped" />
+                    </Border.GestureRecognizers>
+                    <Image Source="candidates.png" Style="{StaticResource ActionIcon}" />
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Demander une astuce">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHintTapped" />
+                    </Border.GestureRecognizers>
+                    <Image Source="hint.png" Style="{StaticResource ActionIcon}" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler le dernier coup (appui long : recommencer la grille)">
+                    <Grid>
+                        <HoldKey x:Name="UndoKey" Tapped="OnUndoTapped" Held="OnUndoHeld" />
+                        <Image Source="undo.png" Style="{StaticResource ActionIcon}" InputTransparent="True" />
+                    </Grid>
+                </Border>
+            </Keypad>
+
+            <HintPanel x:Name="HintPanel"
+                       IsVisible="False"
+                       VerticalOptions="End"
+                       WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
+                       HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
+                       Changed="OnHintChanged"
+                       StepRevealed="OnStepRevealed" />
+
+            <CompletionPanel x:Name="CompletionPanel"
+                             IsVisible="False"
+                             VerticalOptions="End"
+                             WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
+                             HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
+                             NewGameRequested="OnNewGameRequested"
+                             CloseRequested="OnCloseRequested" />
+
+        </StackLayout>
+
+        <LoadingView x:Name="LoadingView" />
+    </Grid>
+
+</ContentPage>

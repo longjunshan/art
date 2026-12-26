@@ -1,4 +1,4 @@
-namespace Art;
+namespace Art.Drawing;
 
 static class CanvasExtensions
 {

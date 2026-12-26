@@ -1,4 +1,4 @@
-<ContentView x:Class="Art.LoadingView"
+<ContentView x:Class="Art.Views.LoadingView"
              IsVisible="False"
              BackgroundColor="White">
 

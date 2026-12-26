@@ -1,13 +1,13 @@
 using Art.Generation;
 
-namespace Art;
+namespace Art.Pages;
 
 public partial class NewGamePage : ContentPage
 {
 	public NewGamePage() => InitializeComponent();
 
 	async void OnDifficultyClicked(object? sender, EventArgs e) =>
-		await LoadingView.StartGame((Difficulty)((Button)sender!).BindingContext);
+		await LoadingView.StartGameAsync((Difficulty)((Button)sender!).BindingContext);
 
 	async void OnEnterClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new EntryPage());
 

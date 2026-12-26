@@ -2,21 +2,14 @@ using System.Numerics;
 using Art.Models;
 using Art.Solving;
 
-namespace Art;
+namespace Art.Drawing;
 
-public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
+public class SudokuGridDrawable : IDrawable
 {
 	public const float DigitScale = 0.43f;
 	const float CandidateScale = 0.3f;
 
-	public static Color DigitColor { get; } = Color.FromArgb("#282828");
-
-	static readonly Color CandidateColor = Color.FromArgb("#555555");
-	static readonly Color ThinLineColor = Color.FromArgb("#BABABA");
-	static readonly Color SelectedDigitColor = Color.FromArgb("#CCE7EA");
-	static readonly Color SelectedUnitColor = Color.FromArgb("#EEF7F9");
-	static readonly Color ErrorColor = Color.FromArgb("#D32F2F");
-	static readonly Color PatternColor = Color.FromArgb("#2F7F8A");
+	public SudokuGrid Grid { get; set; } = new();
 
 	public int? SelectedDigit { get; set; }
 
@@ -25,7 +18,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 	/// <summary>
 	/// The hint to draw, instead of the usual highlights.
 	/// </summary>
-	public Step? Step { get; set; }
+	public Step? Hint { get; set; }
 
 	public void Draw(ICanvas canvas, RectF dirtyRect)
 	{
@@ -34,19 +27,19 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 		DrawBackgrounds(canvas, cellSize);
 		DrawCells(canvas, cellSize);
 		DrawBorders(canvas, cellSize);
-		if (Step is not null)
-			DrawChain(canvas, Step.Chain, cellSize);
+		if (Hint is not null)
+			DrawChain(canvas, Hint.Chain, cellSize);
 	}
 
 	public Color BackgroundOf(Position position)
 	{
-		if (Step is not null)
-			return Step.Cells.Contains(position) ? SelectedUnitColor : Colors.White;
+		if (Hint is not null)
+			return Hint.Cells.Contains(position) ? Palette.PrimaryPale : Colors.White;
 
-		if (SelectedDigit is not null && grid[position].Value == SelectedDigit)
-			return SelectedDigitColor;
+		if (SelectedDigit is not null && Grid[position].Value == SelectedDigit)
+			return Palette.PrimaryLight;
 
-		return SelectedCell?.SharesUnitWith(position) == true ? SelectedUnitColor : Colors.White;
+		return SelectedCell?.SharesUnitWith(position) == true ? Palette.PrimaryPale : Colors.White;
 	}
 
 	void DrawBackgrounds(ICanvas canvas, float cellSize)
@@ -61,9 +54,9 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 	void DrawCells(ICanvas canvas, float cellSize)
 	{
 		// The given digits are drawn together, because changing the font is slow on Android.
-		foreach (var position in Position.All.OrderByDescending(position => grid[position].IsGiven))
+		foreach (var position in Position.All.OrderByDescending(position => Grid[position].IsGiven))
 		{
-			if (grid[position].Value is int value)
+			if (Grid[position].Value is int value)
 				DrawValue(canvas, position, value, cellSize);
 			else
 				DrawCandidates(canvas, position, cellSize);
@@ -73,52 +66,52 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 	void DrawValue(ICanvas canvas, Position position, int value, float cellSize)
 	{
 		var bounds = BoardGeometry.BoundsOf(position, cellSize);
-		var isWrong = grid.HasConflict(position) || Step?.CellsToRefill.Contains(position) == true;
+		var isWrong = Grid.HasConflict(position) || Hint?.CellsToRefill.Contains(position) == true;
 
-		canvas.FontColor = isWrong ? ErrorColor : DigitColor;
-		canvas.DrawDigit(value, bounds, grid[position].IsGiven ? AppFonts.Bold : AppFonts.Regular, cellSize * DigitScale);
+		canvas.FontColor = isWrong ? Palette.Error : Palette.Ink;
+		canvas.DrawDigit(value, bounds, Grid[position].IsGiven ? AppFonts.Semibold : AppFonts.Regular, cellSize * DigitScale);
 		if (isWrong)
 			DrawErrorCross(canvas, bounds);
 	}
 
 	void DrawCandidates(ICanvas canvas, Position position, float cellSize)
 	{
-		foreach (var candidate in grid.CandidatesIn([position]))
+		foreach (var candidate in Grid.CandidatesIn([position]))
 		{
 			var bounds = BoardGeometry.BoundsOf(candidate, cellSize);
-			var highlightColor = Step is null ? SelectionColorOf(candidate) : HintColorOf(candidate, Step);
+			var highlightColor = Hint is null ? SelectionColorOf(candidate) : HintColorOf(candidate, Hint);
 			if (highlightColor is not null)
 			{
 				canvas.FillColor = highlightColor;
-				if (Step is null)
+				if (Hint is null)
 					canvas.FillRectangle(bounds);
 				else
 					canvas.FillEllipse(bounds);
 			}
 
-			var isOnDarkBackground = highlightColor == ErrorColor || highlightColor == PatternColor;
-			canvas.FontColor = isOnDarkBackground ? Colors.White : CandidateColor;
+			var isOnDarkBackground = highlightColor == Palette.Error || highlightColor == Palette.PrimaryDark;
+			canvas.FontColor = isOnDarkBackground ? Colors.White : Palette.SecondaryText;
 			canvas.DrawDigit(candidate.Digit, bounds, AppFonts.Regular, cellSize * CandidateScale);
 		}
 	}
 
 	Color? SelectionColorOf(Candidate candidate) =>
-		candidate.Digit == SelectedDigit ? SelectedDigitColor : null;
+		candidate.Digit == SelectedDigit ? Palette.PrimaryLight : null;
 
-	static Color? HintColorOf(Candidate candidate, Step step) =>
-		step.Eliminations.Contains(candidate) ? ErrorColor
-		: step.Pattern.Contains(candidate) ? PatternColor
-		: step.Chain.Contains(candidate) ? SelectedDigitColor
+	static Color? HintColorOf(Candidate candidate, Step hint) =>
+		hint.Eliminations.Contains(candidate) ? Palette.Error
+		: hint.Pattern.Contains(candidate) ? Palette.PrimaryDark
+		: hint.Chain.Contains(candidate) ? Palette.PrimaryLight
 		: null;
 
 	static void DrawBorders(ICanvas canvas, float cellSize)
 	{
-		canvas.StrokeColor = ThinLineColor;
+		canvas.StrokeColor = Palette.ThinLine;
 		canvas.StrokeSize = 1;
 		for (var i = 1; i < SudokuGrid.Size; i++)
 			DrawLines(canvas, i, cellSize);
 
-		canvas.StrokeColor = DigitColor;
+		canvas.StrokeColor = Palette.Ink;
 		for (var i = 0; i <= SudokuGrid.Size; i += 3)
 		{
 			// Half of the outer lines falls outside the view, so they are drawn twice as thick.
@@ -142,7 +135,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 	/// </summary>
 	static void DrawChain(ICanvas canvas, Candidate[] chain, float cellSize)
 	{
-		canvas.StrokeColor = PatternColor;
+		canvas.StrokeColor = Palette.PrimaryDark;
 		canvas.StrokeSize = cellSize * 0.04f;
 		for (var i = 1; i < chain.Length; i++)
 		{
@@ -184,7 +177,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 		var (left, right) = (cell.X + cell.Width * 0.76f, cell.X + cell.Width * 0.9f);
 		var (top, bottom) = (cell.Y + cell.Height * 0.1f, cell.Y + cell.Height * 0.24f);
 
-		canvas.StrokeColor = ErrorColor;
+		canvas.StrokeColor = Palette.Error;
 		canvas.StrokeSize = cell.Width * 0.04f;
 		canvas.DrawLine(left, top, right, bottom);
 		canvas.DrawLine(left, bottom, right, top);

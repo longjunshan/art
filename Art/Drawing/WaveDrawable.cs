@@ -1,12 +1,12 @@
 using Art.Models;
 
-namespace Art;
+namespace Art.Drawing;
 
 /// <summary>
 /// Draws a wave that spreads from the last digit placed, to reward the player.
 /// It is drawn above the grid, so that only the cells of the wave have to be redrawn.
 /// </summary>
-public class WaveDrawable(SudokuGrid grid, SudokuGridDrawable gridDrawable) : IDrawable
+public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 {
 	/// <summary>
 	/// The time, in milliseconds, that the wave takes to reach the next cell.
@@ -40,7 +40,7 @@ public class WaveDrawable(SudokuGrid grid, SudokuGridDrawable gridDrawable) : ID
 	public double Start(Position origin, IEnumerable<Position> positions, int waveCount)
 	{
 		// The given digits are drawn together, because changing the font is slow.
-		cells = [.. positions.OrderBy(position => grid[position].IsGiven).Select(position => (position, DistanceBetween(origin, position)))];
+		cells = [.. positions.OrderBy(position => board.Grid[position].IsGiven).Select(position => (position, DistanceBetween(origin, position)))];
 		this.waveCount = waveCount;
 		Elapsed = 0;
 		return cells.Max(cell => cell.Distance) * DelayPerCell + waveCount * CellDuration;
@@ -65,17 +65,21 @@ public class WaveDrawable(SudokuGrid grid, SudokuGridDrawable gridDrawable) : ID
 			var height = MathF.Sin(progress % 1 * MathF.PI);
 			var hue = FirstHue + (LastHue - FirstHue) * distance / MathF.Max(1, maxDistance);
 			var color = Color.FromHsla((hue + (int)progress * HueShiftPerWave) % 1, 0.65, 0.55);
-
-			var bounds = BoardGeometry.BoundsOf(position, cellSize);
-			canvas.FillColor = Blend(gridDrawable.BackgroundOf(position), color, height);
-			canvas.FillRectangle(bounds.Inflate(-1, -1));
-
-			// The digit turns white late and quickly, to stay readable on the intermediate colors.
-			canvas.FontColor = Blend(SudokuGridDrawable.DigitColor, Colors.White, Math.Clamp((height - 0.6f) * 5, 0, 1));
-			canvas.DrawDigit(
-				grid[position].Value ?? 0, bounds,
-				grid[position].IsGiven ? AppFonts.Bold : AppFonts.Regular, cellSize * SudokuGridDrawable.DigitScale * (1 + 0.4f * height));
+			DrawCell(canvas, position, cellSize, color, height);
 		}
+	}
+
+	void DrawCell(ICanvas canvas, Position position, float cellSize, Color waveColor, float waveHeight)
+	{
+		var bounds = BoardGeometry.BoundsOf(position, cellSize);
+		canvas.FillColor = Blend(board.BackgroundOf(position), waveColor, waveHeight);
+		canvas.FillRectangle(bounds.Inflate(-1, -1));
+
+		// The digit turns white late and quickly, to stay readable on the intermediate colors.
+		canvas.FontColor = Blend(Palette.Ink, Colors.White, Math.Clamp((waveHeight - 0.6f) * 5, 0, 1));
+		var cell = board.Grid[position];
+		var fontSize = cellSize * SudokuGridDrawable.DigitScale * (1 + 0.4f * waveHeight);
+		canvas.DrawDigit(cell.Value ?? 0, bounds, cell.IsGiven ? AppFonts.Semibold : AppFonts.Regular, fontSize);
 	}
 
 	static float DistanceBetween(Position first, Position second)

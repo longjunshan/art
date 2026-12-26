@@ -7,7 +7,8 @@ public partial class App : Application
 	/// <summary>
 	/// The games of the player.
 	/// </summary>
-	public static GameHistory GameHistory { get; } = new(Path.Combine(FileSystem.AppDataDirectory, "Art", "games.json"));
+	public static GameHistory GameHistory { get; } =
+		new(Path.Combine(FileSystem.AppDataDirectory, "Art", "games.json"), TimeProvider.System);
 
 	/// <summary>
 	/// Whether the player has locked the phone or is using another app.

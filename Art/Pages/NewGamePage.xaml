@@ -1,6 +1,4 @@
-<ContentPage x:Class="Art.NewGamePage"
-             xmlns:local="clr-namespace:Art"
-             xmlns:generation="clr-namespace:Art.Generation"
+<ContentPage x:Class="Art.Pages.NewGamePage"
              Title="Nouvelle partie">
 
     <Shell.TitleView>
@@ -10,10 +8,10 @@
     <Grid>
         <ScrollView>
             <VerticalStackLayout Padding="32,24" Spacing="12">
-                <Label Text="Difficulté" FontSize="16" TextColor="{StaticResource Gray400}" HorizontalOptions="Center" />
-                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{x:Static generation:Difficulty.All}">
+                <Label Text="Difficulté" FontSize="16" TextColor="{x:Static Palette.SectionTitle}" HorizontalOptions="Center" />
+                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{x:Static Difficulty.All}">
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="generation:Difficulty">
+                        <DataTemplate x:DataType="Difficulty">
                             <Button Text="{Binding Name}" Clicked="OnDifficultyClicked" />
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
@@ -23,7 +21,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <local:LoadingView x:Name="LoadingView" />
+        <LoadingView x:Name="LoadingView" />
     </Grid>
 
 </ContentPage>

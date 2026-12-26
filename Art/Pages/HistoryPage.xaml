@@ -1,6 +1,4 @@
-<ContentPage x:Class="Art.HistoryPage"
-             xmlns:local="clr-namespace:Art"
-             xmlns:history="clr-namespace:Art.History"
+<ContentPage x:Class="Art.Pages.HistoryPage"
              Title="Historique"
              SafeAreaEdges="Container">
 
@@ -11,7 +9,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="16,24" Spacing="12">
 
-            <Label x:Name="StreakLabel" FontFamily="OpenSansSemibold" FontSize="18" HorizontalOptions="Center" />
+            <Label x:Name="StreakLabel" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="18" HorizontalOptions="Center" />
 
             <ScrollView x:Name="ChartScroll" Orientation="Horizontal" Padding="0,0,0,8" SizeChanged="OnChartSizeChanged">
                 <GraphicsView x:Name="Chart" HorizontalOptions="Center">
@@ -22,32 +20,32 @@
             </ScrollView>
 
             <HorizontalStackLayout HorizontalOptions="End" Spacing="8">
-                <Label Text="Moins" TextColor="{StaticResource Gray500}" VerticalOptions="Center" />
-                <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{x:Static local:HistoryDrawable.DayColors}">
+                <Label Text="Moins" TextColor="{x:Static Palette.MutedText}" VerticalOptions="Center" />
+                <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{x:Static HistoryDrawable.DayColors}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="Color">
                             <BoxView BackgroundColor="{Binding}" CornerRadius="3" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </HorizontalStackLayout>
-                <Label Text="Plus" TextColor="{StaticResource Gray500}" VerticalOptions="Center" />
+                <Label Text="Plus" TextColor="{x:Static Palette.MutedText}" VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <Label x:Name="DayLabel" FontFamily="OpenSansSemibold" FontSize="16" Margin="0,12,0,0" />
+            <Label x:Name="DayLabel" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" Margin="0,12,0,0" />
 
             <VerticalStackLayout x:Name="GameList" Spacing="8">
                 <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="history:Game">
-                        <Border BackgroundColor="#EFEFEF" StrokeThickness="0" StrokeShape="RoundRectangle 6" Padding="16,14">
+                    <DataTemplate x:DataType="Game">
+                        <Border Style="{StaticResource Panel}" Padding="16,14">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnGameTapped" />
                             </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="*,Auto">
                                 <VerticalStackLayout>
-                                    <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Primary}" />
-                                    <Label Text="{Binding ResultText}" IsVisible="{Binding HasPlayTime}" TextColor="#555555" />
+                                    <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" TextColor="{x:Static Palette.Primary}" />
+                                    <Label Text="{Binding ResultText}" IsVisible="{Binding HasPlayTime}" TextColor="{x:Static Palette.SecondaryText}" />
                                 </VerticalStackLayout>
-                                <Label Grid.Column="1" Text="{Binding Status}" TextColor="#555555" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding Status}" TextColor="{x:Static Palette.SecondaryText}" VerticalOptions="Center" />
                             </Grid>
                         </Border>
                     </DataTemplate>

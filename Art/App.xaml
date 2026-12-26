@@ -1,11 +1,6 @@
 <Application x:Class="Art.App"
              UserAppTheme="Light">
     <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
-                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+        <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
     </Application.Resources>
 </Application>
