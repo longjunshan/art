@@ -75,11 +75,14 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 		canvas.FillColor = Blend(board.BackgroundOf(position), waveColor, waveHeight);
 		canvas.FillRectangle(bounds.Inflate(-1, -1));
 
+		var cell = board.Grid[position];
+		if (cell.Value is not int value)
+			return;
+
 		// The digit turns white late and quickly, to stay readable on the intermediate colors.
 		canvas.FontColor = Blend(Palette.Ink, Colors.White, Math.Clamp((waveHeight - 0.6f) * 5, 0, 1));
-		var cell = board.Grid[position];
 		var fontSize = cellSize * SudokuGridDrawable.DigitScale * (1 + 0.4f * waveHeight);
-		canvas.DrawDigit(cell.Value ?? 0, bounds, cell.IsGiven ? AppFonts.Semibold : AppFonts.Regular, fontSize);
+		canvas.DrawDigit(value, bounds, cell.IsGiven ? AppFonts.Semibold : AppFonts.Regular, fontSize);
 	}
 
 	static float DistanceBetween(Position first, Position second)
