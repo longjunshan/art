@@ -1,0 +1,34 @@
+<ContentPage x:Class="Art.CustomPage"
+             xmlns:local="clr-namespace:Art"
+             Title="Grille personnalisée"
+             SafeAreaEdges="Container">
+
+    <Shell.TitleView>
+        <Label Text="Grille personnalisée" Style="{StaticResource PageTitle}" />
+    </Shell.TitleView>
+
+    <Grid>
+        <Grid RowDefinitions="*,Auto">
+            <ScrollView>
+                <VerticalStackLayout Padding="32,24" Spacing="12">
+
+                    <Label x:Name="DigitsLabel" FontSize="16" />
+                    <Slider x:Name="DigitsSlider" ValueChanged="OnSettingsChanged" />
+
+                    <Label x:Name="StepsLabel" FontSize="16" />
+                    <Slider x:Name="StepsSlider" ValueChanged="OnSettingsChanged" />
+
+                    <Label Text="Techniques autorisées" FontFamily="OpenSansSemibold" FontSize="16" Margin="0,12,0,0" />
+                    <Label Text="La grille se résout avec elles et les singletons, et en demande au moins une." TextColor="{StaticResource Gray500}" />
+                    <FlexLayout x:Name="TechniqueButtons" Wrap="Wrap" />
+
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <Button x:Name="CreateButton" Grid.Row="1" Text="Créer la grille" IsEnabled="False" Margin="32,12" Clicked="OnCreateClicked" />
+        </Grid>
+
+        <local:LoadingView x:Name="LoadingView" Advice="Cette grille est rare : sa création peut prendre beaucoup de temps. Vous pouvez patienter, ou annuler puis choisir plus de techniques, moins d'étapes ou un nombre de chiffres plus proche de 28." />
+    </Grid>
+
+</ContentPage>

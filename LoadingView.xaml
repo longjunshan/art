@@ -1,0 +1,12 @@
+<ContentView x:Class="Art.LoadingView"
+             IsVisible="False"
+             BackgroundColor="White">
+
+    <VerticalStackLayout VerticalOptions="Center" Padding="32" Spacing="16">
+        <ActivityIndicator IsRunning="True" />
+        <Label Text="Création de la grille…" FontSize="16" HorizontalOptions="Center" />
+        <Label x:Name="AdviceLabel" FontSize="16" TextColor="{StaticResource Gray400}" HorizontalTextAlignment="Center" />
+        <Button Text="Annuler" Style="{StaticResource SecondaryButton}" HorizontalOptions="Center" WidthRequest="200" Clicked="OnCancelClicked" />
+    </VerticalStackLayout>
+
+</ContentView>

@@ -1,4 +1,5 @@
 <ContentPage x:Class="Art.NewGamePage"
+             xmlns:local="clr-namespace:Art"
              xmlns:generation="clr-namespace:Art.Generation"
              Title="Nouvelle partie">
 
@@ -17,15 +18,11 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
+                <Button Text="Personnalisée" Style="{StaticResource SecondaryButton}" Clicked="OnCustomClicked" />
             </VerticalStackLayout>
         </ScrollView>
 
-        <Grid x:Name="LoadingView" IsVisible="False" BackgroundColor="White">
-            <VerticalStackLayout VerticalOptions="Center" Spacing="16">
-                <ActivityIndicator IsRunning="True" />
-                <Label Text="Création de la grille…" FontSize="16" HorizontalOptions="Center" />
-            </VerticalStackLayout>
-        </Grid>
+        <local:LoadingView x:Name="LoadingView" />
     </Grid>
 
 </ContentPage>

@@ -46,6 +46,27 @@
         </Setter>
     </Style>
 
+    <!-- An action less important than the others of the page. -->
+    <Style TargetType="Button" x:Key="SecondaryButton">
+        <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+        <Setter Property="BackgroundColor" Value="#EFEFEF"/>
+        <Setter Property="FontFamily" Value="OpenSansSemibold"/>
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="CornerRadius" Value="32"/>
+        <Setter Property="MinimumHeightRequest" Value="64"/>
+    </Style>
+
+    <!-- A choice that can be selected or not. -->
+    <Style TargetType="Button" x:Key="ChoiceButton">
+        <Setter Property="FontFamily" Value="OpenSansSemibold"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="CornerRadius" Value="22"/>
+        <Setter Property="Padding" Value="16,0"/>
+        <Setter Property="MinimumHeightRequest" Value="44"/>
+        <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+        <Setter Property="BackgroundColor" Value="#EFEFEF"/>
+    </Style>
+
     <Style TargetType="CheckBox">
         <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
