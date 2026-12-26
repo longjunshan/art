@@ -1,3 +1,4 @@
+using Art.Generation;
 using Art.History;
 
 namespace Art;
@@ -61,7 +62,10 @@ public partial class HistoryPage : ContentPage
 	async void OnGameTapped(object? sender, TappedEventArgs e)
 	{
 		var game = (Game)((View)sender!).BindingContext;
-		await Navigation.PushAsync(new MainPage(game.ResumeOrRestart()));
+
+		// The criteria of a custom puzzle are not saved, so there is no difficulty for it.
+		var difficulty = Difficulty.All.FirstOrDefault(difficulty => difficulty.Name == game.Difficulty);
+		await Navigation.PushAsync(new MainPage(game.ResumeOrRestart(), difficulty));
 	}
 
 	void OnChartSizeChanged(object? sender, EventArgs e)

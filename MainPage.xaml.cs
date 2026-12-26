@@ -1,3 +1,4 @@
+using Art.Generation;
 using Art.History;
 using Art.Models;
 using Art.Solving;
@@ -8,16 +9,19 @@ namespace Art;
 public partial class MainPage : ContentPage
 {
 	readonly Game game;
+	readonly Difficulty? difficulty;
 	readonly SudokuGrid grid = new();
 	readonly Border[] keys = new Border[SudokuGrid.Size];
 	readonly SudokuGridDrawable drawable;
 	readonly WaveDrawable wave;
 	SudokuCell? toggledCell;
 
-	public MainPage(Game game)
+	/// <param name="game">The game to start or to continue.</param>
+	/// <param name="difficulty">The criteria to create another puzzle at the end of the game, if they are known.</param>
+	public MainPage(Game game, Difficulty? difficulty)
 	{
 		InitializeComponent();
-		this.game = game;
+		(this.game, this.difficulty) = (game, difficulty);
 		Title = TitleLabel.Text = game.Difficulty;
 		grid.Load(game.Values);
 		grid.Restore(game.Digits, game.Candidates);
@@ -126,6 +130,9 @@ public partial class MainPage : ContentPage
 		if (cells.Length == 0)
 			return;
 
+		// A completed game can no longer be changed.
+		GridView.InputTransparent = Keypad.InputTransparent = grid.IsSolved;
+
 		var duration = wave.Start(position, cells, waveCount: grid.IsSolved ? 3 : 1);
 		var animation = new Animation(
 			elapsed =>
@@ -140,7 +147,30 @@ public partial class MainPage : ContentPage
 			if (!isCancelled)
 				wave.Stop();
 			WaveView.Invalidate();
+			if (grid.IsSolved)
+				ShowCompletion();
 		});
+	}
+
+	void ShowCompletion()
+	{
+		Keypad.IsVisible = HintPanel.IsVisible = false;
+		CompletionPanel.Open(game.Difficulty, App.GameHistory.GetStreak(DateOnly.FromDateTime(DateTime.Now)), canStartNewGame: difficulty is not null);
+	}
+
+	async void OnNewGameRequested(object? sender, EventArgs e)
+	{
+		// The new game replaces this one, so that the back button doesn't return to a completed grid.
+		if (await LoadingView.StartGame(difficulty!))
+			Navigation.RemovePage(this);
+	}
+
+	async void OnCloseRequested(object? sender, EventArgs e) => await Navigation.PopAsync();
+
+	protected override void OnDisappearing()
+	{
+		base.OnDisappearing();
+		LoadingView.Cancel();
 	}
 
 	(int Row, int Column) SelectCell(TappedEventArgs e)

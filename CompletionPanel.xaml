@@ -1,0 +1,12 @@
+<ContentView x:Class="Art.CompletionPanel">
+
+    <Border BackgroundColor="#EFEFEF" StrokeThickness="0" StrokeShape="RoundRectangle 6" Padding="16">
+        <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+            <Label Text="Bravo !" FontFamily="OpenSansSemibold" FontSize="28" TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
+            <Label x:Name="SummaryLabel" FontSize="16" HorizontalTextAlignment="Center" Margin="0,0,0,8" />
+            <Button x:Name="NewGameButton" Text="Nouvelle grille" Clicked="OnNewGameClicked" />
+            <Button Text="Terminer" Style="{StaticResource SecondaryButton}" BackgroundColor="White" Clicked="OnCloseClicked" />
+        </VerticalStackLayout>
+    </Border>
+
+</ContentView>

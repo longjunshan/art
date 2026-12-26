@@ -17,10 +17,13 @@ public partial class LoadingView : ContentView
 
 	public LoadingView() => InitializeComponent();
 
-	public async Task StartGame(Difficulty difficulty)
+	/// <summary>
+	/// Creates a puzzle and opens it. Returns false if the player has cancelled.
+	/// </summary>
+	public async Task<bool> StartGame(Difficulty difficulty)
 	{
 		if (IsVisible)
-			return;
+			return false;
 
 		// The view fades in, so that it goes almost unnoticed when the creation is quick.
 		Opacity = 0;
@@ -34,13 +37,17 @@ public partial class LoadingView : ContentView
 			var generation = Task.Run(() => Generator.Generate(difficulty, cancellation.Token));
 			if (await Task.WhenAny(generation, Task.Delay(5000)) != generation)
 				AdviceLabel.Text = Advice;
-			await Navigation.PushAsync(new MainPage(Game.Create(difficulty.Name, await generation)));
+			await Navigation.PushAsync(new MainPage(Game.Create(difficulty.Name, await generation), difficulty));
+			return true;
 		}
 		catch (OperationCanceledException)
 		{
-			// The player stays on the page.
+			return false;
 		}
-		IsVisible = false;
+		finally
+		{
+			IsVisible = false;
+		}
 	}
 
 	public void Cancel() => cancellation.Cancel();

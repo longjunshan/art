@@ -63,7 +63,17 @@
                              WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
                              HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
                              Changed="OnHintChanged" />
+
+            <local:CompletionPanel x:Name="CompletionPanel"
+                                   IsVisible="False"
+                                   VerticalOptions="End"
+                                   WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
+                                   HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
+                                   NewGameRequested="OnNewGameRequested"
+                                   CloseRequested="OnCloseRequested" />
         </StackLayout>
+
+        <local:LoadingView x:Name="LoadingView" Advice="Cette grille est rare : sa création peut prendre beaucoup de temps." />
     </Grid>
 
 </ContentPage>
