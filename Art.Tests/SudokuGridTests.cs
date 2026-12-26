@@ -51,6 +51,40 @@ public class SudokuGridTests
 		Assert.Equal(start, Snapshot());
 	}
 
+	[Fact]
+	public void UnitIsCompleteWhenFullWithoutDuplicates()
+	{
+		var solution = BruteForce.Solve(Puzzles.Easy);
+		foreach (var column in new[] { 2, 3, 5, 6, 7 })
+		{
+			Assert.False(grid.IsComplete(Unit.Rows[0]));
+			grid.ToggleValue(0, column, solution[column]);
+		}
+		Assert.False(grid.IsComplete(Unit.Rows[0]));
+
+		grid.ToggleValue(0, 8, 1);
+		Assert.False(grid.IsComplete(Unit.Rows[0]));
+
+		grid.ToggleValue(0, 8, solution[8]);
+		Assert.True(grid.IsComplete(Unit.Rows[0]));
+		Assert.False(grid.IsComplete(Unit.Columns[0]));
+	}
+
+	[Fact]
+	public void OnlyPlacedDigitsAreNotified()
+	{
+		var positions = new List<Position>();
+		grid.DigitPlaced += positions.Add;
+
+		grid.FillCandidates();
+		grid.ToggleCandidate(0, 2, 1);
+		grid.ToggleValue(0, 2, 4);
+		grid.ToggleValue(0, 2, 4);
+		grid.Undo();
+
+		Assert.Equal([new Position(0, 2)], positions);
+	}
+
 	string Snapshot() =>
 		string.Join("|", grid.Cells.Cast<SudokuCell>().Select(cell => $"{cell.Value}:{string.Concat(cell.Candidates.Order())}"));
 }

@@ -16,6 +16,11 @@ public class SudokuGrid
 
 	public SudokuCell this[Position position] => Cells[position.Row, position.Column];
 
+	/// <summary>
+	/// Raised when the player or a hint has placed a digit.
+	/// </summary>
+	public event Action<Position>? DigitPlaced;
+
 	public SudokuGrid()
 	{
 		for (var row = 0; row < Size; row++)
@@ -118,7 +123,14 @@ public class SudokuGrid
 					Cells[otherRow, otherColumn].Candidates.Remove(digit);
 			}
 		}
+		DigitPlaced?.Invoke(new Position(row, column));
 	}
+
+	/// <summary>
+	/// Whether a row, column or box is full, without duplicates.
+	/// </summary>
+	public bool IsComplete(Unit unit) =>
+		unit.Cells.Select(cell => this[cell].Value).OfType<int>().Distinct().Count() == Size;
 
 	/// <summary>
 	/// Applies a step found by the solver.

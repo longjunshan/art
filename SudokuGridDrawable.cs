@@ -5,6 +5,10 @@ namespace Art;
 
 public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 {
+	public const float DigitScale = 0.43f;
+
+	public static Color DigitColor { get; } = Color.FromArgb("#282828");
+
 	static readonly Color SelectedDigitColor = Color.FromArgb("#CCE7EA");
 	static readonly Color ErrorColor = Color.FromArgb("#D32F2F");
 	static readonly Color PatternColor = Color.FromArgb("#2F7F8A");
@@ -49,7 +53,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 			DrawChain(canvas, Step.Chain, cellSize);
 	}
 
-	Color BackgroundOf(int row, int column)
+	public Color BackgroundOf(int row, int column)
 	{
 		if (Step is not null)
 			return Step.Cells.Contains(new Position(row, column)) ? Color.FromArgb("#EEF7F9") : Colors.White;
@@ -74,8 +78,8 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 		{
 			var hasConflict = grid.HasConflict(row, column) || Step?.CellsToRefill.Contains(new Position(row, column)) == true;
 			canvas.Font = cell.IsGiven ? AppFonts.Bold : AppFonts.Regular;
-			canvas.FontColor = hasConflict ? ErrorColor : Color.FromArgb("#282828");
-			canvas.FontSize = size * 0.43f;
+			canvas.FontColor = hasConflict ? ErrorColor : DigitColor;
+			canvas.FontSize = size * DigitScale;
 			canvas.DrawString(value.ToString(), x, y, size, size, HorizontalAlignment.Center, VerticalAlignment.Center);
 			if (hasConflict)
 				DrawErrorCross(canvas, x, y, size);

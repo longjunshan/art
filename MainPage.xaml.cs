@@ -1,5 +1,6 @@
 using Art.History;
 using Art.Models;
+using Art.Solving;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace Art;
@@ -10,6 +11,7 @@ public partial class MainPage : ContentPage
 	readonly SudokuGrid grid = new();
 	readonly Border[] keys = new Border[SudokuGrid.Size];
 	readonly SudokuGridDrawable drawable;
+	readonly WaveDrawable wave;
 	SudokuCell? toggledCell;
 
 	public MainPage(Game game)
@@ -20,6 +22,8 @@ public partial class MainPage : ContentPage
 		grid.Load(game.Values);
 		grid.Restore(game.Digits, game.Candidates);
 		GridView.Drawable = drawable = new SudokuGridDrawable(grid);
+		WaveView.Drawable = wave = new WaveDrawable(grid, drawable);
+		grid.DigitPlaced += OnDigitPlaced;
 
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
 			AddKey(digit);
@@ -110,6 +114,33 @@ public partial class MainPage : ContentPage
 			grid.ToggleValue(row, column, digit);
 		}
 		Refresh();
+	}
+
+	/// <summary>
+	/// Rewards the player when a row, a column, a box or the whole grid is complete.
+	/// </summary>
+	void OnDigitPlaced(Position position)
+	{
+		var completeUnits = Unit.All.Where(unit => grid.IsSolved || (unit.Cells.Contains(position) && grid.IsComplete(unit)));
+		var cells = completeUnits.SelectMany(unit => unit.Cells).Distinct().ToArray();
+		if (cells.Length == 0)
+			return;
+
+		var duration = wave.Start(position, cells, waveCount: grid.IsSolved ? 3 : 1);
+		var animation = new Animation(
+			elapsed =>
+			{
+				wave.Elapsed = elapsed;
+				WaveView.Invalidate();
+			},
+			0, duration);
+		animation.Commit(this, "Wave", length: (uint)duration, finished: (_, isCancelled) =>
+		{
+			// A cancelled wave has been replaced by another one.
+			if (!isCancelled)
+				wave.Stop();
+			WaveView.Invalidate();
+		});
 	}
 
 	(int Row, int Column) SelectCell(TappedEventArgs e)

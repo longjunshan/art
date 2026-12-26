@@ -10,12 +10,18 @@
 
     <Grid SizeChanged="OnSizeChanged">
         <StackLayout x:Name="GameLayout" HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
-            <GraphicsView x:Name="GridView">
-                <GraphicsView.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnCellTapped" />
-                    <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="OnCellDoubleTapped" />
-                </GraphicsView.GestureRecognizers>
-            </GraphicsView>
+            <Grid>
+                <GraphicsView x:Name="GridView">
+                    <GraphicsView.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCellTapped" />
+                        <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="OnCellDoubleTapped" />
+                    </GraphicsView.GestureRecognizers>
+                </GraphicsView>
+                <GraphicsView x:Name="WaveView"
+                              InputTransparent="True"
+                              WidthRequest="{Binding WidthRequest, Source={x:Reference GridView}}"
+                              HeightRequest="{Binding HeightRequest, Source={x:Reference GridView}}" />
+            </Grid>
 
             <Grid x:Name="Keypad"
                   VerticalOptions="End"
