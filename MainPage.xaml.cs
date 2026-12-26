@@ -1,3 +1,4 @@
+using Art.Generation;
 using Art.Models;
 using Microsoft.Maui.Controls.Shapes;
 
@@ -10,11 +11,11 @@ public partial class MainPage : ContentPage
 	readonly SudokuGridDrawable drawable;
 	SudokuCell? toggledCell;
 
-	public MainPage(Puzzle puzzle)
+	public MainPage(Difficulty difficulty, string values)
 	{
 		InitializeComponent();
-		Title = TitleLabel.Text = $"Puzzle {puzzle.Id}";
-		grid.Load(puzzle.Values);
+		Title = TitleLabel.Text = difficulty.Name;
+		grid.Load(values);
 		GridView.Drawable = drawable = new SudokuGridDrawable(grid);
 
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)

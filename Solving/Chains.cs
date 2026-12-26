@@ -12,6 +12,14 @@ namespace Art.Solving;
 /// </remarks>
 public static class Chains
 {
+	const string UnnamedChain = "Chaîne alternée";
+
+	/// <summary>
+	/// Finds the chains that have a recognizable shape.
+	/// </summary>
+	public static IEnumerable<Step> FindNamed(SudokuGrid grid, int minLength, int maxLength) =>
+		Find(grid, minLength, maxLength).Where(step => step.Technique != UnnamedChain);
+
 	/// <summary>
 	/// Finds the chains that have between the given numbers of candidates, shortest first.
 	/// </summary>
@@ -60,7 +68,7 @@ public static class Chains
 		var (start, end) = (chain[0], chain[^1]);
 		if (start == end)
 		{
-			return new Step("Chaîne alternée",
+			return new Step(UnnamedChain,
 				$"Si {start.Position} ne valait pas {start.Digit}, la chaîne prouverait le contraire. Il vaut donc {start.Digit}.")
 			{
 				Placement = start,
@@ -87,7 +95,7 @@ public static class Chains
 			return chain.Length == 4 ? NameOfTurbotFish(grid, chain) : "X-Chain";
 
 		if (chain[0].Digit != chain[^1].Digit)
-			return "Chaîne alternée";
+			return UnnamedChain;
 
 		// A strong link inside a cell means that the cell has only two candidates.
 		var isInsideCell = chain.Chunk(2).Select(link => link[0].Position == link[1].Position).ToArray();
@@ -96,7 +104,7 @@ public static class Chains
 			[true, true, true] => "XY-Wing",
 			[true, false, true] => "W-Wing",
 			_ when isInsideCell.All(inside => inside) => "XY-Chain",
-			_ => "Chaîne alternée"
+			_ => UnnamedChain
 		};
 	}
 

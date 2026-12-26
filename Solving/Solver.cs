@@ -10,22 +10,23 @@ public static class Solver
 	/// <summary>
 	/// The techniques, from the easiest to the hardest.
 	/// </summary>
-	static readonly Func<SudokuGrid, IEnumerable<Step>>[] Techniques =
+	static readonly (TechniqueLevel Level, Func<SudokuGrid, IEnumerable<Step>> Find)[] Techniques =
 	[
-		Singles.FindNaked,
-		Singles.FindHidden,
-		Intersections.Find,
-		grid => Subsets.FindNaked(grid, 2),
-		grid => Subsets.FindHidden(grid, 2),
-		grid => Subsets.FindNaked(grid, 3),
-		grid => Subsets.FindHidden(grid, 3),
-		grid => Fish.Find(grid, 2),
-		grid => Chains.Find(grid, 4, 4),
-		grid => Chains.Find(grid, 5, 6),
-		grid => Fish.Find(grid, 3),
-		grid => Subsets.FindNaked(grid, 4),
-		grid => Subsets.FindHidden(grid, 4),
-		grid => Fish.Find(grid, 4)
+		(TechniqueLevel.Singles, Singles.FindNaked),
+		(TechniqueLevel.Singles, Singles.FindHidden),
+		(TechniqueLevel.LockedCandidates, Intersections.Find),
+		(TechniqueLevel.Subsets, grid => Subsets.FindNaked(grid, 2)),
+		(TechniqueLevel.Subsets, grid => Subsets.FindHidden(grid, 2)),
+		(TechniqueLevel.Subsets, grid => Subsets.FindNaked(grid, 3)),
+		(TechniqueLevel.Subsets, grid => Subsets.FindHidden(grid, 3)),
+		(TechniqueLevel.Patterns, grid => Fish.Find(grid, 2)),
+		(TechniqueLevel.Patterns, grid => Chains.FindNamed(grid, 4, 4)),
+		(TechniqueLevel.Chains, grid => Chains.FindNamed(grid, 5, 6)),
+		(TechniqueLevel.Chains, grid => Fish.Find(grid, 3)),
+		(TechniqueLevel.Chains, grid => Subsets.FindNaked(grid, 4)),
+		(TechniqueLevel.Chains, grid => Subsets.FindHidden(grid, 4)),
+		(TechniqueLevel.Chains, grid => Fish.Find(grid, 4)),
+		(TechniqueLevel.OtherChains, grid => Chains.Find(grid, 4, 6))
 	];
 
 	/// <summary>
@@ -37,8 +38,21 @@ public static class Solver
 		if (FindCorrection(grid) is Step correction)
 			return [correction];
 
-		var steps = WithoutRepeats(Techniques.SelectMany(find => find(grid)));
+		var steps = WithoutRepeats(Techniques.SelectMany(technique => technique.Find(grid)));
 		return steps.Length > 0 ? steps : WithoutRepeats(Chains.Find(grid, 7, 10));
+	}
+
+	/// <summary>
+	/// Returns the first step found with the techniques up to the given level, or null if there is none.
+	/// </summary>
+	public static (TechniqueLevel Level, Step Step)? FindEasiestStep(SudokuGrid grid, TechniqueLevel maxLevel)
+	{
+		foreach (var (level, find) in Techniques.TakeWhile(technique => technique.Level <= maxLevel))
+		{
+			if (find(grid).FirstOrDefault() is Step step)
+				return (level, step);
+		}
+		return null;
 	}
 
 	static Step[] WithoutRepeats(IEnumerable<Step> steps)

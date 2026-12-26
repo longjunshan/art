@@ -1,60 +1,91 @@
+using System.Numerics;
 using Art.Models;
 
 namespace Art.Solving;
 
 /// <summary>
-/// Finds the solution of a puzzle by trying every digit, without any technique.
+/// Solves puzzles by trying every digit, without any technique.
 /// </summary>
-public static class BruteForce
+public class BruteForce
 {
+	const int Size = SudokuGrid.Size;
+
+	readonly int[] digits;
+
+	// The digits used in each row, column and box, as bit masks: this has to be fast to generate puzzles.
+	readonly int[] rows = new int[Size];
+	readonly int[] columns = new int[Size];
+	readonly int[] boxes = new int[Size];
+
+	BruteForce(int[] digits)
+	{
+		this.digits = digits;
+		for (var cell = 0; cell < digits.Length; cell++)
+		{
+			if (digits[cell] != 0)
+				Toggle(cell, 1 << digits[cell]);
+		}
+	}
+
 	/// <summary>
 	/// Returns the 81 digits of the solution, row by row.
 	/// </summary>
 	public static int[] Solve(string values)
 	{
 		var digits = values.Select(value => value - '0').ToArray();
-		if (!TrySolve(digits))
+		if (new BruteForce(digits).CountSolutions(1) == 0)
 			throw new ArgumentException("The puzzle has no solution.", nameof(values));
 		return digits;
 	}
 
-	static bool TrySolve(int[] digits)
+	public static bool HasUniqueSolution(int[] digits) => new BruteForce([.. digits]).CountSolutions(2) == 1;
+
+	/// <summary>
+	/// Counts the solutions up to a limit. Once the limit is reached, the digits are those of the last solution.
+	/// </summary>
+	int CountSolutions(int limit)
 	{
-		// Start with the empty cell that has the fewest possible digits.
+		// Continue with the empty cell that has the fewest possible digits.
 		var bestCell = -1;
-		var bestDigits = new List<int>();
-		for (var cell = 0; cell < digits.Length; cell++)
+		var bestMask = 0;
+		var bestCount = Size + 1;
+		for (var cell = 0; cell < digits.Length && bestCount > 1; cell++)
 		{
 			if (digits[cell] != 0)
 				continue;
 
-			var possibleDigits = PossibleDigits(digits, cell);
-			if (bestCell < 0 || possibleDigits.Count < bestDigits.Count)
-				(bestCell, bestDigits) = (cell, possibleDigits);
+			var mask = 0b11_1111_1110 & ~(rows[cell / Size] | columns[cell % Size] | boxes[BoxOf(cell)]);
+			var count = BitOperations.PopCount((uint)mask);
+			if (count < bestCount)
+				(bestCell, bestMask, bestCount) = (cell, mask, count);
 		}
 		if (bestCell < 0)
-			return true;
+			return 1;
 
-		foreach (var digit in bestDigits)
+		var solutions = 0;
+		for (var digit = 1; digit <= Size; digit++)
 		{
+			var bit = 1 << digit;
+			if ((bestMask & bit) == 0)
+				continue;
+
 			digits[bestCell] = digit;
-			if (TrySolve(digits))
-				return true;
+			Toggle(bestCell, bit);
+			solutions += CountSolutions(limit - solutions);
+			if (solutions == limit)
+				return solutions;
+			Toggle(bestCell, bit);
 		}
 		digits[bestCell] = 0;
-		return false;
+		return solutions;
 	}
 
-	static List<int> PossibleDigits(int[] digits, int cell)
+	void Toggle(int cell, int bit)
 	{
-		var (row, column) = (cell / SudokuGrid.Size, cell % SudokuGrid.Size);
-		var used = new bool[SudokuGrid.Size + 1];
-		for (var i = 0; i < SudokuGrid.Size; i++)
-		{
-			used[digits[row * SudokuGrid.Size + i]] = true;
-			used[digits[i * SudokuGrid.Size + column]] = true;
-			used[digits[(row / 3 * 3 + i / 3) * SudokuGrid.Size + column / 3 * 3 + i % 3]] = true;
-		}
-		return Enumerable.Range(1, SudokuGrid.Size).Where(digit => !used[digit]).ToList();
+		rows[cell / Size] ^= bit;
+		columns[cell % Size] ^= bit;
+		boxes[BoxOf(cell)] ^= bit;
 	}
+
+	static int BoxOf(int cell) => cell / Size / 3 * 3 + cell % Size / 3;
 }
