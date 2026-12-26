@@ -1,9 +1,10 @@
 <ContentPage x:Class="Art.MainPage"
              BackgroundColor="White"
-             Padding="20">
+             Padding="{OnIdiom 20, Phone='0,8'}"
+             SafeAreaEdges="Container">
 
     <Grid SizeChanged="OnSizeChanged">
-        <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+        <StackLayout x:Name="GameLayout" HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
             <GraphicsView x:Name="GridView">
                 <GraphicsView.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnCellTapped" />
@@ -41,7 +42,7 @@
                     <Image Source="undo.png" WidthRequest="40" HeightRequest="40" />
                 </Border>
             </Grid>
-        </HorizontalStackLayout>
+        </StackLayout>
     </Grid>
 
 </ContentPage>

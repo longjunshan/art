@@ -36,6 +36,7 @@ public partial class NewGamePage : ContentPage
 
 	async void OnLoadClicked(object? sender, EventArgs e)
 	{
+		await IdentifierEntry.HideSoftInputAsync(CancellationToken.None);
 		var puzzle = puzzles.FirstOrDefault(puzzle => puzzle.Id.ToString() == IdentifierEntry.Text?.Trim());
 		if (puzzle is null)
 			await DisplayAlertAsync("Puzzle introuvable", "Aucun puzzle ne porte cet identifiant.", "OK");

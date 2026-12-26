@@ -113,11 +113,24 @@ public partial class MainPage : ContentPage
 
 	void OnSizeChanged(object? sender, EventArgs e)
 	{
-		// The keypad is 70% as wide as the grid, with 3 columns and 4 rows of square keys.
 		var container = (View)sender!;
-		var gridSize = Math.Max(0, Math.Min(container.Height, (container.Width - 8) / 1.7));
-		GridView.WidthRequest = GridView.HeightRequest = gridSize;
-		Keypad.WidthRequest = gridSize * 0.7;
-		Keypad.HeightRequest = Keypad.WidthRequest * 4 / 3;
+		if (container.Height > container.Width)
+		{
+			// Portrait: the keypad is below the grid, with the same width and at least 60% of its height.
+			var gridSize = Math.Max(0, Math.Min(container.Width, (container.Height - 8) / 1.6));
+			GameLayout.Orientation = StackOrientation.Vertical;
+			GridView.WidthRequest = GridView.HeightRequest = gridSize;
+			Keypad.WidthRequest = gridSize;
+			Keypad.HeightRequest = Math.Clamp(container.Height - gridSize - 8, 0, gridSize * 4 / 3);
+		}
+		else
+		{
+			// Landscape: the keypad is beside the grid and 70% as wide, with 3 columns and 4 rows of square keys.
+			var gridSize = Math.Max(0, Math.Min(container.Height, (container.Width - 8) / 1.7));
+			GameLayout.Orientation = StackOrientation.Horizontal;
+			GridView.WidthRequest = GridView.HeightRequest = gridSize;
+			Keypad.WidthRequest = gridSize * 0.7;
+			Keypad.HeightRequest = Keypad.WidthRequest * 4 / 3;
+		}
 	}
 }

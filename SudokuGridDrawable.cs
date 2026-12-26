@@ -69,20 +69,23 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 			return;
 		}
 
-		var candidateSize = size / 3;
+		// A small margin keeps the candidates away from the grid lines.
+		var margin = 0 * size * 0.05f;
+		var candidateSize = (size - 2 * margin) / 3;
 		canvas.Font = Microsoft.Maui.Graphics.Font.Default;
-		canvas.FontColor = Color.FromArgb("#777777");
-		canvas.FontSize = size * 0.2f;
+		canvas.FontColor = Color.FromArgb("#555555");
+		canvas.FontSize = size * 0.3f;
 		foreach (var digit in cell.Candidates)
 		{
-			var candidateX = x + (digit - 1) % 3 * candidateSize;
-			var candidateY = y + (digit - 1) / 3 * candidateSize;
+			var candidateX = x + margin + (digit - 1) % 3 * candidateSize;
+			var candidateY = y + margin + (digit - 1) / 3 * candidateSize;
 			if (digit == SelectedDigit)
 			{
 				canvas.FillColor = SelectedDigitColor;
 				canvas.FillRectangle(candidateX, candidateY, candidateSize, candidateSize);
 			}
-			canvas.DrawString(digit.ToString(), candidateX, candidateY, candidateSize, candidateSize, HorizontalAlignment.Center, VerticalAlignment.Center);
+			// The text line is taller than the candidate square, so it gets twice its height to avoid being clipped.
+			canvas.DrawString(digit.ToString(), candidateX, candidateY - candidateSize / 2, candidateSize, candidateSize * 2, HorizontalAlignment.Center, VerticalAlignment.Center);
 		}
 	}
 
