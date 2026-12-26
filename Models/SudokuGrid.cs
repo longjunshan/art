@@ -1,15 +1,20 @@
+using Art.Solving;
+
 namespace Art.Models;
 
 public class SudokuGrid
 {
 	public const int Size = 9;
 
+	int[] solution = [];
 	readonly Stack<(int? Value, int[] Candidates)[]> history = new();
 
 	/// <summary>
 	/// The cells, indexed by zero-based row and column.
 	/// </summary>
 	public SudokuCell[,] Cells { get; } = new SudokuCell[Size, Size];
+
+	public SudokuCell this[Position position] => Cells[position.Row, position.Column];
 
 	public SudokuGrid()
 	{
@@ -31,7 +36,18 @@ public class SudokuGrid
 			cell.IsGiven = digit != 0;
 			cell.Candidates.Clear();
 		}
+		solution = BruteForce.Solve(values);
 	}
+
+	/// <summary>
+	/// Whether every cell holds the right digit.
+	/// </summary>
+	public bool IsSolved => Cells.Cast<SudokuCell>().Select(cell => cell.Value ?? 0).SequenceEqual(solution);
+
+	/// <summary>
+	/// The right digit for a cell, once a puzzle is loaded.
+	/// </summary>
+	public int SolutionAt(Position position) => solution[position.Row * Size + position.Column];
 
 	/// <summary>
 	/// Adds a candidate to a cell, or removes it if it is already there.
@@ -59,7 +75,13 @@ public class SudokuGrid
 			return;
 		}
 
-		cell.Value = digit;
+		Place(row, column, digit);
+	}
+
+	void Place(int row, int column, int digit)
+	{
+		Cells[row, column].Value = digit;
+		Cells[row, column].Candidates.Clear();
 		for (var otherRow = 0; otherRow < Size; otherRow++)
 		{
 			for (var otherColumn = 0; otherColumn < Size; otherColumn++)
@@ -71,26 +93,45 @@ public class SudokuGrid
 	}
 
 	/// <summary>
+	/// Applies a step found by the solver.
+	/// </summary>
+	public void Apply(Step step)
+	{
+		SaveState();
+		foreach (var position in step.CellsToRefill)
+			this[position].Value = null;
+		foreach (var position in step.CellsToRefill)
+			FillCandidates(position.Row, position.Column);
+
+		foreach (var (position, digit) in step.Eliminations)
+			this[position].Candidates.Remove(digit);
+
+		if (step.Placement is var ((row, column), placedDigit))
+			Place(row, column, placedDigit);
+	}
+
+	/// <summary>
 	/// Fills every empty cell with the digits missing from its row, column and box.
 	/// </summary>
 	public void FillCandidates()
 	{
 		SaveState();
 		for (var row = 0; row < Size; row++)
-		{
 			for (var column = 0; column < Size; column++)
-			{
-				var cell = Cells[row, column];
-				cell.Candidates.Clear();
-				if (cell.Value is not null)
-					continue;
+				FillCandidates(row, column);
+	}
 
-				for (var digit = 1; digit <= Size; digit++)
-				{
-					if (!IsUsedByPeer(row, column, digit))
-						cell.Candidates.Add(digit);
-				}
-			}
+	void FillCandidates(int row, int column)
+	{
+		var cell = Cells[row, column];
+		cell.Candidates.Clear();
+		if (cell.Value is not null)
+			return;
+
+		for (var digit = 1; digit <= Size; digit++)
+		{
+			if (!IsUsedByPeer(row, column, digit))
+				cell.Candidates.Add(digit);
 		}
 	}
 
@@ -120,7 +161,10 @@ public class SudokuGrid
 	public bool HasConflict(int row, int column) =>
 		Cells[row, column].Value is int value && IsUsedByPeer(row, column, value);
 
-	bool IsUsedByPeer(int row, int column, int digit)
+	/// <summary>
+	/// Whether another cell of the same row, column or box holds the digit.
+	/// </summary>
+	public bool IsUsedByPeer(int row, int column, int digit)
 	{
 		for (var otherRow = 0; otherRow < Size; otherRow++)
 		{

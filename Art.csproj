@@ -19,6 +19,9 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 
+		<!-- The test project is in a subfolder of this one. -->
+		<DefaultItemExcludes>$(DefaultItemExcludes);Art.Tests/**</DefaultItemExcludes>
+
 
 
 		<!-- Display name -->
