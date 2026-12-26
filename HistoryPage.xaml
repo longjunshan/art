@@ -1,0 +1,40 @@
+<ContentPage x:Class="Art.HistoryPage"
+             xmlns:local="clr-namespace:Art"
+             Title="Historique"
+             SafeAreaEdges="Container">
+
+    <Shell.TitleView>
+        <Label Text="Historique" Style="{StaticResource PageTitle}" />
+    </Shell.TitleView>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,24" Spacing="12">
+
+            <Label x:Name="StreakLabel" FontFamily="OpenSansSemibold" FontSize="18" HorizontalOptions="Center" />
+
+            <ScrollView x:Name="ChartScroll" Orientation="Horizontal" SizeChanged="OnChartSizeChanged">
+                <GraphicsView x:Name="Chart" HorizontalOptions="Center">
+                    <GraphicsView.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnChartTapped" />
+                    </GraphicsView.GestureRecognizers>
+                </GraphicsView>
+            </ScrollView>
+
+            <HorizontalStackLayout HorizontalOptions="End" Spacing="8">
+                <Label Text="Moins" TextColor="{StaticResource Gray500}" VerticalOptions="Center" />
+                <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{x:Static local:HistoryDrawable.DayColors}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="Color">
+                            <BoxView BackgroundColor="{Binding}" CornerRadius="3" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+                <Label Text="Plus" TextColor="{StaticResource Gray500}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Label x:Name="DayLabel" FontFamily="OpenSansSemibold" FontSize="16" Margin="0,12,0,0" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
