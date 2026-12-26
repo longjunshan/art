@@ -8,7 +8,7 @@ namespace Art.History;
 public class Game
 {
 	/// <summary>
-	/// The name of the level.
+	/// The name of the level, or the name chosen by the player who has entered the puzzle.
 	/// </summary>
 	public required string Difficulty { get; init; }
 

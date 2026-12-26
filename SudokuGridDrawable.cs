@@ -15,7 +15,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 
 	public int? SelectedDigit { get; set; }
 
-	public (int Row, int Column)? SelectedCell { get; set; }
+	public Position? SelectedCell { get; set; }
 
 	/// <summary>
 	/// The hint to draw, instead of the usual highlights.

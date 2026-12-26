@@ -6,7 +6,7 @@
 
     <Shell.TitleView>
         <Grid ColumnDefinitions="*,Auto">
-            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" />
+            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" LineBreakMode="TailTruncation" />
             <!-- As wide as the back button, to keep the title centered on iOS. -->
             <Label x:Name="ClockLabel"
                    Grid.Column="1"
@@ -22,7 +22,7 @@
     <Grid SizeChanged="OnSizeChanged">
         <StackLayout x:Name="GameLayout" HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
             <Grid>
-                <GraphicsView x:Name="GridView" StartInteraction="OnGridTouchStarted" EndInteraction="OnGridTouchEnded" />
+                <local:BoardView x:Name="GridView" CellTapped="OnCellTapped" />
                 <GraphicsView x:Name="WaveView"
                               InputTransparent="True"
                               WidthRequest="{Binding WidthRequest, Source={x:Reference GridView}}"
@@ -35,14 +35,6 @@
                   RowDefinitions="*,*,*,*"
                   ColumnSpacing="4"
                   RowSpacing="4">
-                <Grid.Resources>
-                    <Style x:Key="ActionKey" TargetType="Border">
-                        <Setter Property="BackgroundColor" Value="#CCE7EA" />
-                        <Setter Property="StrokeThickness" Value="0" />
-                        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
-                    </Style>
-                </Grid.Resources>
-
                 <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Afficher tous les candidats">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnFillCandidatesTapped" />

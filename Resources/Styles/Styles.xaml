@@ -56,6 +56,13 @@
         <Setter Property="MinimumHeightRequest" Value="64"/>
     </Style>
 
+    <!-- The keys above the digits, in the keypad. -->
+    <Style TargetType="Border" x:Key="ActionKey">
+        <Setter Property="BackgroundColor" Value="#CCE7EA"/>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 6"/>
+    </Style>
+
     <Style TargetType="CheckBox">
         <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>

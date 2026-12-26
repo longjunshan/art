@@ -11,15 +11,16 @@ public class BruteForce
 	const int Size = SudokuGrid.Size;
 
 	readonly int[] digits;
+	readonly CancellationToken cancellationToken;
 
 	// The digits used in each row, column and box, as bit masks: this has to be fast to generate puzzles.
 	readonly int[] rows = new int[Size];
 	readonly int[] columns = new int[Size];
 	readonly int[] boxes = new int[Size];
 
-	BruteForce(int[] digits)
+	BruteForce(int[] digits, CancellationToken cancellationToken = default)
 	{
-		this.digits = digits;
+		(this.digits, this.cancellationToken) = (digits, cancellationToken);
 		for (var cell = 0; cell < digits.Length; cell++)
 		{
 			if (digits[cell] != 0)
@@ -38,6 +39,12 @@ public class BruteForce
 		return digits;
 	}
 
+	/// <summary>
+	/// Counts the solutions of a puzzle up to a limit.
+	/// </summary>
+	public static int CountSolutions(string values, int limit, CancellationToken cancellationToken) =>
+		new BruteForce(values.Select(value => value - '0').ToArray(), cancellationToken).CountSolutions(limit);
+
 	public static bool HasUniqueSolution(int[] digits) => new BruteForce([.. digits]).CountSolutions(2) == 1;
 
 	/// <summary>
@@ -45,6 +52,8 @@ public class BruteForce
 	/// </summary>
 	int CountSolutions(int limit)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		// Continue with the empty cell that has the fewest possible digits.
 		var bestCell = -1;
 		var bestMask = 0;

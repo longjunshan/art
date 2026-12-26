@@ -1,0 +1,44 @@
+<ContentPage x:Class="Art.EntryPage"
+             xmlns:local="clr-namespace:Art"
+             Title="Saisir une grille"
+             BackgroundColor="White"
+             Padding="{OnIdiom 20, Phone='0,8'}"
+             SafeAreaEdges="Container">
+
+    <Shell.TitleView>
+        <Label Text="Saisir une grille" Style="{StaticResource SubpageTitle}" />
+    </Shell.TitleView>
+
+    <Grid SizeChanged="OnSizeChanged">
+        <StackLayout x:Name="EntryLayout" HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+            <local:BoardView x:Name="GridView" CellTapped="OnCellTapped" />
+
+            <Grid x:Name="Keypad"
+                  VerticalOptions="End"
+                  ColumnDefinitions="*,*,*"
+                  RowDefinitions="*,*,*,*"
+                  ColumnSpacing="4"
+                  RowSpacing="4">
+                <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Tout effacer">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnClearTapped" />
+                    </Border.GestureRecognizers>
+                    <Image Source="clear.png" WidthRequest="40" HeightRequest="40" />
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource ActionKey}" BackgroundColor="{StaticResource Primary}" ToolTipProperties.Text="Vérifier la grille et commencer la partie">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPlayTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Jouer" FontFamily="OpenSansSemibold" FontSize="18" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler la dernière saisie">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnUndoTapped" />
+                    </Border.GestureRecognizers>
+                    <Image Source="undo.png" WidthRequest="40" HeightRequest="40" />
+                </Border>
+            </Grid>
+        </StackLayout>
+    </Grid>
+
+</ContentPage>

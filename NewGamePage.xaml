@@ -18,6 +18,7 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
+                <Button Text="Saisir une grille" Style="{StaticResource SecondaryButton}" Clicked="OnEnterClicked" />
                 <Button Text="Historique" Style="{StaticResource SecondaryButton}" Clicked="OnHistoryClicked" />
             </VerticalStackLayout>
         </ScrollView>
