@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Art.Generation;
 using Art.History;
 using Art.Models;
@@ -16,6 +17,10 @@ public partial class MainPage : ContentPage
 	readonly Label[] remainingLabels = new Label[SudokuGrid.Size];
 	readonly SudokuGridDrawable drawable;
 	readonly WaveDrawable wave;
+	readonly Stopwatch stopwatch = new();
+	readonly IDispatcherTimer clockTimer;
+	readonly TimeSpan earlierPlayTime;
+	Window? window;
 	SudokuCell? toggledCell;
 
 	/// <param name="game">The game to start or to continue.</param>
@@ -33,6 +38,13 @@ public partial class MainPage : ContentPage
 
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
 			AddKey(digit);
+
+		earlierPlayTime = game.PlayTime;
+		clockTimer = Dispatcher.CreateTimer();
+		// Shorter than a second, so that no second is skipped.
+		clockTimer.Interval = TimeSpan.FromMilliseconds(200);
+		clockTimer.Tick += (_, _) => UpdateClock();
+		UpdateClock();
 
 		Refresh();
 	}
@@ -144,6 +156,9 @@ public partial class MainPage : ContentPage
 		if (cells.Length == 0)
 			return;
 
+		if (grid.IsSolved)
+			PauseClock();
+
 		// A completed game can no longer be changed.
 		GridView.InputTransparent = Keypad.InputTransparent = grid.IsSolved;
 
@@ -169,7 +184,7 @@ public partial class MainPage : ContentPage
 	void ShowCompletion()
 	{
 		Keypad.IsVisible = HintPanel.IsVisible = false;
-		CompletionPanel.Open(game.Difficulty, App.GameHistory.GetStreak(DateOnly.FromDateTime(DateTime.Now)), canStartNewGame: difficulty is not null);
+		CompletionPanel.Open(game.Difficulty, game.PlayTimeText, App.GameHistory.GetStreak(DateOnly.FromDateTime(DateTime.Now)), canStartNewGame: difficulty is not null);
 	}
 
 	async void OnNewGameRequested(object? sender, EventArgs e)
@@ -181,10 +196,57 @@ public partial class MainPage : ContentPage
 
 	async void OnCloseRequested(object? sender, EventArgs e) => await Navigation.PopAsync();
 
+	protected override void OnAppearing()
+	{
+		base.OnAppearing();
+
+		// The clock is also paused when the player locks the phone or uses another app.
+		// The page doesn't know its window yet, but the app has only one.
+		window = Application.Current!.Windows[0];
+		window.Stopped += OnWindowStopped;
+		window.Resumed += OnWindowResumed;
+		StartClock();
+	}
+
 	protected override void OnDisappearing()
 	{
 		base.OnDisappearing();
 		LoadingView.Cancel();
+
+		PauseClock();
+		if (window is not null)
+		{
+			window.Stopped -= OnWindowStopped;
+			window.Resumed -= OnWindowResumed;
+		}
+	}
+
+	void OnWindowStopped(object? sender, EventArgs e) => PauseClock();
+
+	void OnWindowResumed(object? sender, EventArgs e) => StartClock();
+
+	void StartClock()
+	{
+		// The page can appear in the background, when the puzzle takes a long time to create.
+		if (grid.IsSolved || App.IsInBackground)
+			return;
+
+		stopwatch.Start();
+		clockTimer.Start();
+	}
+
+	void PauseClock()
+	{
+		stopwatch.Stop();
+		clockTimer.Stop();
+		UpdateClock();
+		App.GameHistory.SavePlayTime(game);
+	}
+
+	void UpdateClock()
+	{
+		game.PlayTime = earlierPlayTime + stopwatch.Elapsed;
+		ClockLabel.Text = game.PlayTimeText;
 	}
 
 	(int Row, int Column) SelectCell(TappedEventArgs e)

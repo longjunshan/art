@@ -35,6 +35,21 @@ public class Game
 	public List<DateOnly> PlayedDays { get; init; } = [];
 
 	/// <summary>
+	/// The time spent on the puzzle. It is zero for the games saved before the clock existed.
+	/// </summary>
+	public TimeSpan PlayTime { get; set; }
+
+	[JsonIgnore]
+	public bool HasPlayTime => PlayTime > TimeSpan.Zero;
+
+	/// <summary>
+	/// The time spent on the puzzle, as shown to the player: "12:34" or "1:02:03".
+	/// </summary>
+	[JsonIgnore]
+	public string PlayTimeText =>
+		PlayTime.TotalHours < 1 ? $"{PlayTime:mm\\:ss}" : $"{(int)PlayTime.TotalHours}:{PlayTime:mm\\:ss}";
+
+	/// <summary>
 	/// The state of the game and what the player can do with it.
 	/// </summary>
 	[JsonIgnore]

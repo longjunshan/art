@@ -10,6 +10,11 @@ public partial class App : Application
 	/// </summary>
 	public static GameHistory GameHistory { get; } = new(Path.Combine(FileSystem.AppDataDirectory, "Art", "games.json"));
 
+	/// <summary>
+	/// Whether the player has locked the phone or is using another app.
+	/// </summary>
+	public static bool IsInBackground { get; private set; }
+
 	public App()
 	{
 		InitializeComponent();
@@ -17,6 +22,9 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell());
+		var window = new Window(new AppShell());
+		window.Stopped += (_, _) => IsInBackground = true;
+		window.Resumed += (_, _) => IsInBackground = false;
+		return window;
 	}
 }

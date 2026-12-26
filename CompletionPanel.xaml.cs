@@ -11,9 +11,9 @@ public partial class CompletionPanel : ContentView
 
 	public CompletionPanel() => InitializeComponent();
 
-	public void Open(string difficulty, int streak, bool canStartNewGame)
+	public void Open(string difficulty, string playTime, int streak, bool canStartNewGame)
 	{
-		SummaryLabel.Text = $"{difficulty} : grille terminée" + (streak > 1 ? $"\n{streak} jours d'affilée" : "");
+		SummaryLabel.Text = $"{difficulty} : grille terminée en {playTime}" + (streak > 1 ? $"\n{streak} jours d'affilée" : "");
 		NewGameButton.IsVisible = canStartNewGame;
 		Opacity = 0;
 		IsVisible = true;

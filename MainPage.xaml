@@ -5,7 +5,18 @@
              SafeAreaEdges="Container">
 
     <Shell.TitleView>
-        <Label x:Name="TitleLabel" Style="{StaticResource SubpageTitle}" />
+        <Grid ColumnDefinitions="*,Auto">
+            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" />
+            <!-- As wide as the back button, to keep the title centered on iOS. -->
+            <Label x:Name="ClockLabel"
+                   Grid.Column="1"
+                   FontSize="16"
+                   TextColor="{StaticResource Gray500}"
+                   MinimumWidthRequest="57"
+                   HorizontalTextAlignment="End"
+                   VerticalOptions="Center"
+                   Margin="{OnPlatform 0, Android='0,0,16,0'}" />
+        </Grid>
     </Shell.TitleView>
 
     <Grid SizeChanged="OnSizeChanged">

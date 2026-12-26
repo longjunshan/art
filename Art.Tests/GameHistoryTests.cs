@@ -37,6 +37,59 @@ public sealed class GameHistoryTests : IDisposable
 	}
 
 	[Fact]
+	public void PlayTimeIsKeptInTheFile()
+	{
+		var history = new GameHistory(FilePath);
+		var game = Game.Create("Expert", Puzzles.Easy);
+		history.Save(game, Today);
+		game.PlayTime = new TimeSpan(1, 2, 3);
+		history.SavePlayTime(game);
+
+		var savedGame = Assert.Single(new GameHistory(FilePath).Games);
+
+		Assert.Equal(new TimeSpan(1, 2, 3), savedGame.PlayTime);
+		Assert.Equal([Today], savedGame.PlayedDays);
+	}
+
+	[Fact]
+	public void PlayTimeOfAGameWithoutMovesIsNotSaved()
+	{
+		var history = new GameHistory(FilePath);
+		history.SavePlayTime(Game.Create("Expert", Puzzles.Easy));
+
+		Assert.Empty(history.Games);
+		Assert.False(File.Exists(FilePath));
+	}
+
+	[Fact]
+	public void GamesSavedBeforeTheClockCanStillBeRead()
+	{
+		Directory.CreateDirectory(folder);
+		File.WriteAllText(FilePath, $$"""
+			[{"Difficulty":"Expert","Values":"{{Puzzles.Easy}}","Digits":"{{Puzzles.Easy}}","Candidates":"","IsCompleted":true,"PlayedDays":["2026-12-26"]}]
+			""");
+
+		var game = Assert.Single(new GameHistory(FilePath).Games);
+
+		Assert.True(game.IsCompleted);
+		Assert.False(game.HasPlayTime);
+	}
+
+	[Theory]
+	[InlineData(0, "00:00")]
+	[InlineData(59.9, "00:59")]
+	[InlineData(754, "12:34")]
+	[InlineData(3723, "1:02:03")]
+	[InlineData(90061, "25:01:01")]
+	public void PlayTimeIsShownInHoursMinutesAndSeconds(double seconds, string expected)
+	{
+		var game = Game.Create("Expert", Puzzles.Easy);
+		game.PlayTime = TimeSpan.FromSeconds(seconds);
+
+		Assert.Equal(expected, game.PlayTimeText);
+	}
+
+	[Fact]
 	public void GameIsListedOnEveryDayItWasPlayed()
 	{
 		var history = new GameHistory(FilePath);
@@ -58,11 +111,13 @@ public sealed class GameHistoryTests : IDisposable
 		Assert.Same(game, game.ResumeOrRestart());
 
 		game.IsCompleted = true;
+		game.PlayTime = TimeSpan.FromMinutes(5);
 		var newGame = game.ResumeOrRestart();
 
 		Assert.NotSame(game, newGame);
 		Assert.Equal(game.Values, newGame.Digits);
 		Assert.False(newGame.IsCompleted);
+		Assert.False(newGame.HasPlayTime);
 	}
 
 	[Theory]

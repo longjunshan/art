@@ -30,7 +30,20 @@ public class GameHistory
 			Games.Add(game);
 		if (!game.PlayedDays.Contains(today))
 			game.PlayedDays.Add(today);
+		WriteFile();
+	}
 
+	/// <summary>
+	/// Saves the time spent on a game, unless the player has not made any move yet.
+	/// </summary>
+	public void SavePlayTime(Game game)
+	{
+		if (Games.Contains(game))
+			WriteFile();
+	}
+
+	void WriteFile()
+	{
 		// The file is replaced at the end, so that it stays valid even if the app is closed in the meantime.
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 		File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(Games));
