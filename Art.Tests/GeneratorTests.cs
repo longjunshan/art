@@ -10,12 +10,14 @@ public class GeneratorTests
 
 	[Theory]
 	[MemberData(nameof(Difficulties))]
-	public void PuzzleHasUniqueSolutionAndSymmetricalDigits(Difficulty difficulty)
+	public void PuzzleHasUniqueSolutionAndExpectedDigits(Difficulty difficulty)
 	{
 		var values = Generator.Generate(difficulty);
 
 		Assert.True(BruteForce.HasUniqueSolution(values.Select(value => value - '0').ToArray()));
-		Assert.All(values.Zip(values.Reverse()), pair => Assert.Equal(pair.First == '0', pair.Second == '0'));
+		Assert.True(values.Count(value => value != '0') >= difficulty.GivenDigits);
+		if (difficulty.IsSymmetrical)
+			Assert.All(values.Zip(values.Reverse()), pair => Assert.Equal(pair.First == '0', pair.Second == '0'));
 	}
 
 	[Theory]

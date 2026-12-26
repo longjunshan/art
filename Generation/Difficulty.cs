@@ -12,6 +12,11 @@ namespace Art.Generation;
 public record Difficulty(string Name, int GivenDigits, ITechnique[] Techniques, params Requirement[] Requirements)
 {
 	/// <summary>
+	/// Whether the given digits are symmetrical. It looks better, but there are seldom fewer than 26 of them.
+	/// </summary>
+	public bool IsSymmetrical { get; init; } = true;
+
+	/// <summary>
 	/// The levels, from the easiest to the hardest. The number of advanced steps is limited to keep the puzzles pleasant.
 	/// </summary>
 	public static Difficulty[] All { get; } =
@@ -23,9 +28,12 @@ public record Difficulty(string Name, int GivenDigits, ITechnique[] Techniques, 
 		new("Extrême", 24, UpTo(TechniqueLevel.Chains),
 			new Requirement(Only(TechniqueLevel.Chains), 1),
 			new Requirement(Only(TechniqueLevel.Patterns, TechniqueLevel.Chains), 1, 3)),
-		new("Diabolique", 24, UpTo(TechniqueLevel.Chains),
+		new("Diabolique", 22, UpTo(TechniqueLevel.Chains),
 			new Requirement(Only(TechniqueLevel.Chains), 1),
 			new Requirement(Only(TechniqueLevel.Patterns, TechniqueLevel.Chains), 4, 6))
+		{
+			IsSymmetrical = false
+		}
 	];
 
 	static ITechnique[] UpTo(TechniqueLevel level) =>
