@@ -58,6 +58,15 @@ public partial class MainPage : ContentPage
 		Refresh();
 	}
 
+	void OnHintTapped(object? sender, TappedEventArgs e) => HintPanel.Open(grid);
+
+	void OnHintChanged(object? sender, EventArgs e)
+	{
+		Keypad.IsVisible = !HintPanel.IsVisible;
+		drawable.Step = HintPanel.CurrentStep;
+		Refresh();
+	}
+
 	void OnUndoTapped(object? sender, TappedEventArgs e)
 	{
 		grid.Undo();
@@ -66,6 +75,9 @@ public partial class MainPage : ContentPage
 
 	void OnCellTapped(object? sender, TappedEventArgs e)
 	{
+		if (HintPanel.IsVisible)
+			return;
+
 		var (row, column) = SelectCell(e);
 		var cell = grid.Cells[row, column];
 		toggledCell = null;
@@ -79,6 +91,9 @@ public partial class MainPage : ContentPage
 
 	void OnCellDoubleTapped(object? sender, TappedEventArgs e)
 	{
+		if (HintPanel.IsVisible)
+			return;
+
 		var (row, column) = SelectCell(e);
 		var cell = grid.Cells[row, column];
 		if (drawable.SelectedDigit is int digit && !cell.IsGiven)

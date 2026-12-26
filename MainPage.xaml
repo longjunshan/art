@@ -1,4 +1,5 @@
 <ContentPage x:Class="Art.MainPage"
+             xmlns:local="clr-namespace:Art"
              BackgroundColor="White"
              Padding="{OnIdiom 20, Phone='0,8'}"
              SafeAreaEdges="Container">
@@ -37,6 +38,9 @@
                     <Image Source="candidates.png" WidthRequest="40" HeightRequest="40" />
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Demander une astuce">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHintTapped" />
+                    </Border.GestureRecognizers>
                     <Image Source="hint.png" WidthRequest="40" HeightRequest="40" />
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler le dernier coup">
@@ -46,6 +50,13 @@
                     <Image Source="undo.png" WidthRequest="40" HeightRequest="40" />
                 </Border>
             </Grid>
+
+            <local:HintPanel x:Name="HintPanel"
+                             IsVisible="False"
+                             VerticalOptions="End"
+                             WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
+                             HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
+                             Changed="OnHintChanged" />
         </StackLayout>
     </Grid>
 
