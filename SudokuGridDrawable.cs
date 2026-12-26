@@ -32,9 +32,12 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 			{
 				canvas.FillColor = BackgroundOf(row, column);
 				canvas.FillRectangle(column * cellSize, row * cellSize, cellSize, cellSize);
-				DrawCell(canvas, row, column, cellSize);
 			}
 		}
+
+		// The given digits are drawn together, because changing the font is slow on Android.
+		DrawCells(canvas, cellSize, areGiven: true);
+		DrawCells(canvas, cellSize, areGiven: false);
 
 		canvas.StrokeColor = Color.FromArgb("#BABABA");
 		canvas.StrokeSize = 1;
@@ -66,6 +69,18 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 			return Color.FromArgb("#EEF7F9");
 
 		return Colors.White;
+	}
+
+	void DrawCells(ICanvas canvas, float cellSize, bool areGiven)
+	{
+		for (var row = 0; row < SudokuGrid.Size; row++)
+		{
+			for (var column = 0; column < SudokuGrid.Size; column++)
+			{
+				if (grid.Cells[row, column].IsGiven == areGiven)
+					DrawCell(canvas, row, column, cellSize);
+			}
+		}
 	}
 
 	void DrawCell(ICanvas canvas, int row, int column, float size)
