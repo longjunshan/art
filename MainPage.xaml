@@ -5,7 +5,7 @@
              SafeAreaEdges="Container">
 
     <Shell.TitleView>
-        <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" />
+        <Label x:Name="TitleLabel" Style="{StaticResource SubpageTitle}" />
     </Shell.TitleView>
 
     <Grid SizeChanged="OnSizeChanged">

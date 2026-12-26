@@ -4,7 +4,7 @@
              SafeAreaEdges="Container">
 
     <Shell.TitleView>
-        <Label Text="Grille personnalisée" Style="{StaticResource PageTitle}" />
+        <Label Text="Grille personnalisée" Style="{StaticResource SubpageTitle}" />
     </Shell.TitleView>
 
     <Grid>

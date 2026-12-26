@@ -77,10 +77,8 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 		if (cell.Value is int value)
 		{
 			var hasConflict = grid.HasConflict(row, column) || Step?.CellsToRefill.Contains(new Position(row, column)) == true;
-			canvas.Font = cell.IsGiven ? AppFonts.Bold : AppFonts.Regular;
 			canvas.FontColor = hasConflict ? ErrorColor : DigitColor;
-			canvas.FontSize = size * DigitScale;
-			canvas.DrawString(value.ToString(), x, y, size, size, HorizontalAlignment.Center, VerticalAlignment.Center);
+			canvas.DrawDigit(value, new RectF(x, y, size, size), cell.IsGiven ? AppFonts.Bold : AppFonts.Regular, size * DigitScale);
 			if (hasConflict)
 				DrawErrorCross(canvas, x, y, size);
 			return;
@@ -110,10 +108,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 				canvas.FillEllipse(bounds);
 		}
 
-		// The text line is taller than the candidate square, so it gets twice its height to avoid being clipped.
-		canvas.Font = AppFonts.Regular;
-		canvas.FontSize = cellSize * 0.3f;
-		canvas.DrawString(candidate.Digit.ToString(), bounds.X, bounds.Y - bounds.Height / 2, bounds.Width, bounds.Height * 2, HorizontalAlignment.Center, VerticalAlignment.Center);
+		canvas.DrawDigit(candidate.Digit, bounds, AppFonts.Regular, cellSize * 0.3f);
 	}
 
 	static RectF BoundsOf(Candidate candidate, float cellSize)

@@ -71,11 +71,11 @@ public class WaveDrawable(SudokuGrid grid, SudokuGridDrawable gridDrawable) : ID
 			canvas.FillColor = Blend(gridDrawable.BackgroundOf(position.Row, position.Column), color, height);
 			canvas.FillRectangle(x + 1, y + 1, size - 2, size - 2);
 
-			canvas.Font = grid[position].IsGiven ? AppFonts.Bold : AppFonts.Regular;
 			// The digit turns white late and quickly, to stay readable on the intermediate colors.
 			canvas.FontColor = Blend(SudokuGridDrawable.DigitColor, Colors.White, Math.Clamp((height - 0.6f) * 5, 0, 1));
-			canvas.FontSize = size * SudokuGridDrawable.DigitScale * (1 + 0.4f * height);
-			canvas.DrawString($"{grid[position].Value}", x, y, size, size, HorizontalAlignment.Center, VerticalAlignment.Center);
+			canvas.DrawDigit(
+				grid[position].Value ?? 0, new RectF(x, y, size, size),
+				grid[position].IsGiven ? AppFonts.Bold : AppFonts.Regular, size * SudokuGridDrawable.DigitScale * (1 + 0.4f * height));
 		}
 	}
 

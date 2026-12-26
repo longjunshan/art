@@ -198,6 +198,11 @@
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
+    <!-- On iOS, the title is centered in the space left by the back button: the margin compensates for its width. -->
+    <Style TargetType="Label" x:Key="SubpageTitle" BasedOn="{StaticResource PageTitle}">
+        <Setter Property="Margin" Value="{OnPlatform 0, iOS='0,0,57,0', MacCatalyst=0}" />
+    </Style>
+
     <Style TargetType="Label" x:Key="Headline">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
         <Setter Property="FontSize" Value="32" />

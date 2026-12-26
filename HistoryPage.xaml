@@ -5,7 +5,7 @@
              SafeAreaEdges="Container">
 
     <Shell.TitleView>
-        <Label Text="Historique" Style="{StaticResource PageTitle}" />
+        <Label Text="Historique" Style="{StaticResource SubpageTitle}" />
     </Shell.TitleView>
 
     <ScrollView>
