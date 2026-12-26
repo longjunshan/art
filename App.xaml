@@ -1,5 +1,4 @@
-﻿<Application xmlns:local="clr-namespace:Art"
-             x:Class="Art.App"
+<Application x:Class="Art.App"
              UserAppTheme="Light">
     <Application.Resources>
         <ResourceDictionary>

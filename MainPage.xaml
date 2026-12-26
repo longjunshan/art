@@ -1,6 +1,5 @@
 <ContentPage x:Class="Art.MainPage"
              xmlns:local="clr-namespace:Art"
-             BackgroundColor="White"
              Padding="{OnIdiom 20, Phone='0,8'}"
              SafeAreaEdges="Container">
 

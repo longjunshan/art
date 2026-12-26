@@ -1,7 +1,6 @@
 <ContentPage x:Class="Art.EntryPage"
              xmlns:local="clr-namespace:Art"
              Title="Saisir une grille"
-             BackgroundColor="White"
              Padding="{OnIdiom 20, Phone='0,8'}"
              SafeAreaEdges="Container">
 

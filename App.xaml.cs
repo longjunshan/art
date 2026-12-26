@@ -1,5 +1,4 @@
-﻿using Art.History;
-using Microsoft.Extensions.DependencyInjection;
+using Art.History;
 
 namespace Art;
 
@@ -15,10 +14,7 @@ public partial class App : Application
 	/// </summary>
 	public static bool IsInBackground { get; private set; }
 
-	public App()
-	{
-		InitializeComponent();
-	}
+	public App() => InitializeComponent();
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{

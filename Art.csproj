@@ -22,8 +22,6 @@
 		<!-- The test project is in a subfolder of this one. -->
 		<DefaultItemExcludes>$(DefaultItemExcludes);Art.Tests/**</DefaultItemExcludes>
 
-
-
 		<!-- Display name -->
 		<ApplicationTitle>Art</ApplicationTitle>
 
@@ -53,13 +51,9 @@
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
-		<MauiImage Update="Resources\Images\dotnet_bot.png" BaseSize="222,185" />
-		
+
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
-
-		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
-		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
