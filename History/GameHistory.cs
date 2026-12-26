@@ -34,9 +34,9 @@ public class GameHistory
 	}
 
 	/// <summary>
-	/// Saves the time spent on a game, unless the player has not made any move yet.
+	/// Saves the time and the hints of a game, unless the player has not made any move yet.
 	/// </summary>
-	public void SavePlayTime(Game game)
+	public void SaveIfStarted(Game game)
 	{
 		if (Games.Contains(game))
 			WriteFile();

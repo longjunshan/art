@@ -25,6 +25,8 @@ public partial class MainPage : ContentPage
 	readonly Stopwatch stopwatch = new();
 	readonly IDispatcherTimer clockTimer;
 	readonly TimeSpan earlierPlayTime;
+	readonly Task<int> puzzleValue;
+	Score? score;
 	Window? window;
 	(int Row, int Column) touchedCell;
 
@@ -50,6 +52,9 @@ public partial class MainPage : ContentPage
 
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
 			AddKey(digit);
+
+		// Solving the puzzle takes some time, so it is done in advance.
+		puzzleValue = Task.Run(() => Score.ValueOf(game.Values));
 
 		earlierPlayTime = game.PlayTime;
 		clockTimer = Dispatcher.CreateTimer();
@@ -116,6 +121,12 @@ public partial class MainPage : ContentPage
 		Keypad.IsVisible = !HintPanel.IsVisible;
 		drawable.Step = HintPanel.CurrentStep;
 		Refresh();
+	}
+
+	void OnStepRevealed(object? sender, Step step)
+	{
+		game.HintCost += step.Cost;
+		App.GameHistory.SaveIfStarted(game);
 	}
 
 	void OnUndoTapped(object? sender, TappedEventArgs e)
@@ -206,7 +217,7 @@ public partial class MainPage : ContentPage
 	void ShowCompletion()
 	{
 		Keypad.IsVisible = HintPanel.IsVisible = false;
-		CompletionPanel.Open(game.Difficulty, game.PlayTimeText, App.GameHistory.GetStreak(DateOnly.FromDateTime(DateTime.Now)), canStartNewGame: difficulty is not null);
+		CompletionPanel.Open(game, score!, App.GameHistory.GetStreak(DateOnly.FromDateTime(DateTime.Now)), canStartNewGame: difficulty is not null);
 	}
 
 	async void OnNewGameRequested(object? sender, EventArgs e)
@@ -262,7 +273,7 @@ public partial class MainPage : ContentPage
 		stopwatch.Stop();
 		clockTimer.Stop();
 		UpdateClock();
-		App.GameHistory.SavePlayTime(game);
+		App.GameHistory.SaveIfStarted(game);
 	}
 
 	void UpdateClock()
@@ -316,6 +327,11 @@ public partial class MainPage : ContentPage
 			return;
 
 		(game.Digits, game.Candidates, game.IsCompleted) = (digits, candidates, grid.IsSolved);
+		if (game.IsCompleted)
+		{
+			score = Score.Create(puzzleValue.Result, game.HintCost, game.PlayTime);
+			game.Score = score.Total;
+		}
 		App.GameHistory.Save(game, DateOnly.FromDateTime(DateTime.Now));
 	}
 

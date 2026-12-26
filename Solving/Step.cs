@@ -36,6 +36,13 @@ public record Step(string Technique, string Explanation)
 	public Candidate[] Chain { get; init; } = [];
 
 	/// <summary>
+	/// The points lost by a player who looks at the step.
+	/// </summary>
+	public int Cost { get; init; }
+
+	public string CostText => Cost == 0 ? "Gratuit" : $"−{Cost} pts";
+
+	/// <summary>
 	/// What the step does, without revealing where.
 	/// </summary>
 	public string Effect =>

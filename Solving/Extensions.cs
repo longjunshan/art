@@ -5,6 +5,19 @@ namespace Art.Solving;
 static class Extensions
 {
 	/// <summary>
+	/// The points earned by a step that uses a technique of this level.
+	/// </summary>
+	public static int Points(this TechniqueLevel level) => level switch
+	{
+		TechniqueLevel.Singles => 10,
+		TechniqueLevel.LockedCandidates => 30,
+		TechniqueLevel.Subsets => 50,
+		TechniqueLevel.Patterns => 150,
+		TechniqueLevel.Chains => 200,
+		_ => 250
+	};
+
+	/// <summary>
 	/// Returns every candidate of the cells.
 	/// </summary>
 	public static IEnumerable<Candidate> CandidatesOf(this SudokuGrid grid, IEnumerable<Position> cells) =>

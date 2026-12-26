@@ -39,6 +39,16 @@ public class Game
 	/// </summary>
 	public TimeSpan PlayTime { get; set; }
 
+	/// <summary>
+	/// The points lost by looking at hints.
+	/// </summary>
+	public int HintCost { get; set; }
+
+	/// <summary>
+	/// The points earned, once the puzzle is completed. The games completed before the score existed have none.
+	/// </summary>
+	public int? Score { get; set; }
+
 	[JsonIgnore]
 	public bool HasPlayTime => PlayTime > TimeSpan.Zero;
 
@@ -48,6 +58,12 @@ public class Game
 	[JsonIgnore]
 	public string PlayTimeText =>
 		PlayTime.TotalHours < 1 ? $"{PlayTime:mm\\:ss}" : $"{(int)PlayTime.TotalHours}:{PlayTime:mm\\:ss}";
+
+	/// <summary>
+	/// The time spent on the puzzle, followed by the score if there is one.
+	/// </summary>
+	[JsonIgnore]
+	public string ResultText => Score is null ? PlayTimeText : $"{PlayTimeText} · {Score} points";
 
 	/// <summary>
 	/// The state of the game and what the player can do with it.

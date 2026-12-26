@@ -43,7 +43,7 @@ public sealed class GameHistoryTests : IDisposable
 		var game = Game.Create("Expert", Puzzles.Easy);
 		history.Save(game, Today);
 		game.PlayTime = new TimeSpan(1, 2, 3);
-		history.SavePlayTime(game);
+		history.SaveIfStarted(game);
 
 		var savedGame = Assert.Single(new GameHistory(FilePath).Games);
 
@@ -55,10 +55,24 @@ public sealed class GameHistoryTests : IDisposable
 	public void PlayTimeOfAGameWithoutMovesIsNotSaved()
 	{
 		var history = new GameHistory(FilePath);
-		history.SavePlayTime(Game.Create("Expert", Puzzles.Easy));
+		history.SaveIfStarted(Game.Create("Expert", Puzzles.Easy));
 
 		Assert.Empty(history.Games);
 		Assert.False(File.Exists(FilePath));
+	}
+
+	[Fact]
+	public void ScoreIsKeptInTheFile()
+	{
+		var game = Game.Create("Expert", Puzzles.Easy);
+		(game.PlayTime, game.HintCost, game.Score) = (new TimeSpan(0, 12, 34), 30, 650);
+		new GameHistory(FilePath).Save(game, Today);
+
+		var savedGame = Assert.Single(new GameHistory(FilePath).Games);
+
+		Assert.Equal(30, savedGame.HintCost);
+		Assert.Equal(650, savedGame.Score);
+		Assert.Equal("12:34 · 650 points", savedGame.ResultText);
 	}
 
 	[Fact]
@@ -73,6 +87,7 @@ public sealed class GameHistoryTests : IDisposable
 
 		Assert.True(game.IsCompleted);
 		Assert.False(game.HasPlayTime);
+		Assert.Null(game.Score);
 	}
 
 	[Theory]
@@ -111,13 +126,15 @@ public sealed class GameHistoryTests : IDisposable
 		Assert.Same(game, game.ResumeOrRestart());
 
 		game.IsCompleted = true;
-		game.PlayTime = TimeSpan.FromMinutes(5);
+		(game.PlayTime, game.HintCost, game.Score) = (TimeSpan.FromMinutes(5), 30, 650);
 		var newGame = game.ResumeOrRestart();
 
 		Assert.NotSame(game, newGame);
 		Assert.Equal(game.Values, newGame.Digits);
 		Assert.False(newGame.IsCompleted);
 		Assert.False(newGame.HasPlayTime);
+		Assert.Equal(0, newGame.HintCost);
+		Assert.Null(newGame.Score);
 	}
 
 	[Theory]

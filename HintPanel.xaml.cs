@@ -12,6 +12,11 @@ public partial class HintPanel : ContentView
 	Step[] steps = [];
 
 	/// <summary>
+	/// The explanations already seen by the player, which are free from then on.
+	/// </summary>
+	readonly HashSet<string> seenExplanations = [];
+
+	/// <summary>
 	/// The step to draw on the grid, if any.
 	/// </summary>
 	public Step? CurrentStep { get; private set; }
@@ -20,6 +25,11 @@ public partial class HintPanel : ContentView
 	/// Raised when the grid, the current step or the visibility of the panel has changed.
 	/// </summary>
 	public event EventHandler? Changed;
+
+	/// <summary>
+	/// Raised when the player looks at a step that costs points.
+	/// </summary>
+	public event EventHandler<Step>? StepRevealed;
 
 	public HintPanel() => InitializeComponent();
 
@@ -32,7 +42,9 @@ public partial class HintPanel : ContentView
 
 	void FindSteps()
 	{
-		steps = Solver.FindSteps(grid);
+		steps = Solver.FindSteps(grid)
+			.Select(step => seenExplanations.Contains(step.Explanation) ? step with { Cost = 0 } : step)
+			.ToArray();
 		StepList.ItemsSource = steps;
 
 		// A mistake must be fixed before anything else, so it is shown without going through the list.
@@ -57,15 +69,28 @@ public partial class HintPanel : ContentView
 
 	void OnStepSelected(object? sender, SelectionChangedEventArgs e)
 	{
-		if (e.CurrentSelection is [Step step])
-			Show(step);
+		if (e.CurrentSelection is not [Step step])
+			return;
+
+		if (step.Cost > 0)
+			StepRevealed?.Invoke(this, step);
+		seenExplanations.Add(step.Explanation);
+		Show(step);
 	}
 
 	void OnBackClicked(object? sender, EventArgs e)
 	{
 		if (CurrentStep is null || steps.Length == 1)
+		{
 			IsVisible = false;
-		Show(null);
+			Show(null);
+			return;
+		}
+
+		// The list is updated, because the step is now free, and stays at the same place.
+		var index = Array.IndexOf(steps, CurrentStep);
+		FindSteps();
+		StepList.ScrollTo(index, animate: false);
 	}
 
 	void OnApplyClicked(object? sender, EventArgs e)

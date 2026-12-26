@@ -68,7 +68,8 @@
                              VerticalOptions="End"
                              WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
                              HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
-                             Changed="OnHintChanged" />
+                             Changed="OnHintChanged"
+                             StepRevealed="OnStepRevealed" />
 
             <local:CompletionPanel x:Name="CompletionPanel"
                                    IsVisible="False"

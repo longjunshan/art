@@ -49,8 +49,8 @@ public static class Solver
 		if (FindCorrection(grid) is Step correction)
 			return [correction];
 
-		var steps = WithoutRepeats(Techniques.SelectMany(technique => technique.FindSteps(grid)));
-		return steps.Length > 0 ? steps : WithoutRepeats(LastResortTechniques.SelectMany(technique => technique.FindSteps(grid)));
+		var steps = FindSteps(grid, Techniques);
+		return steps.Length > 0 ? steps : FindSteps(grid, LastResortTechniques);
 	}
 
 	/// <summary>
@@ -66,10 +66,13 @@ public static class Solver
 		return null;
 	}
 
-	static Step[] WithoutRepeats(IEnumerable<Step> steps)
+	static Step[] FindSteps(SudokuGrid grid, ITechnique[] techniques)
 	{
 		var knownEffects = new HashSet<(Candidate, bool)>();
-		return steps.Where(step => EffectsOf(step).Count(knownEffects.Add) > 0).ToArray();
+		return techniques
+			.SelectMany(technique => technique.FindSteps(grid).Select(step => step with { Cost = technique.Level.Points() }))
+			.Where(step => EffectsOf(step).Count(knownEffects.Add) > 0)
+			.ToArray();
 	}
 
 	static IEnumerable<(Candidate, bool)> EffectsOf(Step step)
