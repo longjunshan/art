@@ -18,11 +18,7 @@ public static class Generator
 		while (true)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			var digits = CreatePuzzle(difficulty.GivenDigits, difficulty.IsSymmetrical);
-			if (difficulty.HasExactDigits && digits.Count(digit => digit != 0) != difficulty.GivenDigits)
-				continue;
-
-			var values = string.Concat(digits);
+			var values = CreatePuzzle(difficulty.GivenDigits);
 			if (Matches(values, difficulty))
 				return values;
 		}
@@ -30,18 +26,18 @@ public static class Generator
 
 	/// <summary>
 	/// Removes digits from a full grid, as long as the solution remains unique.
-	/// To keep them symmetrical, they are removed two by two.
+	/// They are removed two by two, so that the given digits are symmetrical.
 	/// </summary>
-	static int[] CreatePuzzle(int givenDigits, bool isSymmetrical)
+	static string CreatePuzzle(int givenDigits)
 	{
 		var digits = CreateFullGrid();
-		var cells = Enumerable.Range(0, isSymmetrical ? CellCount / 2 + 1 : CellCount).ToArray();
+		var cells = Enumerable.Range(0, CellCount / 2 + 1).ToArray();
 		Random.Shared.Shuffle(cells);
 
 		var count = CellCount;
 		foreach (var cell in cells)
 		{
-			var oppositeCell = isSymmetrical ? CellCount - 1 - cell : cell;
+			var oppositeCell = CellCount - 1 - cell;
 			var removedCount = cell == oppositeCell ? 1 : 2;
 			if (count - removedCount < givenDigits)
 				continue;
@@ -53,7 +49,7 @@ public static class Generator
 			else
 				(digits[cell], digits[oppositeCell]) = (digit, oppositeDigit);
 		}
-		return digits;
+		return string.Concat(digits);
 	}
 
 	static int[] CreateFullGrid()

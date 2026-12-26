@@ -31,11 +31,6 @@ public enum TechniqueLevel
 	Chains,
 
 	/// <summary>
-	/// XY-Chain.
-	/// </summary>
-	LongChains,
-
-	/// <summary>
 	/// Techniques too rare or without a recognizable shape: never required by a generated puzzle.
 	/// </summary>
 	HintsOnly

@@ -63,7 +63,7 @@ public partial class HistoryPage : ContentPage
 	{
 		var game = (Game)((View)sender!).BindingContext;
 
-		// The criteria of a custom puzzle are not saved, so there is no difficulty for it.
+		// The custom puzzles, which could be created in the past, have no difficulty.
 		var difficulty = Difficulty.All.FirstOrDefault(difficulty => difficulty.Name == game.Difficulty);
 		await Navigation.PushAsync(new MainPage(game.ResumeOrRestart(), difficulty));
 	}

@@ -18,7 +18,6 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
-                <Button Text="Personnalisée" Style="{StaticResource SecondaryButton}" Clicked="OnCustomClicked" />
                 <Button Text="Historique" Style="{StaticResource SecondaryButton}" Clicked="OnHistoryClicked" />
             </VerticalStackLayout>
         </ScrollView>

@@ -81,7 +81,7 @@
                                    CloseRequested="OnCloseRequested" />
         </StackLayout>
 
-        <local:LoadingView x:Name="LoadingView" Advice="Cette grille est rare : sa création peut prendre beaucoup de temps." />
+        <local:LoadingView x:Name="LoadingView" />
     </Grid>
 
 </ContentPage>
