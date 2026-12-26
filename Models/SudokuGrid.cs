@@ -188,6 +188,26 @@ public class SudokuGrid
 	}
 
 	/// <summary>
+	/// Whether the grid only holds the given digits.
+	/// </summary>
+	public bool IsUntouched =>
+		Cells.Cast<SudokuCell>().All(cell => (cell.IsGiven || cell.Value is null) && cell.Candidates.Count == 0);
+
+	/// <summary>
+	/// Erases everything except the given digits. It counts as a change, so it can be reverted.
+	/// </summary>
+	public void Restart()
+	{
+		SaveState();
+		foreach (var cell in Cells)
+		{
+			if (!cell.IsGiven)
+				cell.Value = null;
+			cell.Candidates.Clear();
+		}
+	}
+
+	/// <summary>
 	/// Reverts the last change, if any.
 	/// </summary>
 	public void Undo()

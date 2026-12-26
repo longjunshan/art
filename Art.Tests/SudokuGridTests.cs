@@ -52,6 +52,25 @@ public class SudokuGridTests
 	}
 
 	[Fact]
+	public void RestartKeepsOnlyTheGivenDigitsAndCanBeUndone()
+	{
+		var start = Snapshot();
+		Assert.True(grid.IsUntouched);
+
+		grid.FillCandidates();
+		grid.ToggleValue(0, 2, 4);
+		var progress = Snapshot();
+		Assert.False(grid.IsUntouched);
+
+		grid.Restart();
+		Assert.Equal(start, Snapshot());
+		Assert.True(grid.IsUntouched);
+
+		grid.Undo();
+		Assert.Equal(progress, Snapshot());
+	}
+
+	[Fact]
 	public void UnitIsCompleteWhenFullWithoutDuplicates()
 	{
 		var solution = BruteForce.Solve(Puzzles.Easy);

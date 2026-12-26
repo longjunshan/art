@@ -136,6 +136,24 @@ public partial class MainPage : ContentPage
 		Refresh();
 	}
 
+	async void OnUndoLongPressed(object? sender, LongPressedEventArgs e)
+	{
+		if (grid.IsUntouched)
+			return;
+
+		var isConfirmed = await DisplayAlertAsync(
+			"Recommencer la grille ?",
+			"Vos chiffres et vos notes seront effacés. Le temps écoulé et les astuces utilisées restent comptés.",
+			"Recommencer", "Annuler");
+		if (!isConfirmed)
+			return;
+
+		grid.Restart();
+		drawable.SelectedCell = null;
+		lastTapTime = 0;
+		Refresh();
+	}
+
 	void OnGridTouchStarted(object? sender, TouchEventArgs e) => touchedCell = CellAt(e.Touches[0]);
 
 	/// <summary>
