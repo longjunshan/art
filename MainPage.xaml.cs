@@ -12,6 +12,8 @@ public partial class MainPage : ContentPage
 	readonly Difficulty? difficulty;
 	readonly SudokuGrid grid = new();
 	readonly Border[] keys = new Border[SudokuGrid.Size];
+	readonly Label[] digitLabels = new Label[SudokuGrid.Size];
+	readonly Label[] remainingLabels = new Label[SudokuGrid.Size];
 	readonly SudokuGridDrawable drawable;
 	readonly WaveDrawable wave;
 	SudokuCell? toggledCell;
@@ -37,18 +39,28 @@ public partial class MainPage : ContentPage
 
 	void AddKey(int digit)
 	{
+		var digitLabel = new Label
+		{
+			Text = digit.ToString(),
+			TextColor = Color.FromArgb("#5AABB5"),
+			FontFamily = "OpenSansSemibold",
+			HorizontalOptions = LayoutOptions.Center
+		};
+		var remainingLabel = new Label
+		{
+			TextColor = Color.FromArgb("#777777"),
+			HorizontalOptions = LayoutOptions.Center
+		};
 		var key = new Border
 		{
 			StrokeThickness = 0,
 			StrokeShape = new RoundRectangle { CornerRadius = 6 },
-			Content = new Label
+			Content = new VerticalStackLayout
 			{
-				Text = digit.ToString(),
-				TextColor = Color.FromArgb("#5AABB5"),
-				FontFamily = "OpenSansSemibold",
-				FontSize = 28,
-				HorizontalOptions = LayoutOptions.Center,
-				VerticalOptions = LayoutOptions.Center
+				// The lines are taller than the digits, so they can overlap a little.
+				Spacing = -4,
+				VerticalOptions = LayoutOptions.Center,
+				Children = { digitLabel, remainingLabel }
 			}
 		};
 
@@ -61,6 +73,8 @@ public partial class MainPage : ContentPage
 		key.GestureRecognizers.Add(tap);
 
 		keys[digit - 1] = key;
+		digitLabels[digit - 1] = digitLabel;
+		remainingLabels[digit - 1] = remainingLabel;
 		Keypad.Add(key, (digit - 1) % 3, (digit - 1) / 3 + 1);
 	}
 
@@ -185,11 +199,32 @@ public partial class MainPage : ContentPage
 
 	void Refresh()
 	{
+		if (drawable.SelectedDigit is int selectedDigit && grid.IsComplete(selectedDigit))
+			drawable.SelectedDigit = NextDigitToPlace(selectedDigit);
+
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
+		{
+			remainingLabels[digit - 1].Text = grid.RemainingCount(digit).ToString();
+			keys[digit - 1].IsVisible = !grid.IsComplete(digit);
 			keys[digit - 1].BackgroundColor = Color.FromArgb(digit == drawable.SelectedDigit ? "#D3D2D5" : "#EFEFEF");
+		}
 
 		GridView.Invalidate();
 		SaveProgress();
+	}
+
+	/// <summary>
+	/// Returns the first incomplete digit after the given one, starting again from 1 after 9, or null if there is none.
+	/// </summary>
+	int? NextDigitToPlace(int digit)
+	{
+		for (var i = 0; i < SudokuGrid.Size; i++)
+		{
+			digit = digit % SudokuGrid.Size + 1;
+			if (!grid.IsComplete(digit))
+				return digit;
+		}
+		return null;
 	}
 
 	void SaveProgress()
@@ -223,5 +258,12 @@ public partial class MainPage : ContentPage
 			Keypad.WidthRequest = gridSize * 0.7;
 			Keypad.HeightRequest = Keypad.WidthRequest * 4 / 3;
 		}
+
+		// The text shrinks with the keys on small phones.
+		var keyHeight = (Keypad.HeightRequest - 3 * Keypad.RowSpacing) / 4;
+		foreach (var label in digitLabels)
+			label.FontSize = Math.Clamp(keyHeight * 0.48, 1, 28);
+		foreach (var label in remainingLabels)
+			label.FontSize = Math.Clamp(keyHeight * 0.24, 1, 13);
 	}
 }

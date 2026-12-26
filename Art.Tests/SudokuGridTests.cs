@@ -71,6 +71,30 @@ public class SudokuGridTests
 	}
 
 	[Fact]
+	public void DigitIsCompleteWhenPlacedNineTimesWithoutDuplicates()
+	{
+		// The puzzle already has three 5s.
+		var solution = BruteForce.Solve(Puzzles.Easy);
+		Assert.Equal(6, grid.RemainingCount(5));
+
+		var missingCells = Unit.Rows.SelectMany(row => row.Cells).Where(cell => grid[cell].Value is null && grid.SolutionAt(cell) == 5).ToArray();
+		foreach (var cell in missingCells[1..])
+			grid.ToggleValue(cell.Row, cell.Column, 5);
+		Assert.Equal(1, grid.RemainingCount(5));
+		Assert.False(grid.IsComplete(5));
+
+		var wrongCell = Unit.Rows.SelectMany(row => row.Cells).First(cell => grid[cell].Value is null && cell != missingCells[0]);
+		grid.ToggleValue(wrongCell.Row, wrongCell.Column, 5);
+		Assert.Equal(0, grid.RemainingCount(5));
+		Assert.False(grid.IsComplete(5));
+
+		grid.Undo();
+		grid.ToggleValue(missingCells[0].Row, missingCells[0].Column, 5);
+		Assert.Equal(0, grid.RemainingCount(5));
+		Assert.True(grid.IsComplete(5));
+	}
+
+	[Fact]
 	public void OnlyPlacedDigitsAreNotified()
 	{
 		var positions = new List<Position>();

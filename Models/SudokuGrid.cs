@@ -127,6 +127,18 @@ public class SudokuGrid
 	}
 
 	/// <summary>
+	/// The number of times that a digit still has to be placed.
+	/// </summary>
+	public int RemainingCount(int digit) =>
+		Math.Max(0, Size - Cells.Cast<SudokuCell>().Count(cell => cell.Value == digit));
+
+	/// <summary>
+	/// Whether a digit is in every row, column and box, without duplicates.
+	/// </summary>
+	public bool IsComplete(int digit) =>
+		Unit.All.All(unit => unit.Cells.Count(cell => this[cell].Value == digit) == 1);
+
+	/// <summary>
 	/// Whether a row, column or box is full, without duplicates.
 	/// </summary>
 	public bool IsComplete(Unit unit) =>
