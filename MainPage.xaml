@@ -22,12 +22,7 @@
     <Grid SizeChanged="OnSizeChanged">
         <StackLayout x:Name="GameLayout" HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
             <Grid>
-                <GraphicsView x:Name="GridView">
-                    <GraphicsView.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnCellTapped" />
-                        <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="OnCellDoubleTapped" />
-                    </GraphicsView.GestureRecognizers>
-                </GraphicsView>
+                <GraphicsView x:Name="GridView" StartInteraction="OnGridTouchStarted" EndInteraction="OnGridTouchEnded" />
                 <GraphicsView x:Name="WaveView"
                               InputTransparent="True"
                               WidthRequest="{Binding WidthRequest, Source={x:Reference GridView}}"

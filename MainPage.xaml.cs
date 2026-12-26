@@ -9,6 +9,11 @@ namespace Art;
 
 public partial class MainPage : ContentPage
 {
+	/// <summary>
+	/// The longest time between the two taps of a double tap, in milliseconds.
+	/// </summary>
+	const int DoubleTapDelay = 400;
+
 	readonly Game game;
 	readonly Difficulty? difficulty;
 	readonly SudokuGrid grid = new();
@@ -21,7 +26,14 @@ public partial class MainPage : ContentPage
 	readonly IDispatcherTimer clockTimer;
 	readonly TimeSpan earlierPlayTime;
 	Window? window;
-	SudokuCell? toggledCell;
+	(int Row, int Column) touchedCell;
+
+	/// <summary>
+	/// The time of the last tap on the grid, or 0 if the next one can't be part of a double tap.
+	/// </summary>
+	long lastTapTime;
+
+	bool hasToggledCandidate;
 
 	/// <param name="game">The game to start or to continue.</param>
 	/// <param name="difficulty">The criteria to create another puzzle at the end of the game, if they are known.</param>
@@ -80,6 +92,7 @@ public partial class MainPage : ContentPage
 		tap.Tapped += (_, _) =>
 		{
 			drawable.SelectedDigit = digit;
+			lastTapTime = 0;
 			Refresh();
 		};
 		key.GestureRecognizers.Add(tap);
@@ -108,42 +121,51 @@ public partial class MainPage : ContentPage
 	void OnUndoTapped(object? sender, TappedEventArgs e)
 	{
 		grid.Undo();
+		lastTapTime = 0;
 		Refresh();
 	}
 
-	void OnCellTapped(object? sender, TappedEventArgs e)
+	void OnGridTouchStarted(object? sender, TouchEventArgs e) => touchedCell = CellAt(e.Touches[0]);
+
+	/// <summary>
+	/// Handles the taps on the grid. Double taps are not left to the gesture recognizers,
+	/// because Android also reports one for two quick taps on neighboring cells.
+	/// </summary>
+	void OnGridTouchEnded(object? sender, TouchEventArgs e)
 	{
-		if (HintPanel.IsVisible)
+		var cell = CellAt(e.Touches[0]);
+		if (HintPanel.IsVisible || cell != touchedCell)
 			return;
 
-		var (row, column) = SelectCell(e);
-		var cell = grid.Cells[row, column];
-		toggledCell = null;
-		if (drawable.SelectedDigit is int digit && cell.Value is null)
-		{
-			grid.ToggleCandidate(row, column, digit);
-			toggledCell = cell;
-		}
+		var now = Environment.TickCount64;
+		var isDoubleTap = cell == drawable.SelectedCell && now - lastTapTime < DoubleTapDelay;
+		lastTapTime = isDoubleTap ? 0 : now;
+
+		drawable.SelectedCell = cell;
+		if (isDoubleTap)
+			PlaceDigit(cell.Row, cell.Column);
+		else
+			ToggleCandidate(cell.Row, cell.Column);
 		Refresh();
 	}
 
-	void OnCellDoubleTapped(object? sender, TappedEventArgs e)
+	void ToggleCandidate(int row, int column)
 	{
-		if (HintPanel.IsVisible)
+		hasToggledCandidate = drawable.SelectedDigit is not null && grid.Cells[row, column].Value is null;
+		if (hasToggledCandidate)
+			grid.ToggleCandidate(row, column, drawable.SelectedDigit!.Value);
+	}
+
+	void PlaceDigit(int row, int column)
+	{
+		if (drawable.SelectedDigit is not int digit || grid.Cells[row, column].IsGiven)
 			return;
 
-		var (row, column) = SelectCell(e);
-		var cell = grid.Cells[row, column];
-		if (drawable.SelectedDigit is int digit && !cell.IsGiven)
-		{
-			// The first click of the double-click has already toggled a candidate: revert it,
-			// so that the whole double-click counts as a single change.
-			if (toggledCell == cell)
-				grid.Undo();
-			toggledCell = null;
-			grid.ToggleValue(row, column, digit);
-		}
-		Refresh();
+		// The first tap of the double tap has already toggled a candidate: revert it,
+		// so that the whole double tap counts as a single change.
+		if (hasToggledCandidate)
+			grid.Undo();
+		grid.ToggleValue(row, column, digit);
 	}
 
 	/// <summary>
@@ -249,13 +271,11 @@ public partial class MainPage : ContentPage
 		ClockLabel.Text = game.PlayTimeText;
 	}
 
-	(int Row, int Column) SelectCell(TappedEventArgs e)
+	(int Row, int Column) CellAt(PointF position)
 	{
-		var position = e.GetPosition(GridView)!.Value;
 		var cellSize = GridView.Width / SudokuGrid.Size;
 		var row = Math.Clamp((int)(position.Y / cellSize), 0, SudokuGrid.Size - 1);
 		var column = Math.Clamp((int)(position.X / cellSize), 0, SudokuGrid.Size - 1);
-		drawable.SelectedCell = (row, column);
 		return (row, column);
 	}
 
