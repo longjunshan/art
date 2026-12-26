@@ -48,11 +48,10 @@
                     <Image Source="hint.png" WidthRequest="40" HeightRequest="40" />
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler le dernier coup (appui long : recommencer la grille)">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnUndoTapped" />
-                        <LongPressGestureRecognizer LongPressed="OnUndoLongPressed" />
-                    </Border.GestureRecognizers>
-                    <Image Source="undo.png" WidthRequest="40" HeightRequest="40" />
+                    <Grid>
+                        <local:HoldKey x:Name="UndoKey" Tapped="OnUndoTapped" Held="OnUndoHeld" />
+                        <Image Source="undo.png" WidthRequest="40" HeightRequest="40" InputTransparent="True" />
+                    </Grid>
                 </Border>
             </Grid>
 

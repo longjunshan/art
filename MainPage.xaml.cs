@@ -96,18 +96,15 @@ public partial class MainPage : ContentPage
 		App.GameHistory.SaveIfStarted(game);
 	}
 
-	void OnUndoTapped(object? sender, TappedEventArgs e)
+	void OnUndoTapped(object? sender, EventArgs e)
 	{
 		grid.Undo();
 		lastTapTime = 0;
 		Refresh();
 	}
 
-	async void OnUndoLongPressed(object? sender, LongPressedEventArgs e)
+	async void OnUndoHeld(object? sender, EventArgs e)
 	{
-		if (grid.IsUntouched)
-			return;
-
 		var isConfirmed = await DisplayAlertAsync(
 			"Recommencer la grille ?",
 			"Vos chiffres et vos notes seront effacés. Le temps écoulé et les astuces utilisées restent comptés.",
@@ -271,6 +268,7 @@ public partial class MainPage : ContentPage
 			keys[digit - 1].Update(grid.RemainingCount(digit), isSelected: digit == drawable.SelectedDigit);
 		}
 
+		UndoKey.CanBeHeld = !grid.IsUntouched;
 		GridView.Invalidate();
 		SaveProgress();
 	}
