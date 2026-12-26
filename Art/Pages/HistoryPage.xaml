@@ -40,17 +40,32 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnGameTapped" />
                             </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="*,Auto">
-                                <VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                                <VerticalStackLayout VerticalOptions="Center">
                                     <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" TextColor="{x:Static Palette.Primary}" />
                                     <Label Text="{Binding ResultText}" IsVisible="{Binding HasPlayTime}" TextColor="{x:Static Palette.SecondaryText}" />
                                 </VerticalStackLayout>
                                 <Label Grid.Column="1" Text="{Binding Status}" TextColor="{x:Static Palette.SecondaryText}" VerticalOptions="Center" />
+                                <ImageButton Grid.Column="2"
+                                             Source="share.png"
+                                             WidthRequest="44"
+                                             HeightRequest="44"
+                                             Padding="10"
+                                             Margin="0,0,-10,0"
+                                             SemanticProperties.Description="Partager"
+                                             Clicked="OnShareClicked" />
+                                <Label Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding OpponentText}" IsVisible="{Binding HasOpponent}" TextColor="{x:Static Palette.PrimaryDark}" />
                             </Grid>
                         </Border>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
+
+            <Label x:Name="SignatureLabel" FontSize="13" TextColor="{x:Static Palette.MutedText}" HorizontalOptions="Center" Margin="0,12">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSignatureTapped" />
+                </Label.GestureRecognizers>
+            </Label>
 
         </VerticalStackLayout>
     </ScrollView>

@@ -57,6 +57,7 @@
                              WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
                              HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
                              NewGameRequested="OnNewGameRequested"
+                             ShareRequested="OnShareRequested"
                              CloseRequested="OnCloseRequested" />
 
         </StackLayout>

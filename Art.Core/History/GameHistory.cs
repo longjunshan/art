@@ -41,6 +41,12 @@ public class GameHistory(string path, TimeProvider timeProvider)
 
 	public Game[] PlayedOn(DateOnly day) => [.. games.Where(game => game.PlayedDays.Contains(day))];
 
+	/// <summary>
+	/// Returns the first game played with a puzzle, or null if there is none.
+	/// It is the only one to compare with an opponent, because the player already knows the puzzle in the next ones.
+	/// </summary>
+	public Game? FindFirstGame(string puzzle) => games.Find(game => game.Puzzle == puzzle);
+
 	public Dictionary<DateOnly, int> CountGamesByDay() =>
 		games.SelectMany(game => game.PlayedDays).CountBy(day => day).ToDictionary();
 

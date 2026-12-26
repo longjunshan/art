@@ -7,9 +7,9 @@
 
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="32,24" Spacing="12">
+            <VerticalStackLayout Padding="32,16" Spacing="8">
                 <Label Text="Difficulté" FontSize="16" TextColor="{x:Static Palette.SectionTitle}" HorizontalOptions="Center" />
-                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{x:Static Difficulty.All}">
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{x:Static Difficulty.All}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="Difficulty">
                             <Button Text="{Binding Name}" Clicked="OnDifficultyClicked" />
@@ -17,6 +17,7 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
                 <Button Text="Saisir une grille" Style="{StaticResource SecondaryButton}" Clicked="OnEnterClicked" />
+                <Button Text="Coller une grille" Style="{StaticResource SecondaryButton}" Clicked="OnPasteClicked" />
                 <Button Text="Historique" Style="{StaticResource SecondaryButton}" Clicked="OnHistoryClicked" />
             </VerticalStackLayout>
         </ScrollView>

@@ -186,5 +186,33 @@ public sealed class GameHistoryTests : IDisposable
 		Assert.Equal(game.Candidates, grid.Candidates);
 	}
 
+	[Fact]
+	public void FirstGameOfAPuzzleIsTheOneToCompare()
+	{
+		var history = LoadHistory();
+		var firstGame = Game.Create("Facile", Puzzles.Easy);
+		firstGame.IsCompleted = true;
+		history.Save(firstGame);
+		history.Save(firstGame.ResumeOrRestart());
+
+		Assert.Same(firstGame, history.FindFirstGame(Puzzles.Easy));
+		Assert.Null(history.FindFirstGame(Puzzles.Extreme1));
+	}
+
+	[Theory]
+	[InlineData(null, "Camille : 980 points en 14:02")]
+	[InlineData(1016, "Camille : 980 points en 14:02\nVous gagnez de 36 !")]
+	[InlineData(950, "Camille : 980 points en 14:02\nIl vous manque 30 points")]
+	[InlineData(980, "Camille : 980 points en 14:02\nÉgalité parfaite !")]
+	public void OpponentIsSavedAndCompared(int? score, string expectedText)
+	{
+		var game = Game.Create("Facile", Puzzles.Easy);
+		game.Score = score;
+		game.Opponent = new PlayerResult("Camille", 980, new TimeSpan(0, 14, 2));
+		LoadHistory().Save(game);
+
+		Assert.Equal(expectedText, Assert.Single(LoadHistory().Games).OpponentText);
+	}
+
 	GameHistory LoadHistory() => new(FilePath, clock);
 }

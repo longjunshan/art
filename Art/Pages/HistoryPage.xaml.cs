@@ -1,5 +1,4 @@
 using Art.Drawing;
-using Art.Generation;
 using Art.History;
 
 namespace Art.Pages;
@@ -25,6 +24,7 @@ public partial class HistoryPage : ContentPage
 		ShowChart();
 		ShowStreak();
 		ShowGames();
+		ShowSignature();
 	}
 
 	void ShowChart()
@@ -59,6 +59,12 @@ public partial class HistoryPage : ContentPage
 		};
 	}
 
+	void ShowSignature()
+	{
+		SignatureLabel.IsVisible = PuzzleSharing.PlayerName != "";
+		SignatureLabel.Text = $"Vos partages sont signés « {PuzzleSharing.PlayerName} » · Modifier";
+	}
+
 	void OnChartTapped(object? sender, TappedEventArgs e)
 	{
 		if (chart.DayAt(e.GetPosition(Chart)!.Value, Chart.Width) is not DateOnly day)
@@ -72,10 +78,19 @@ public partial class HistoryPage : ContentPage
 	async void OnGameTapped(object? sender, TappedEventArgs e)
 	{
 		var game = (Game)((View)sender!).BindingContext;
+		await Navigation.PushAsync(new GamePage(game.ResumeOrRestart()));
+	}
 
-		// The puzzles entered by the player have no difficulty.
-		var difficulty = Difficulty.All.FirstOrDefault(difficulty => difficulty.Name == game.Name);
-		await Navigation.PushAsync(new GamePage(game.ResumeOrRestart(), difficulty));
+	async void OnShareClicked(object? sender, EventArgs e)
+	{
+		await PuzzleSharing.ShareAsync(this, (Game)((View)sender!).BindingContext);
+		ShowSignature();
+	}
+
+	async void OnSignatureTapped(object? sender, TappedEventArgs e)
+	{
+		await PuzzleSharing.AskPlayerNameAsync(this);
+		ShowSignature();
 	}
 
 	void OnChartSizeChanged(object? sender, EventArgs e)

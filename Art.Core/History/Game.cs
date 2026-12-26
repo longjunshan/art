@@ -52,21 +52,44 @@ public class Game
 	/// </summary>
 	public int? Score { get; set; }
 
+	/// <summary>
+	/// The result of someone else on the same puzzle, received in a message.
+	/// </summary>
+	public PlayerResult? Opponent { get; set; }
+
 	[JsonIgnore]
 	public bool HasPlayTime => PlayTime > TimeSpan.Zero;
 
-	/// <summary>
-	/// The time spent on the puzzle, as shown to the player: "12:34" or "1:02:03".
-	/// </summary>
 	[JsonIgnore]
-	public string PlayTimeText =>
-		PlayTime.TotalHours < 1 ? $"{PlayTime:mm\\:ss}" : $"{(int)PlayTime.TotalHours}:{PlayTime:mm\\:ss}";
+	public string PlayTimeText => PlayTime.ToClockText();
 
 	/// <summary>
 	/// The time spent on the puzzle, followed by the score if there is one.
 	/// </summary>
 	[JsonIgnore]
 	public string ResultText => Score is null ? PlayTimeText : $"{PlayTimeText} · {Score} points";
+
+	[JsonIgnore]
+	public bool HasOpponent => Opponent is not null;
+
+	/// <summary>
+	/// The outcome of the challenge, once both players have a score.
+	/// </summary>
+	[JsonIgnore]
+	public string? ComparisonText => (Score - Opponent?.Score) switch
+	{
+		null => null,
+		> 0 and var lead => $"Vous gagnez de {lead} !",
+		-1 => "Il vous manque 1 point",
+		< 0 and var lead => $"Il vous manque {-lead} points",
+		_ => "Égalité parfaite !"
+	};
+
+	/// <summary>
+	/// The result of the opponent, followed by the outcome on a second line.
+	/// </summary>
+	[JsonIgnore]
+	public string? OpponentText => ComparisonText is null ? Opponent?.Text : $"{Opponent?.Text}\n{ComparisonText}";
 
 	/// <summary>
 	/// The state of the game and what the player can do with it.

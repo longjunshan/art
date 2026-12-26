@@ -7,6 +7,13 @@ namespace Art.Solving;
 /// </summary>
 public static class PuzzleChecker
 {
+	static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(5);
+
+	/// <summary>
+	/// Checks a puzzle in the background. It is nearly always immediate.
+	/// </summary>
+	public static Task<string?> FindProblemAsync(string puzzle) => Task.Run(() => FindProblem(puzzle, DefaultTimeout));
+
 	/// <summary>
 	/// Returns what prevents a puzzle from being played, or null if it has a unique solution.
 	/// Some impossible puzzles take very long to check, so the search stops after the given time.

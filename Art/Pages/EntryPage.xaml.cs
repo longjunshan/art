@@ -13,8 +13,6 @@ public partial class EntryPage : ContentPage
 	const string DraftKey = "EntryDraft";
 	const string DefaultName = "Grille saisie";
 
-	static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(5);
-
 	readonly SudokuGrid grid = new();
 
 	public EntryPage()
@@ -61,8 +59,12 @@ public partial class EntryPage : ContentPage
 
 	async void OnPlayTapped(object? sender, TappedEventArgs e)
 	{
+		// The page can't be used during the check.
 		var puzzle = grid.Digits;
-		if (await FindProblemAsync(puzzle) is string problem)
+		EntryLayout.IsEnabled = false;
+		var problem = await PuzzleChecker.FindProblemAsync(puzzle);
+		EntryLayout.IsEnabled = true;
+		if (problem is not null)
 		{
 			await DisplayAlertAsync("Grille à vérifier", problem, "OK");
 			return;
@@ -76,17 +78,8 @@ public partial class EntryPage : ContentPage
 		// The game is saved even before the first move, because the player has spent time entering it.
 		var game = Game.Create(string.IsNullOrWhiteSpace(name) ? DefaultName : name.Trim(), puzzle);
 		App.GameHistory.Save(game);
-		await Navigation.PushAsync(new GamePage(game, difficulty: null));
+		await Navigation.PushAsync(new GamePage(game));
 		Navigation.RemovePage(this);
-	}
-
-	async Task<string?> FindProblemAsync(string puzzle)
-	{
-		// The page can't be used during the check, which is nearly always immediate.
-		EntryLayout.IsEnabled = false;
-		var problem = await Task.Run(() => PuzzleChecker.FindProblem(puzzle, CheckTimeout));
-		EntryLayout.IsEnabled = true;
-		return problem;
 	}
 
 	void OnSizeChanged(object? sender, EventArgs e) => BoardLayout.Arrange((View)sender!, EntryLayout, Board, Keypad);

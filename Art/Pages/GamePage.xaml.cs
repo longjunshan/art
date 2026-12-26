@@ -15,13 +15,13 @@ public partial class GamePage : ContentPage
 	Window? window;
 	bool hasToggledCandidate;
 
-	/// <param name="game">The game to start or to continue.</param>
-	/// <param name="difficulty">The criteria to create another puzzle at the end of the game, if they are known.</param>
-	public GamePage(Game game, Difficulty? difficulty)
+	public GamePage(Game game)
 	{
 		InitializeComponent();
 		Title = TitleLabel.Text = game.Name;
-		this.difficulty = difficulty;
+
+		// The puzzles entered by a player have no difficulty.
+		difficulty = Difficulty.All.FirstOrDefault(difficulty => difficulty.Name == game.Name);
 
 		session = new GameSession(game, App.GameHistory);
 		grid = session.Grid;
@@ -218,6 +218,8 @@ public partial class GamePage : ContentPage
 		if (await LoadingView.StartGameAsync(difficulty!))
 			Navigation.RemovePage(this);
 	}
+
+	async void OnShareRequested(object? sender, EventArgs e) => await PuzzleSharing.ShareAsync(this, session.Game);
 
 	async void OnCloseRequested(object? sender, EventArgs e) => await Navigation.PopAsync();
 
