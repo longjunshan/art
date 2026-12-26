@@ -36,6 +36,9 @@ public partial class HistoryPage : ContentPage
 		};
 
 		var games = App.GameHistory.PlayedOn(drawable.SelectedDay);
+
+		// The list is emptied first: otherwise, it would keep showing the old status of a game that has just been completed.
+		BindableLayout.SetItemsSource(GameList, null);
 		BindableLayout.SetItemsSource(GameList, games);
 		var day = drawable.SelectedDay.ToString("dddd d MMMM yyyy", AppCulture.French);
 		DayLabel.Text = games.Length switch
