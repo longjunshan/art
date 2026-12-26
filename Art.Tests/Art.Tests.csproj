@@ -2,8 +2,6 @@
 
 	<PropertyGroup>
 		<TargetFramework>net11.0</TargetFramework>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
@@ -14,12 +12,8 @@
 		<Using Include="Xunit" />
 	</ItemGroup>
 
-	<!-- The app targets mobile platforms only, so its logic is compiled here instead of being referenced. -->
 	<ItemGroup>
-		<Compile Include="../Generation/*.cs" LinkBase="Generation" />
-		<Compile Include="../History/*.cs" LinkBase="History" />
-		<Compile Include="../Models/*.cs" LinkBase="Models" />
-		<Compile Include="../Solving/**/*.cs" LinkBase="Solving" />
+		<ProjectReference Include="../Art.Core/Art.Core.csproj" />
 	</ItemGroup>
 
 </Project>

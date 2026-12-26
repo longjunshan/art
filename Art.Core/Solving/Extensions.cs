@@ -2,7 +2,7 @@ using Art.Models;
 
 namespace Art.Solving;
 
-static class Extensions
+public static class Extensions
 {
 	/// <summary>
 	/// The points earned by a step that uses a technique of this level.

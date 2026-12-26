@@ -16,11 +16,6 @@
 		<RootNamespace>Art</RootNamespace>
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-
-		<!-- The test project is in a subfolder of this one. -->
-		<DefaultItemExcludes>$(DefaultItemExcludes);Art.Tests/**</DefaultItemExcludes>
 
 		<!-- Display name -->
 		<ApplicationTitle>Art</ApplicationTitle>
@@ -59,6 +54,10 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Art.Core/Art.Core.csproj" />
 	</ItemGroup>
 
 </Project>

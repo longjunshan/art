@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Art.Core/Art.Core.csproj" />
+  <Project Path="Art.Tests/Art.Tests.csproj" />
+  <Project Path="Art/Art.csproj" />
+</Solution>
