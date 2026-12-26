@@ -1,4 +1,4 @@
-using Art.Generation;
+using Art.History;
 using Art.Models;
 using Microsoft.Maui.Controls.Shapes;
 
@@ -6,16 +6,19 @@ namespace Art;
 
 public partial class MainPage : ContentPage
 {
+	readonly Game game;
 	readonly SudokuGrid grid = new();
 	readonly Border[] keys = new Border[SudokuGrid.Size];
 	readonly SudokuGridDrawable drawable;
 	SudokuCell? toggledCell;
 
-	public MainPage(Difficulty difficulty, string values)
+	public MainPage(Game game)
 	{
 		InitializeComponent();
-		Title = TitleLabel.Text = difficulty.Name;
-		grid.Load(values);
+		this.game = game;
+		Title = TitleLabel.Text = game.Difficulty;
+		grid.Load(game.Values);
+		grid.Restore(game.Digits, game.Candidates);
 		GridView.Drawable = drawable = new SudokuGridDrawable(grid);
 
 		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
@@ -125,6 +128,17 @@ public partial class MainPage : ContentPage
 			keys[digit - 1].BackgroundColor = Color.FromArgb(digit == drawable.SelectedDigit ? "#D3D2D5" : "#EFEFEF");
 
 		GridView.Invalidate();
+		SaveProgress();
+	}
+
+	void SaveProgress()
+	{
+		var (digits, candidates) = (grid.Digits, grid.Candidates);
+		if (digits == game.Digits && candidates == game.Candidates)
+			return;
+
+		(game.Digits, game.Candidates, game.IsCompleted) = (digits, candidates, grid.IsSolved);
+		App.GameHistory.Save(game, DateOnly.FromDateTime(DateTime.Now));
 	}
 
 	void OnSizeChanged(object? sender, EventArgs e)

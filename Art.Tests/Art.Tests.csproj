@@ -17,6 +17,7 @@
 	<!-- The app targets mobile platforms only, so its logic is compiled here instead of being referenced. -->
 	<ItemGroup>
 		<Compile Include="../Generation/*.cs" LinkBase="Generation" />
+		<Compile Include="../History/*.cs" LinkBase="History" />
 		<Compile Include="../Models/*.cs" LinkBase="Models" />
 		<Compile Include="../Solving/**/*.cs" LinkBase="Solving" />
 	</ItemGroup>

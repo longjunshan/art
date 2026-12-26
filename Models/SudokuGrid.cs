@@ -40,6 +40,34 @@ public class SudokuGrid
 	}
 
 	/// <summary>
+	/// The 81 digits of the grid, with 0 for the empty cells.
+	/// </summary>
+	public string Digits => string.Concat(Cells.Cast<SudokuCell>().Select(cell => cell.Value ?? 0));
+
+	/// <summary>
+	/// The candidates of the 81 cells, separated by commas, or an empty string if there are none.
+	/// </summary>
+	public string Candidates =>
+		Cells.Cast<SudokuCell>().All(cell => cell.Candidates.Count == 0)
+			? ""
+			: string.Join(',', Cells.Cast<SudokuCell>().Select(cell => string.Concat(cell.Candidates.Order())));
+
+	/// <summary>
+	/// Restores the progress of a loaded puzzle, from <see cref="Digits"/> and <see cref="Candidates"/>.
+	/// </summary>
+	public void Restore(string digits, string candidates)
+	{
+		var candidatesByCell = candidates.Split(',');
+		for (var i = 0; i < Cells.Length; i++)
+		{
+			var cell = Cells[i / Size, i % Size];
+			cell.Value = digits[i] == '0' ? null : digits[i] - '0';
+			if (candidates != "")
+				cell.Candidates.UnionWith(candidatesByCell[i].Select(digit => digit - '0'));
+		}
+	}
+
+	/// <summary>
 	/// Whether every cell holds the right digit.
 	/// </summary>
 	public bool IsSolved => Cells.Cast<SudokuCell>().Select(cell => cell.Value ?? 0).SequenceEqual(solution);

@@ -1,4 +1,5 @@
 using Art.Generation;
+using Art.History;
 
 namespace Art;
 
@@ -33,7 +34,7 @@ public partial class LoadingView : ContentView
 			var generation = Task.Run(() => Generator.Generate(difficulty, cancellation.Token));
 			if (await Task.WhenAny(generation, Task.Delay(5000)) != generation)
 				AdviceLabel.Text = Advice;
-			await Navigation.PushAsync(new MainPage(difficulty, await generation));
+			await Navigation.PushAsync(new MainPage(Game.Create(difficulty.Name, await generation)));
 		}
 		catch (OperationCanceledException)
 		{
