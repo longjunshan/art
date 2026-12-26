@@ -13,9 +13,12 @@ public static class AppFonts
 {
 	public const string RegularFamily = "OpenSansRegular";
 	public const string SemiboldFamily = "OpenSansSemibold";
+	public const string BoldFamily = "OpenSansBold";
 
 	// Android identifies a font by its file name, Apple platforms by its PostScript name.
 	public static IFont Regular { get; } = new Font(OperatingSystem.IsAndroid() ? "OpenSans-Regular.ttf" : "OpenSans-Regular");
 
 	public static IFont Semibold { get; } = new Font(OperatingSystem.IsAndroid() ? "OpenSans-Semibold.ttf" : "OpenSans-SemiBold");
+
+	public static IFont Bold { get; } = new Font(OperatingSystem.IsAndroid() ? "OpenSans-Bold.ttf" : "OpenSans-Bold");
 }

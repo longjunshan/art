@@ -11,11 +11,16 @@ public static class Palette
 	public static Color PrimaryLight { get; } = Color.FromArgb("#CCE7EA");
 	public static Color PrimaryPale { get; } = Color.FromArgb("#EEF7F9");
 
+	/// <summary>
+	/// Covers the candidates of the selected digit. It is translucent, to stand out from any background.
+	/// </summary>
+	public static Color CandidateHighlight { get; } = Primary.WithAlpha(0.3f);
+
 	public static Color Surface { get; } = Color.FromArgb("#EFEFEF");
 	public static Color SelectedSurface { get; } = Color.FromArgb("#D3D2D5");
 	public static Color ThinLine { get; } = Color.FromArgb("#BABABA");
 
-	public static Color Ink { get; } = Color.FromArgb("#282828");
+	public static Color Ink { get; } = Colors.Black;
 	public static Color SecondaryText { get; } = Color.FromArgb("#555555");
 	public static Color MutedText { get; } = Color.FromArgb("#6E6E6E");
 	public static Color KeyCaption { get; } = Color.FromArgb("#777777");

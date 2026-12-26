@@ -14,6 +14,7 @@ public static class MauiProgram
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", AppFonts.RegularFamily);
 				fonts.AddFont("OpenSans-Semibold.ttf", AppFonts.SemiboldFamily);
+				fonts.AddFont("OpenSans-Bold.ttf", AppFonts.BoldFamily);
 			});
 
 #if DEBUG

@@ -36,10 +36,26 @@ public class SudokuGridDrawable : IDrawable
 		if (Hint is not null)
 			return Hint.Cells.Contains(position) ? Palette.PrimaryPale : Colors.White;
 
-		if (SelectedDigit is not null && Grid[position].Value == SelectedDigit)
+		if (IsHighlighted(position))
 			return Palette.PrimaryLight;
 
 		return SelectedCell?.SharesUnitWith(position) == true ? Palette.PrimaryPale : Colors.White;
+	}
+
+	/// <summary>
+	/// Returns the color that tells the given digits from those entered by the player.
+	/// </summary>
+	public Color DigitColorOf(Position position) =>
+		Grid[position].IsGiven ? Palette.Ink
+		: IsHighlighted(position) ? Palette.PrimaryDark
+		: Palette.Primary;
+
+	public IFont DigitFontOf(Position position) => Grid[position].IsGiven ? AppFonts.Bold : AppFonts.Semibold;
+
+	bool IsHighlighted(Position position)
+	{
+		var hasSelectedDigit = SelectedDigit is not null && Grid[position].Value == SelectedDigit;
+		return Hint is null && (position == SelectedCell || hasSelectedDigit);
 	}
 
 	void DrawBackgrounds(ICanvas canvas, float cellSize)
@@ -53,8 +69,8 @@ public class SudokuGridDrawable : IDrawable
 
 	void DrawCells(ICanvas canvas, float cellSize)
 	{
-		// The given digits are drawn together, because changing the font is slow on Android.
-		foreach (var position in Position.All.OrderByDescending(position => Grid[position].IsGiven))
+		// The cells that use the same font are drawn together, because changing the font is slow on Android.
+		foreach (var position in Position.All.OrderBy(position => Grid[position].IsEmpty).ThenBy(position => Grid[position].IsGiven))
 		{
 			if (Grid[position].Value is int value)
 				DrawValue(canvas, position, value, cellSize);
@@ -68,8 +84,8 @@ public class SudokuGridDrawable : IDrawable
 		var bounds = BoardGeometry.BoundsOf(position, cellSize);
 		var isWrong = Grid.HasConflict(position) || Hint?.CellsToRefill.Contains(position) == true;
 
-		canvas.FontColor = isWrong ? Palette.Error : Palette.Ink;
-		canvas.DrawDigit(value, bounds, Grid[position].IsGiven ? AppFonts.Semibold : AppFonts.Regular, cellSize * DigitScale);
+		canvas.FontColor = isWrong ? Palette.Error : DigitColorOf(position);
+		canvas.DrawDigit(value, bounds, DigitFontOf(position), cellSize * DigitScale);
 		if (isWrong)
 			DrawErrorCross(canvas, bounds);
 	}
@@ -79,7 +95,7 @@ public class SudokuGridDrawable : IDrawable
 		foreach (var candidate in Grid.CandidatesIn([position]))
 		{
 			var bounds = BoardGeometry.BoundsOf(candidate, cellSize);
-			var highlightColor = Hint is null ? SelectionColorOf(candidate) : HintColorOf(candidate, Hint);
+			var (textColor, highlightColor) = Hint is null ? SelectionColorsOf(candidate) : HintColorsOf(candidate, Hint);
 			if (highlightColor is not null)
 			{
 				canvas.FillColor = highlightColor;
@@ -89,20 +105,19 @@ public class SudokuGridDrawable : IDrawable
 					canvas.FillEllipse(bounds);
 			}
 
-			var isOnDarkBackground = highlightColor == Palette.Error || highlightColor == Palette.PrimaryDark;
-			canvas.FontColor = isOnDarkBackground ? Colors.White : Palette.SecondaryText;
+			canvas.FontColor = textColor;
 			canvas.DrawDigit(candidate.Digit, bounds, AppFonts.Regular, cellSize * CandidateScale);
 		}
 	}
 
-	Color? SelectionColorOf(Candidate candidate) =>
-		candidate.Digit == SelectedDigit ? Palette.PrimaryLight : null;
+	(Color Text, Color? Highlight) SelectionColorsOf(Candidate candidate) =>
+		candidate.Digit == SelectedDigit ? (Palette.PrimaryDark, Palette.CandidateHighlight) : (Palette.MutedText, null);
 
-	static Color? HintColorOf(Candidate candidate, Step hint) =>
-		hint.Eliminations.Contains(candidate) ? Palette.Error
-		: hint.Pattern.Contains(candidate) ? Palette.PrimaryDark
-		: hint.Chain.Contains(candidate) ? Palette.PrimaryLight
-		: null;
+	static (Color Text, Color? Highlight) HintColorsOf(Candidate candidate, Step hint) =>
+		hint.Eliminations.Contains(candidate) ? (Colors.White, Palette.Error)
+		: hint.Pattern.Contains(candidate) ? (Colors.White, Palette.PrimaryDark)
+		: hint.Chain.Contains(candidate) ? (Palette.SecondaryText, Palette.PrimaryLight)
+		: (Palette.MutedText, null);
 
 	static void DrawBorders(ICanvas canvas, float cellSize)
 	{
