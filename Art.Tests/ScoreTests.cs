@@ -46,8 +46,7 @@ public class ScoreTests
 	[Fact]
 	public void HintsCostThePointsOfTheirTechnique()
 	{
-		var grid = new SudokuGrid();
-		grid.Load(Puzzles.Extreme1);
+		var grid = new SudokuGrid(Puzzles.Extreme1);
 		Assert.Equal(0, Assert.Single(Solver.FindSteps(grid)).Cost);
 
 		grid.FillCandidates();

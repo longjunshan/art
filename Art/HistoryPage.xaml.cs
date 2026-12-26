@@ -64,7 +64,7 @@ public partial class HistoryPage : ContentPage
 		var game = (Game)((View)sender!).BindingContext;
 
 		// The puzzles entered by the player have no difficulty.
-		var difficulty = Difficulty.All.FirstOrDefault(difficulty => difficulty.Name == game.Difficulty);
+		var difficulty = Difficulty.All.FirstOrDefault(difficulty => difficulty.Name == game.Name);
 		await Navigation.PushAsync(new MainPage(game.ResumeOrRestart(), difficulty));
 	}
 

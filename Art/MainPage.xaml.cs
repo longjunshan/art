@@ -15,7 +15,7 @@ public partial class MainPage : ContentPage
 
 	readonly Game game;
 	readonly Difficulty? difficulty;
-	readonly SudokuGrid grid = new();
+	readonly SudokuGrid grid;
 	readonly DigitKey[] keys = new DigitKey[SudokuGrid.Size];
 	readonly SudokuGridDrawable drawable;
 	readonly WaveDrawable wave;
@@ -39,8 +39,8 @@ public partial class MainPage : ContentPage
 	{
 		InitializeComponent();
 		(this.game, this.difficulty) = (game, difficulty);
-		Title = TitleLabel.Text = game.Difficulty;
-		grid.Load(game.Values);
+		Title = TitleLabel.Text = game.Name;
+		grid = new SudokuGrid(game.Puzzle);
 		grid.Restore(game.Digits, game.Candidates);
 		GridView.Drawable = drawable = new SudokuGridDrawable(grid);
 		WaveView.Drawable = wave = new WaveDrawable(grid, drawable);
@@ -50,7 +50,7 @@ public partial class MainPage : ContentPage
 			AddKey(digit);
 
 		// Solving the puzzle takes some time, so it is done in advance.
-		puzzleValue = Task.Run(() => Score.ValueOf(game.Values));
+		puzzleValue = Task.Run(() => Score.ValueOf(game.Puzzle));
 
 		earlierPlayTime = game.PlayTime;
 		clockTimer = Dispatcher.CreateTimer();
@@ -129,29 +129,29 @@ public partial class MainPage : ContentPage
 
 		drawable.SelectedCell = cell;
 		if (isDoubleTap)
-			PlaceDigit(cell.Row, cell.Column);
+			PlaceDigit(cell);
 		else
-			ToggleCandidate(cell.Row, cell.Column);
+			ToggleCandidate(cell);
 		Refresh();
 	}
 
-	void ToggleCandidate(int row, int column)
+	void ToggleCandidate(Position cell)
 	{
-		hasToggledCandidate = drawable.SelectedDigit is not null && grid.Cells[row, column].Value is null;
+		hasToggledCandidate = drawable.SelectedDigit is not null && grid[cell].IsEmpty;
 		if (hasToggledCandidate)
-			grid.ToggleCandidate(row, column, drawable.SelectedDigit!.Value);
+			grid.ToggleCandidate(cell, drawable.SelectedDigit!.Value);
 	}
 
-	void PlaceDigit(int row, int column)
+	void PlaceDigit(Position cell)
 	{
-		if (drawable.SelectedDigit is not int digit || grid.Cells[row, column].IsGiven)
+		if (drawable.SelectedDigit is not int digit || grid[cell].IsGiven)
 			return;
 
 		// The first tap of the double tap has already toggled a candidate: revert it,
 		// so that the whole double tap counts as a single change.
 		if (hasToggledCandidate)
 			grid.Undo();
-		grid.ToggleValue(row, column, digit);
+		grid.ToggleValue(cell, digit);
 	}
 
 	/// <summary>

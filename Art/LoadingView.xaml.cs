@@ -28,8 +28,8 @@ public partial class LoadingView : ContentView
 
 		try
 		{
-			var values = await Task.Run(() => Generator.Generate(difficulty, cancellation.Token));
-			await Navigation.PushAsync(new MainPage(Game.Create(difficulty.Name, values), difficulty));
+			var puzzle = await Task.Run(() => Generator.Generate(difficulty, cancellation.Token));
+			await Navigation.PushAsync(new MainPage(Game.Create(difficulty.Name, puzzle), difficulty));
 			return true;
 		}
 		catch (OperationCanceledException)

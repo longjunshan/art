@@ -1,261 +1,214 @@
-using Art.Solving;
-
 namespace Art.Models;
 
+/// <summary>
+/// A puzzle being solved. As text, a grid is a string of 81 digits, row by row, with 0 for the empty cells.
+/// </summary>
 public class SudokuGrid
 {
 	public const int Size = 9;
+	public const int CellCount = Size * Size;
 
-	int[] solution = [];
-	readonly Stack<(int? Value, int[] Candidates)[]> history = new();
+	public static int[] AllDigits { get; } = [.. Enumerable.Range(1, Size)];
+
+	readonly SudokuCell[] cells = [.. Position.All.Select(_ => new SudokuCell())];
+	readonly Stack<CellState[]> undoStack = new();
+	readonly string solution = "";
 
 	/// <summary>
-	/// The cells, indexed by zero-based row and column.
+	/// Raised after every change, including those that are undone.
 	/// </summary>
-	public SudokuCell[,] Cells { get; } = new SudokuCell[Size, Size];
-
-	public SudokuCell this[Position position] => Cells[position.Row, position.Column];
+	public event Action? Changed;
 
 	/// <summary>
-	/// Raised when the player or a hint has placed a digit.
+	/// Raised after <see cref="Changed"/>, when a digit has been placed.
 	/// </summary>
 	public event Action<Position>? DigitPlaced;
 
+	/// <summary>
+	/// Creates an empty grid.
+	/// </summary>
 	public SudokuGrid()
 	{
-		for (var row = 0; row < Size; row++)
-			for (var column = 0; column < Size; column++)
-				Cells[row, column] = new SudokuCell();
 	}
 
 	/// <summary>
-	/// Fills the grid from the 81 digits of a puzzle, with 0 for the empty cells.
+	/// Creates a grid that holds the given digits of a puzzle.
 	/// </summary>
-	public void Load(string values)
+	public SudokuGrid(string puzzle)
 	{
-		for (var i = 0; i < Cells.Length; i++)
-		{
-			var digit = values[i] - '0';
-			var cell = Cells[i / Size, i % Size];
-			cell.Value = digit == 0 ? null : digit;
-			cell.IsGiven = digit != 0;
-			cell.Candidates.Clear();
-		}
-		solution = BruteForce.Solve(values);
+		solution = BruteForce.Solve(puzzle);
+		SetValues(puzzle);
+		foreach (var cell in cells)
+			cell.IsGiven = !cell.IsEmpty;
 	}
 
-	/// <summary>
-	/// The 81 digits of the grid, with 0 for the empty cells.
-	/// </summary>
-	public string Digits => string.Concat(Cells.Cast<SudokuCell>().Select(cell => cell.Value ?? 0));
+	public SudokuCell this[Position position] => cells[position.Index];
+
+	public string Digits => string.Concat(cells.Select(cell => cell.Value ?? 0));
 
 	/// <summary>
 	/// The candidates of the 81 cells, separated by commas, or an empty string if there are none.
 	/// </summary>
 	public string Candidates =>
-		Cells.Cast<SudokuCell>().All(cell => cell.Candidates.Count == 0)
+		cells.All(cell => cell.Candidates.Count == 0)
 			? ""
-			: string.Join(',', Cells.Cast<SudokuCell>().Select(cell => string.Concat(cell.Candidates.Order())));
+			: string.Join(',', cells.Select(cell => string.Concat(cell.Candidates.Order())));
 
-	/// <summary>
-	/// Restores the progress of a loaded puzzle, from <see cref="Digits"/> and <see cref="Candidates"/>.
-	/// </summary>
-	public void Restore(string digits, string candidates)
-	{
-		var candidatesByCell = candidates.Split(',');
-		for (var i = 0; i < Cells.Length; i++)
-		{
-			var cell = Cells[i / Size, i % Size];
-			cell.Value = digits[i] == '0' ? null : digits[i] - '0';
-			if (candidates != "")
-				cell.Candidates.UnionWith(candidatesByCell[i].Select(digit => digit - '0'));
-		}
-	}
-
-	/// <summary>
-	/// Whether every cell holds the right digit.
-	/// </summary>
-	public bool IsSolved => Cells.Cast<SudokuCell>().Select(cell => cell.Value ?? 0).SequenceEqual(solution);
-
-	/// <summary>
-	/// The right digit for a cell, once a puzzle is loaded.
-	/// </summary>
-	public int SolutionAt(Position position) => solution[position.Row * Size + position.Column];
-
-	/// <summary>
-	/// Adds a candidate to a cell, or removes it if it is already there.
-	/// </summary>
-	public void ToggleCandidate(int row, int column, int digit)
-	{
-		SaveState();
-		var candidates = Cells[row, column].Candidates;
-		if (!candidates.Remove(digit))
-			candidates.Add(digit);
-	}
-
-	/// <summary>
-	/// Sets the value of a cell and removes it from the candidates of the same row, column and box.
-	/// Erases the value if the cell already holds this digit.
-	/// </summary>
-	public void ToggleValue(int row, int column, int digit)
-	{
-		SaveState();
-		var cell = Cells[row, column];
-		cell.Candidates.Clear();
-		if (cell.Value == digit)
-		{
-			cell.Value = null;
-			return;
-		}
-
-		Place(row, column, digit);
-	}
-
-	void Place(int row, int column, int digit)
-	{
-		Cells[row, column].Value = digit;
-		Cells[row, column].Candidates.Clear();
-		for (var otherRow = 0; otherRow < Size; otherRow++)
-		{
-			for (var otherColumn = 0; otherColumn < Size; otherColumn++)
-			{
-				if (ShareUnit(row, column, otherRow, otherColumn))
-					Cells[otherRow, otherColumn].Candidates.Remove(digit);
-			}
-		}
-		DigitPlaced?.Invoke(new Position(row, column));
-	}
-
-	/// <summary>
-	/// The number of times that a digit still has to be placed.
-	/// </summary>
-	public int RemainingCount(int digit) =>
-		Math.Max(0, Size - Cells.Cast<SudokuCell>().Count(cell => cell.Value == digit));
-
-	/// <summary>
-	/// Whether a digit is in every row, column and box, without duplicates.
-	/// </summary>
-	public bool IsComplete(int digit) =>
-		Unit.All.All(unit => unit.Cells.Count(cell => this[cell].Value == digit) == 1);
-
-	/// <summary>
-	/// Whether a row, column or box is full, without duplicates.
-	/// </summary>
-	public bool IsComplete(Unit unit) =>
-		unit.Cells.Select(cell => this[cell].Value).OfType<int>().Distinct().Count() == Size;
-
-	/// <summary>
-	/// Applies a step found by the solver.
-	/// </summary>
-	public void Apply(Step step)
-	{
-		SaveState();
-		foreach (var position in step.CellsToRefill)
-			this[position].Value = null;
-		foreach (var position in step.CellsToRefill)
-			FillCandidates(position.Row, position.Column);
-
-		foreach (var (position, digit) in step.Eliminations)
-			this[position].Candidates.Remove(digit);
-
-		if (step.Placement is var ((row, column), placedDigit))
-			Place(row, column, placedDigit);
-	}
-
-	/// <summary>
-	/// Fills every empty cell with the digits missing from its row, column and box.
-	/// </summary>
-	public void FillCandidates()
-	{
-		SaveState();
-		for (var row = 0; row < Size; row++)
-			for (var column = 0; column < Size; column++)
-				FillCandidates(row, column);
-	}
-
-	void FillCandidates(int row, int column)
-	{
-		var cell = Cells[row, column];
-		cell.Candidates.Clear();
-		if (cell.Value is not null)
-			return;
-
-		for (var digit = 1; digit <= Size; digit++)
-		{
-			if (!IsUsedByPeer(row, column, digit))
-				cell.Candidates.Add(digit);
-		}
-	}
+	public bool IsSolved => Digits == solution;
 
 	/// <summary>
 	/// Whether the grid only holds the given digits.
 	/// </summary>
-	public bool IsUntouched =>
-		Cells.Cast<SudokuCell>().All(cell => (cell.IsGiven || cell.Value is null) && cell.Candidates.Count == 0);
+	public bool IsUntouched => cells.All(cell => (cell.IsGiven || cell.IsEmpty) && cell.Candidates.Count == 0);
+
+	public int SolutionAt(Position position) => solution[position.Index] - '0';
+
+	public IEnumerable<Candidate> CandidatesIn(IEnumerable<Position> positions) =>
+		positions.SelectMany(position => this[position].Candidates.Select(digit => new Candidate(position, digit)));
 
 	/// <summary>
-	/// Erases everything except the given digits. It counts as a change, so it can be reverted.
+	/// The number of times that a digit still has to be placed.
 	/// </summary>
-	public void Restart()
+	public int RemainingCount(int digit) => Math.Max(0, Size - cells.Count(cell => cell.Value == digit));
+
+	/// <summary>
+	/// Whether a digit is in every row, column and box, without duplicates.
+	/// </summary>
+	public bool IsComplete(int digit) => Unit.All.All(unit => unit.Cells.Count(cell => this[cell].Value == digit) == 1);
+
+	/// <summary>
+	/// Whether a row, column or box is full, without duplicates.
+	/// </summary>
+	public bool IsComplete(Unit unit) => unit.Cells.Select(cell => this[cell].Value).OfType<int>().Distinct().Count() == Size;
+
+	public bool HasConflict(Position position) => this[position].Value is int value && IsUsedByPeer(position, value);
+
+	public bool IsUsedByPeer(Position position, int digit) => position.Peers.Any(peer => this[peer].Value == digit);
+
+	/// <summary>
+	/// Restores the progress saved from <see cref="Digits"/> and <see cref="Candidates"/>.
+	/// </summary>
+	public void Restore(string digits, string candidates)
 	{
-		SaveState();
-		foreach (var cell in Cells)
+		SetValues(digits);
+		if (candidates == "")
+			return;
+
+		foreach (var (cell, cellCandidates) in cells.Zip(candidates.Split(',')))
+			cell.Candidates.UnionWith(cellCandidates.Select(digit => digit - '0'));
+	}
+
+	/// <summary>
+	/// Adds a candidate to a cell, or removes it if it is already there.
+	/// </summary>
+	public void ToggleCandidate(Position position, int digit) => Change(() =>
+	{
+		var candidates = this[position].Candidates;
+		if (!candidates.Remove(digit))
+			candidates.Add(digit);
+	});
+
+	/// <summary>
+	/// Places a digit in a cell, or erases it if the cell already holds it.
+	/// </summary>
+	public void ToggleValue(Position position, int digit)
+	{
+		if (this[position].Value == digit)
+			Change(() => this[position].Value = null);
+		else
+			Place(new Candidate(position, digit));
+	}
+
+	/// <summary>
+	/// Places a digit and removes it from the candidates of the same row, column and box.
+	/// </summary>
+	public void Place(Candidate candidate)
+	{
+		var (position, digit) = candidate;
+		Change(() =>
+		{
+			this[position].Value = digit;
+			this[position].Candidates.Clear();
+			foreach (var peer in position.Peers)
+				this[peer].Candidates.Remove(digit);
+		});
+		DigitPlaced?.Invoke(position);
+	}
+
+	public void RemoveCandidates(IEnumerable<Candidate> candidates) => Change(() =>
+	{
+		foreach (var (position, digit) in candidates)
+			this[position].Candidates.Remove(digit);
+	});
+
+	/// <summary>
+	/// Fills every empty cell with the digits missing from its row, column and box.
+	/// </summary>
+	public void FillCandidates() => Change(() => FillCandidates(Position.All));
+
+	/// <summary>
+	/// Empties some cells, then fills them with all their possible candidates.
+	/// </summary>
+	public void Refill(Position[] positions) => Change(() =>
+	{
+		foreach (var position in positions)
+			this[position].Value = null;
+		FillCandidates(positions);
+	});
+
+	/// <summary>
+	/// Erases everything except the given digits.
+	/// </summary>
+	public void Restart() => Change(() =>
+	{
+		foreach (var cell in cells)
 		{
 			if (!cell.IsGiven)
 				cell.Value = null;
 			cell.Candidates.Clear();
 		}
-	}
+	});
 
 	/// <summary>
 	/// Reverts the last change, if any.
 	/// </summary>
 	public void Undo()
 	{
-		if (!history.TryPop(out var state))
+		if (!undoStack.TryPop(out var states))
 			return;
 
-		for (var i = 0; i < Cells.Length; i++)
+		foreach (var (cell, state) in cells.Zip(states))
 		{
-			var cell = Cells[i / Size, i % Size];
-			cell.Value = state[i].Value;
+			cell.Value = state.Value;
 			cell.Candidates.Clear();
-			cell.Candidates.UnionWith(state[i].Candidates);
+			cell.Candidates.UnionWith(state.Candidates);
 		}
+		Changed?.Invoke();
 	}
 
-	void SaveState() =>
-		history.Push(Cells.Cast<SudokuCell>().Select(cell => (cell.Value, cell.Candidates.ToArray())).ToArray());
-
-	/// <summary>
-	/// Whether another cell of the same row, column or box holds the same value.
-	/// </summary>
-	public bool HasConflict(int row, int column) =>
-		Cells[row, column].Value is int value && IsUsedByPeer(row, column, value);
-
-	/// <summary>
-	/// Whether another cell of the same row, column or box holds the digit.
-	/// </summary>
-	public bool IsUsedByPeer(int row, int column, int digit)
+	void Change(Action change)
 	{
-		for (var otherRow = 0; otherRow < Size; otherRow++)
-		{
-			for (var otherColumn = 0; otherColumn < Size; otherColumn++)
-			{
-				if ((otherRow, otherColumn) != (row, column)
-					&& Cells[otherRow, otherColumn].Value == digit
-					&& ShareUnit(row, column, otherRow, otherColumn))
-					return true;
-			}
-		}
-		return false;
+		undoStack.Push([.. cells.Select(cell => new CellState(cell.Value, [.. cell.Candidates]))]);
+		change();
+		Changed?.Invoke();
 	}
 
-	/// <summary>
-	/// Whether two cells are in the same row, column or box.
-	/// </summary>
-	public static bool ShareUnit(int row, int column, int otherRow, int otherColumn) =>
-		row == otherRow
-		|| column == otherColumn
-		|| (row / 3 == otherRow / 3 && column / 3 == otherColumn / 3);
+	void SetValues(string digits)
+	{
+		foreach (var (cell, digit) in cells.Zip(digits))
+			cell.Value = digit == '0' ? null : digit - '0';
+	}
+
+	void FillCandidates(IEnumerable<Position> positions)
+	{
+		foreach (var position in positions)
+		{
+			var cell = this[position];
+			cell.Candidates.Clear();
+			if (cell.IsEmpty)
+				cell.Candidates.UnionWith(AllDigits.Where(digit => !IsUsedByPeer(position, digit)));
+		}
+	}
+
+	record struct CellState(int? Value, int[] Candidates);
 }

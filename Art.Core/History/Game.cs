@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Art.Models;
 
 namespace Art.History;
 
@@ -10,20 +11,22 @@ public class Game
 	/// <summary>
 	/// The name of the level, or the name chosen by the player who has entered the puzzle.
 	/// </summary>
-	public required string Difficulty { get; init; }
+	[JsonPropertyName("Difficulty")]
+	public required string Name { get; init; }
 
 	/// <summary>
-	/// The 81 digits of the puzzle, row by row, with 0 for the empty cells.
+	/// The given digits.
 	/// </summary>
-	public required string Values { get; init; }
+	[JsonPropertyName("Values")]
+	public required string Puzzle { get; init; }
 
 	/// <summary>
-	/// The digits of the grid, including those entered by the player, in the same format as <see cref="Values"/>.
+	/// The given digits and those entered by the player.
 	/// </summary>
 	public required string Digits { get; set; }
 
 	/// <summary>
-	/// The candidates of the 81 cells, separated by commas, or an empty string if there are none.
+	/// The candidates entered by the player, in the format of <see cref="SudokuGrid.Candidates"/>.
 	/// </summary>
 	public string Candidates { get; set; } = "";
 
@@ -74,8 +77,8 @@ public class Game
 	/// <summary>
 	/// Returns the game itself if it can be continued, or a new game with the same puzzle.
 	/// </summary>
-	public Game ResumeOrRestart() => IsCompleted ? Create(Difficulty, Values) : this;
+	public Game ResumeOrRestart() => IsCompleted ? Create(Name, Puzzle) : this;
 
-	public static Game Create(string difficulty, string values) =>
-		new() { Difficulty = difficulty, Values = values, Digits = values };
+	public static Game Create(string name, string puzzle) =>
+		new() { Name = name, Puzzle = puzzle, Digits = puzzle };
 }

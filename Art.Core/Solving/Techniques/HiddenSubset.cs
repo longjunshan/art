@@ -15,24 +15,25 @@ public class HiddenSubset(string name, TechniqueLevel level, int size) : ITechni
 	{
 		foreach (var unit in Unit.All)
 		{
-			var cellsByDigit = Enumerable.Range(1, SudokuGrid.Size).ToDictionary(digit => digit, digit => unit.CellsWith(grid, digit));
-			var possibleDigits = cellsByDigit.Keys.Where(digit => cellsByDigit[digit].Length > 0 && cellsByDigit[digit].Length <= size).ToArray();
+			var cellsByDigit = SudokuGrid.AllDigits.ToDictionary(digit => digit, digit => unit.CellsWith(grid, digit));
+			var possibleDigits = SudokuGrid.AllDigits.Where(digit => cellsByDigit[digit].Length > 0 && cellsByDigit[digit].Length <= size).ToArray();
 			foreach (var digits in possibleDigits.Combinations(size))
 			{
-				var cells = digits.SelectMany(digit => cellsByDigit[digit]).Distinct().OrderBy(cell => (cell.Row, cell.Column)).ToArray();
+				var cells = digits.SelectMany(digit => cellsByDigit[digit]).Distinct().OrderBy(cell => cell.Index).ToArray();
 				if (cells.Length != size)
 					continue;
 
-				var candidates = grid.CandidatesOf(cells).ToLookup(candidate => digits.Contains(candidate.Digit));
-				if (!candidates[false].Any())
+				var candidates = grid.CandidatesIn(cells).ToArray();
+				var eliminations = candidates.Where(candidate => !digits.Contains(candidate.Digit)).ToArray();
+				if (eliminations.Length == 0)
 					continue;
 
 				yield return new Step(Name,
 					$"Dans {unit.Name}, les chiffres {digits.ToText()} n'ont de place que dans les cases {cells.ToText()}. On peut retirer les autres candidats de ces cases.")
 				{
 					Cells = unit.Cells,
-					Pattern = candidates[true].ToArray(),
-					Eliminations = candidates[false].ToArray()
+					Pattern = [.. candidates.Except(eliminations)],
+					Eliminations = eliminations
 				};
 			}
 		}

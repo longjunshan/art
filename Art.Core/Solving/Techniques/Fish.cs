@@ -15,29 +15,28 @@ public class Fish(string name, TechniqueLevel level, int size) : ITechnique
 		FindSteps(grid, Unit.Rows, Unit.Columns, "lignes", "colonnes")
 			.Concat(FindSteps(grid, Unit.Columns, Unit.Rows, "colonnes", "lignes"));
 
-	IEnumerable<Step> FindSteps(SudokuGrid grid, Unit[] units, Unit[] crossUnits, string unitName, string crossName)
+	IEnumerable<Step> FindSteps(SudokuGrid grid, Unit[] units, Unit[] crossingUnits, string unitName, string crossingName)
 	{
-		for (var digit = 1; digit <= SudokuGrid.Size; digit++)
+		foreach (var digit in SudokuGrid.AllDigits)
 		{
-			var cellsByUnit = units.Select(unit => unit.CellsWith(grid, digit)).ToArray();
-			var possibleUnits = Enumerable.Range(0, SudokuGrid.Size).Where(i => cellsByUnit[i].Length >= 2 && cellsByUnit[i].Length <= size).ToArray();
-			foreach (var combination in possibleUnits.Combinations(size))
+			var possibleUnits = units.Where(unit => unit.CellsWith(grid, digit).Length is var count && count >= 2 && count <= size).ToArray();
+			foreach (var baseUnits in possibleUnits.Combinations(size))
 			{
-				var cells = combination.SelectMany(i => cellsByUnit[i]).ToArray();
-				var crossIndexes = Enumerable.Range(0, SudokuGrid.Size).Where(i => crossUnits[i].Cells.Intersect(cells).Any()).ToArray();
-				if (crossIndexes.Length != size)
+				var cells = baseUnits.SelectMany(unit => unit.CellsWith(grid, digit)).ToArray();
+				var coverUnits = crossingUnits.Where(unit => unit.Cells.Intersect(cells).Any()).ToArray();
+				if (coverUnits.Length != size)
 					continue;
 
-				var eliminations = crossIndexes.SelectMany(i => crossUnits[i].CellsWith(grid, digit)).Except(cells).ToArray();
-				if (eliminations.Length == 0)
+				var otherCells = coverUnits.SelectMany(unit => unit.CellsWith(grid, digit)).Except(cells).ToArray();
+				if (otherCells.Length == 0)
 					continue;
 
 				yield return new Step(Name,
-					$"Dans les {unitName} {combination.Select(i => i + 1).ToText()}, le {digit} n'est possible que dans les {crossName} {crossIndexes.Select(i => i + 1).ToText()}. On peut le retirer ailleurs dans ces {crossName}.")
+					$"Dans les {unitName} {baseUnits.Select(unit => unit.Number).ToText()}, le {digit} n'est possible que dans les {crossingName} {coverUnits.Select(unit => unit.Number).ToText()}. On peut le retirer ailleurs dans ces {crossingName}.")
 				{
-					Cells = [.. combination.SelectMany(i => units[i].Cells).Union(crossIndexes.SelectMany(i => crossUnits[i].Cells))],
-					Pattern = [.. cells.Select(cell => new Candidate(cell, digit))],
-					Eliminations = [.. eliminations.Select(cell => new Candidate(cell, digit))]
+					Cells = [.. baseUnits.Concat(coverUnits).SelectMany(unit => unit.Cells).Distinct()],
+					Pattern = cells.WithDigit(digit),
+					Eliminations = otherCells.WithDigit(digit)
 				};
 			}
 		}

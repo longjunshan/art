@@ -1,7 +1,10 @@
+using Art.Models;
+
 namespace Art.Solving;
 
 /// <summary>
 /// An action that moves the puzzle forward, with what is needed to explain and draw it.
+/// It either places a digit, removes candidates or refills some cells.
 /// </summary>
 public record Step(string Technique, string Explanation)
 {
@@ -50,4 +53,14 @@ public record Step(string Technique, string Explanation)
 		: Placement is not null ? "Pose un chiffre"
 		: Eliminations.Length == 1 ? "Retire 1 candidat"
 		: $"Retire {Eliminations.Length} candidats";
+
+	public void ApplyTo(SudokuGrid grid)
+	{
+		if (CellsToRefill.Length > 0)
+			grid.Refill(CellsToRefill);
+		else if (Placement is Candidate placement)
+			grid.Place(placement);
+		else
+			grid.RemoveCandidates(Eliminations);
+	}
 }

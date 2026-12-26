@@ -15,7 +15,7 @@ public class LockedCandidates : ITechnique
 	{
 		foreach (var unit in Unit.All)
 		{
-			for (var digit = 1; digit <= SudokuGrid.Size; digit++)
+			foreach (var digit in SudokuGrid.AllDigits)
 			{
 				var cells = unit.CellsWith(grid, digit);
 				if (cells.Length is not (2 or 3))
@@ -23,16 +23,16 @@ public class LockedCandidates : ITechnique
 
 				foreach (var other in Unit.All.Where(other => other != unit && cells.All(other.Cells.Contains)))
 				{
-					var eliminations = other.CellsWith(grid, digit).Except(cells).ToArray();
-					if (eliminations.Length == 0)
+					var otherCells = other.CellsWith(grid, digit).Except(cells).ToArray();
+					if (otherCells.Length == 0)
 						continue;
 
 					yield return new Step(Name,
 						$"Dans {unit.Name}, le {digit} se trouve forcément dans {other.Name}. On peut le retirer ailleurs dans {other.Name}.")
 					{
 						Cells = [.. unit.Cells.Union(other.Cells)],
-						Pattern = [.. cells.Select(cell => new Candidate(cell, digit))],
-						Eliminations = [.. eliminations.Select(cell => new Candidate(cell, digit))]
+						Pattern = cells.WithDigit(digit),
+						Eliminations = otherCells.WithDigit(digit)
 					};
 				}
 			}

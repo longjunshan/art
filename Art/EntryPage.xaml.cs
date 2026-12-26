@@ -21,7 +21,7 @@ public partial class EntryPage : ContentPage
 		InitializeComponent();
 
 		// The last grid entered is kept, to finish it later or to fix a mistake noticed while playing.
-		grid.Restore(Preferences.Default.Get(DraftKey, new string('0', grid.Cells.Length)), "");
+		grid.Restore(Preferences.Default.Get(DraftKey, new string('0', SudokuGrid.CellCount)), candidates: "");
 		GridView.Drawable = drawable = new SudokuGridDrawable(grid) { SelectedDigit = 1 };
 
 		for (var i = 0; i < keys.Length; i++)
@@ -41,7 +41,7 @@ public partial class EntryPage : ContentPage
 	void OnCellTapped(object? sender, Position cell)
 	{
 		drawable.SelectedCell = cell;
-		grid.ToggleValue(cell.Row, cell.Column, drawable.SelectedDigit!.Value);
+		grid.ToggleValue(cell, drawable.SelectedDigit!.Value);
 		Refresh();
 	}
 
@@ -65,8 +65,8 @@ public partial class EntryPage : ContentPage
 	{
 		// The page can't be used during the check, which is nearly always immediate.
 		EntryLayout.IsEnabled = false;
-		var values = grid.Digits;
-		var problem = await Task.Run(() => PuzzleChecker.FindProblem(values, TimeSpan.FromSeconds(5)));
+		var puzzle = grid.Digits;
+		var problem = await Task.Run(() => PuzzleChecker.FindProblem(puzzle, TimeSpan.FromSeconds(5)));
 		EntryLayout.IsEnabled = true;
 		if (problem is not null)
 		{
@@ -80,7 +80,7 @@ public partial class EntryPage : ContentPage
 			return;
 
 		// The game is saved even before the first move, because the player has spent time entering it.
-		var game = Game.Create(string.IsNullOrWhiteSpace(name) ? DefaultName : name.Trim(), values);
+		var game = Game.Create(string.IsNullOrWhiteSpace(name) ? DefaultName : name.Trim(), puzzle);
 		App.GameHistory.Save(game, DateOnly.FromDateTime(DateTime.Now));
 		await Navigation.PushAsync(new MainPage(game, difficulty: null));
 		Navigation.RemovePage(this);

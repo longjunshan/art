@@ -1,3 +1,4 @@
+using Art.Models;
 using Art.Solving;
 
 namespace Art.Tests;
@@ -8,7 +9,7 @@ public class PuzzleCheckerTests
 	[InlineData(Puzzles.Easy)]
 	[InlineData(Puzzles.Extreme1)]
 	[InlineData("000000010400000000020000000000050407008000300001090000300400200050100000000806000")]
-	public void PuzzleWithUniqueSolutionIsAccepted(string values) => Assert.Null(FindProblem(values));
+	public void PuzzleWithUniqueSolutionIsAccepted(string puzzle) => Assert.Null(FindProblem(puzzle));
 
 	[Fact]
 	public void EmptyGridHasSeveralSolutions() =>
@@ -29,16 +30,16 @@ public class PuzzleCheckerTests
 
 	[Fact]
 	public void CompletedGridIsReported() =>
-		Assert.Contains("déjà remplie", FindProblem(string.Concat(BruteForce.Solve(Puzzles.Easy))));
+		Assert.Contains("déjà remplie", FindProblem(BruteForce.Solve(Puzzles.Easy)));
 
 	[Fact]
 	public void SearchStopsAfterTheTimeout()
 	{
 		// This puzzle is known to take very long to check.
-		const string values = "000005080000601043000000000010500000000106000300000005530000061000000004000000000";
+		const string puzzle = "000005080000601043000000000010500000000106000300000005530000061000000004000000000";
 
-		Assert.Contains("pas pu être vérifiée", PuzzleChecker.FindProblem(values, TimeSpan.FromMilliseconds(100)));
+		Assert.Contains("pas pu être vérifiée", PuzzleChecker.FindProblem(puzzle, TimeSpan.FromMilliseconds(100)));
 	}
 
-	static string? FindProblem(string values) => PuzzleChecker.FindProblem(values, TimeSpan.FromSeconds(10));
+	static string? FindProblem(string puzzle) => PuzzleChecker.FindProblem(puzzle, TimeSpan.FromSeconds(10));
 }

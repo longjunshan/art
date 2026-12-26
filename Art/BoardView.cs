@@ -1,5 +1,4 @@
 using Art.Models;
-using Art.Solving;
 
 namespace Art;
 
@@ -18,20 +17,14 @@ public class BoardView : GraphicsView
 
 	public BoardView()
 	{
-		StartInteraction += (_, e) => touchedCell = CellAt(e.Touches[0]);
+		StartInteraction += (_, e) => touchedCell = PositionAt(e.Touches[0]);
 		EndInteraction += (_, e) =>
 		{
 			// The finger must not slide to another cell.
-			if (CellAt(e.Touches[0]) == touchedCell)
+			if (PositionAt(e.Touches[0]) == touchedCell)
 				CellTapped?.Invoke(this, touchedCell);
 		};
 	}
 
-	Position CellAt(PointF point)
-	{
-		var cellSize = Width / SudokuGrid.Size;
-		var row = Math.Clamp((int)(point.Y / cellSize), 0, SudokuGrid.Size - 1);
-		var column = Math.Clamp((int)(point.X / cellSize), 0, SudokuGrid.Size - 1);
-		return new Position(row, column);
-	}
+	Position PositionAt(PointF point) => BoardGeometry.PositionAt(point, Width / SudokuGrid.Size);
 }

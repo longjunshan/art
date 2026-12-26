@@ -8,86 +8,70 @@ namespace Art.Generation;
 /// </summary>
 public static class Generator
 {
-	const int CellCount = SudokuGrid.Size * SudokuGrid.Size;
+	const int CellCount = SudokuGrid.CellCount;
 
 	/// <summary>
-	/// Creates random puzzles until one matches the level, and returns its 81 digits row by row, with 0 for the empty cells.
+	/// Creates random puzzles until one matches the level.
 	/// </summary>
 	public static string Generate(Difficulty difficulty, CancellationToken cancellationToken = default)
 	{
 		while (true)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			var values = CreatePuzzle(difficulty.GivenDigits, difficulty.IsSymmetrical);
-			if (Matches(values, difficulty))
-				return values;
+			var puzzle = CreatePuzzle(difficulty.GivenDigits, difficulty.IsSymmetrical);
+			if (Matches(puzzle, difficulty))
+				return puzzle;
 		}
 	}
 
 	/// <summary>
-	/// Removes digits from a full grid, as long as the solution remains unique.
-	/// To keep them symmetrical, they are removed two by two.
+	/// Erases digits from a full grid, as long as the solution remains unique.
+	/// To keep them symmetrical, they are erased two by two.
 	/// </summary>
 	static string CreatePuzzle(int givenDigits, bool isSymmetrical)
 	{
-		var digits = CreateFullGrid();
-		var cells = Enumerable.Range(0, isSymmetrical ? CellCount / 2 + 1 : CellCount).ToArray();
-		Random.Shared.Shuffle(cells);
+		var cellGroups = isSymmetrical
+			? Enumerable.Range(0, CellCount / 2 + 1).Select(cell => new[] { cell, CellCount - 1 - cell }).ToArray()
+			: Enumerable.Range(0, CellCount).Select(cell => new[] { cell }).ToArray();
+		Random.Shared.Shuffle(cellGroups);
 
-		var count = CellCount;
-		foreach (var cell in cells)
+		var puzzle = CreateFullGrid();
+		foreach (var cells in cellGroups)
 		{
-			var oppositeCell = isSymmetrical ? CellCount - 1 - cell : cell;
-			var removedCount = cell == oppositeCell ? 1 : 2;
-			if (count - removedCount < givenDigits)
-				continue;
-
-			var (digit, oppositeDigit) = (digits[cell], digits[oppositeCell]);
-			digits[cell] = digits[oppositeCell] = 0;
-			if (BruteForce.HasUniqueSolution(digits))
-				count -= removedCount;
-			else
-				(digits[cell], digits[oppositeCell]) = (digit, oppositeDigit);
+			var smallerPuzzle = Erase(puzzle, cells);
+			if (CountDigits(smallerPuzzle) >= givenDigits && BruteForce.HasUniqueSolution(smallerPuzzle))
+				puzzle = smallerPuzzle;
 		}
-		return string.Concat(digits);
+		return puzzle;
 	}
 
-	static int[] CreateFullGrid()
+	static string CreateFullGrid()
 	{
 		// The three boxes of the diagonal don't affect each other, so they can be filled at random.
-		var digits = new int[CellCount];
-		foreach (var box in new[] { 0, 4, 8 })
+		var grid = new SudokuGrid();
+		foreach (var box in new[] { Unit.Boxes[0], Unit.Boxes[4], Unit.Boxes[8] })
 		{
-			var boxDigits = Enumerable.Range(1, SudokuGrid.Size).ToArray();
-			Random.Shared.Shuffle(boxDigits);
-			foreach (var (cell, digit) in Unit.Boxes[box].Cells.Zip(boxDigits))
-				digits[cell.Row * SudokuGrid.Size + cell.Column] = digit;
+			var digits = SudokuGrid.AllDigits.ToArray();
+			Random.Shared.Shuffle(digits);
+			foreach (var (cell, digit) in box.Cells.Zip(digits))
+				grid[cell].Value = digit;
 		}
-		return BruteForce.Solve(string.Concat(digits));
+		return BruteForce.Solve(grid.Digits);
 	}
 
-	/// <summary>
-	/// Solves the puzzle like a player, always with the easiest technique, and checks which ones were required.
-	/// </summary>
-	static bool Matches(string values, Difficulty difficulty)
+	static string Erase(string puzzle, int[] cells)
 	{
-		var grid = new SudokuGrid();
-		grid.Load(values);
-		grid.FillCandidates();
+		var digits = puzzle.ToCharArray();
+		foreach (var cell in cells)
+			digits[cell] = '0';
+		return new string(digits);
+	}
 
-		var usedTechniques = new List<ITechnique>();
-		while (!grid.IsSolved)
-		{
-			if (Solver.FindFirstStep(grid, difficulty.Techniques) is not var (technique, step))
-				return false;
-			usedTechniques.Add(technique);
-			grid.Apply(step);
-		}
+	static int CountDigits(string puzzle) => puzzle.Count(digit => digit != '0');
 
-		return difficulty.Requirements.All(requirement =>
-		{
-			var steps = usedTechniques.Count(requirement.Techniques.Contains);
-			return steps >= requirement.MinSteps && steps <= requirement.MaxSteps;
-		});
+	static bool Matches(string puzzle, Difficulty difficulty)
+	{
+		var resolution = Solver.Solve(puzzle, difficulty.Techniques);
+		return resolution.IsComplete && difficulty.Requirements.All(requirement => requirement.IsMetBy(resolution));
 	}
 }

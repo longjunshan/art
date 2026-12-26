@@ -3,7 +3,7 @@ namespace Art.Models;
 public class SudokuCell
 {
 	/// <summary>
-	/// The definitive digit (1 to 9), or <c>null</c> if the cell is not filled.
+	/// The definitive digit (1 to 9), or <c>null</c> if the cell is empty.
 	/// </summary>
 	public int? Value { get; set; }
 
@@ -13,7 +13,9 @@ public class SudokuCell
 	public bool IsGiven { get; set; }
 
 	/// <summary>
-	/// The candidate digits, relevant only while the cell has no value.
+	/// The candidate digits, relevant only while the cell is empty.
 	/// </summary>
 	public HashSet<int> Candidates { get; } = [];
+
+	public bool IsEmpty => Value is null;
 }

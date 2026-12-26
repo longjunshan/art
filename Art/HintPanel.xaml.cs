@@ -95,7 +95,7 @@ public partial class HintPanel : ContentView
 
 	void OnApplyClicked(object? sender, EventArgs e)
 	{
-		grid.Apply(CurrentStep!);
+		CurrentStep!.ApplyTo(grid);
 		FindSteps();
 	}
 }

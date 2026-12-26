@@ -15,7 +15,7 @@ public partial class CompletionPanel : ContentView
 
 	public void Open(Game game, Score score, int streak, bool canStartNewGame)
 	{
-		SummaryLabel.Text = $"{game.Difficulty} en {game.PlayTimeText}" + (streak > 1 ? $" · {streak} jours d'affilée" : "");
+		SummaryLabel.Text = $"{game.Name} en {game.PlayTimeText}" + (streak > 1 ? $" · {streak} jours d'affilée" : "");
 		DetailLabel.Text = $"Grille {score.PuzzleValue}"
 			+ (score.HintCost > 0 ? $" · Astuces −{score.HintCost}" : "")
 			+ $" · Vitesse +{score.SpeedBonus}";

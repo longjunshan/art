@@ -11,19 +11,19 @@ public static class PuzzleChecker
 	/// Returns what prevents a puzzle from being played, or null if it has a unique solution.
 	/// Some impossible puzzles take very long to check, so the search stops after the given time.
 	/// </summary>
-	public static string? FindProblem(string values, TimeSpan timeout)
+	public static string? FindProblem(string puzzle, TimeSpan timeout)
 	{
 		var grid = new SudokuGrid();
-		grid.Restore(values, "");
-		if (Unit.Rows.SelectMany(row => row.Cells).Any(cell => grid.HasConflict(cell.Row, cell.Column)))
+		grid.Restore(puzzle, candidates: "");
+		if (Position.All.Any(grid.HasConflict))
 			return "Un chiffre est en double dans une ligne, une colonne ou un bloc.";
-		if (!values.Contains('0'))
+		if (!puzzle.Contains('0'))
 			return "La grille est déjà remplie. Laissez vides les cases à trouver.";
 
 		using var cancellation = new CancellationTokenSource(timeout);
 		try
 		{
-			return BruteForce.CountSolutions(values, limit: 2, cancellation.Token) switch
+			return BruteForce.CountSolutions(puzzle, limit: 2, cancellation.Token) switch
 			{
 				0 => "Cette grille n'a aucune solution. Un chiffre est sans doute mal placé.",
 				1 => null,

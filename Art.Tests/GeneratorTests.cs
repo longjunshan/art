@@ -12,23 +12,23 @@ public class GeneratorTests
 	[MemberData(nameof(Difficulties))]
 	public void PuzzleHasUniqueSolutionAndExpectedDigits(Difficulty difficulty)
 	{
-		var values = Generator.Generate(difficulty);
+		var puzzle = Generator.Generate(difficulty);
 
-		Assert.True(BruteForce.HasUniqueSolution(values.Select(value => value - '0').ToArray()));
-		Assert.True(values.Count(value => value != '0') >= difficulty.GivenDigits);
+		Assert.True(BruteForce.HasUniqueSolution(puzzle));
+		Assert.True(puzzle.Count(digit => digit != '0') >= difficulty.GivenDigits);
 		if (difficulty.IsSymmetrical)
-			Assert.All(values.Zip(values.Reverse()), pair => Assert.Equal(pair.First == '0', pair.Second == '0'));
+			Assert.All(puzzle.Zip(puzzle.Reverse()), pair => Assert.Equal(pair.First == '0', pair.Second == '0'));
 	}
 
 	[Theory]
 	[MemberData(nameof(Difficulties))]
 	public void PuzzleRequiresTheTechniquesOfItsLevel(Difficulty difficulty)
 	{
-		var values = Generator.Generate(difficulty);
+		var puzzle = Generator.Generate(difficulty);
 
-		Assert.True(CanSolve(values, difficulty.Techniques));
+		Assert.True(CanSolve(puzzle, difficulty.Techniques));
 		foreach (var requirement in difficulty.Requirements)
-			Assert.False(CanSolve(values, difficulty.Techniques.Except(requirement.Techniques)));
+			Assert.False(CanSolve(puzzle, difficulty.Techniques.Except(requirement.Techniques)));
 	}
 
 	[Fact]
@@ -40,13 +40,6 @@ public class GeneratorTests
 		Assert.Throws<OperationCanceledException>(() => Generator.Generate(impossible, cancellation.Token));
 	}
 
-	static bool CanSolve(string values, IEnumerable<ITechnique> techniques)
-	{
-		var grid = new SudokuGrid();
-		grid.Load(values);
-		grid.FillCandidates();
-		while (Solver.FindFirstStep(grid, techniques) is var (_, step))
-			grid.Apply(step);
-		return grid.IsSolved;
-	}
+	static bool CanSolve(string puzzle, IEnumerable<ITechnique> techniques) =>
+		Solver.Solve(puzzle, [.. techniques]).IsComplete;
 }

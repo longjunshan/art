@@ -5,34 +5,32 @@ namespace Art.Tests;
 
 public class SudokuGridTests
 {
-	readonly SudokuGrid grid = new();
-
-	public SudokuGridTests() => grid.Load(Puzzles.Easy);
+	readonly SudokuGrid grid = new(Puzzles.Easy);
 
 	[Fact]
-	public void LoadMarksGivenDigits()
+	public void NewGridHoldsTheGivenDigits()
 	{
-		Assert.True(grid.Cells[0, 0] is { Value: 5, IsGiven: true });
-		Assert.True(grid.Cells[0, 2] is { Value: null, IsGiven: false });
+		Assert.True(grid[new(0, 0)] is { Value: 5, IsGiven: true });
+		Assert.True(grid[new(0, 2)] is { Value: null, IsGiven: false });
 	}
 
 	[Fact]
 	public void DuplicateDigitsAreInConflict()
 	{
-		grid.ToggleValue(0, 2, 5);
+		grid.ToggleValue(new(0, 2), 5);
 
-		Assert.True(grid.HasConflict(0, 0));
-		Assert.True(grid.HasConflict(0, 2));
-		Assert.False(grid.HasConflict(0, 1));
+		Assert.True(grid.HasConflict(new(0, 0)));
+		Assert.True(grid.HasConflict(new(0, 2)));
+		Assert.False(grid.HasConflict(new(0, 1)));
 	}
 
 	[Fact]
 	public void PlacingADigitRemovesItFromPeers()
 	{
 		grid.FillCandidates();
-		grid.ToggleValue(0, 2, 4);
+		grid.ToggleValue(new(0, 2), 4);
 
-		Assert.Empty(grid.Cells[0, 2].Candidates);
+		Assert.Empty(grid[new(0, 2)].Candidates);
 		Assert.DoesNotContain(4, Unit.Rows[0].Cells.SelectMany(cell => grid[cell].Candidates));
 	}
 
@@ -41,9 +39,9 @@ public class SudokuGridTests
 	{
 		var start = Snapshot();
 		grid.FillCandidates();
-		grid.ToggleCandidate(0, 2, 1);
-		grid.ToggleValue(0, 2, 4);
-		grid.Apply(Solver.FindSteps(grid).First());
+		grid.ToggleCandidate(new(0, 2), 1);
+		grid.ToggleValue(new(0, 2), 4);
+		Solver.FindSteps(grid).First().ApplyTo(grid);
 
 		for (var i = 0; i < 4; i++)
 			grid.Undo();
@@ -58,7 +56,7 @@ public class SudokuGridTests
 		Assert.True(grid.IsUntouched);
 
 		grid.FillCandidates();
-		grid.ToggleValue(0, 2, 4);
+		grid.ToggleValue(new(0, 2), 4);
 		var progress = Snapshot();
 		Assert.False(grid.IsUntouched);
 
@@ -77,14 +75,14 @@ public class SudokuGridTests
 		foreach (var column in new[] { 2, 3, 5, 6, 7 })
 		{
 			Assert.False(grid.IsComplete(Unit.Rows[0]));
-			grid.ToggleValue(0, column, solution[column]);
+			grid.ToggleValue(new(0, column), solution[column] - '0');
 		}
 		Assert.False(grid.IsComplete(Unit.Rows[0]));
 
-		grid.ToggleValue(0, 8, 1);
+		grid.ToggleValue(new(0, 8), 1);
 		Assert.False(grid.IsComplete(Unit.Rows[0]));
 
-		grid.ToggleValue(0, 8, solution[8]);
+		grid.ToggleValue(new(0, 8), solution[8] - '0');
 		Assert.True(grid.IsComplete(Unit.Rows[0]));
 		Assert.False(grid.IsComplete(Unit.Columns[0]));
 	}
@@ -93,22 +91,21 @@ public class SudokuGridTests
 	public void DigitIsCompleteWhenPlacedNineTimesWithoutDuplicates()
 	{
 		// The puzzle already has three 5s.
-		var solution = BruteForce.Solve(Puzzles.Easy);
 		Assert.Equal(6, grid.RemainingCount(5));
 
-		var missingCells = Unit.Rows.SelectMany(row => row.Cells).Where(cell => grid[cell].Value is null && grid.SolutionAt(cell) == 5).ToArray();
+		var missingCells = Position.All.Where(cell => grid[cell].Value is null && grid.SolutionAt(cell) == 5).ToArray();
 		foreach (var cell in missingCells[1..])
-			grid.ToggleValue(cell.Row, cell.Column, 5);
+			grid.ToggleValue(cell, 5);
 		Assert.Equal(1, grid.RemainingCount(5));
 		Assert.False(grid.IsComplete(5));
 
-		var wrongCell = Unit.Rows.SelectMany(row => row.Cells).First(cell => grid[cell].Value is null && cell != missingCells[0]);
-		grid.ToggleValue(wrongCell.Row, wrongCell.Column, 5);
+		var wrongCell = Position.All.First(cell => grid[cell].Value is null && cell != missingCells[0]);
+		grid.ToggleValue(wrongCell, 5);
 		Assert.Equal(0, grid.RemainingCount(5));
 		Assert.False(grid.IsComplete(5));
 
 		grid.Undo();
-		grid.ToggleValue(missingCells[0].Row, missingCells[0].Column, 5);
+		grid.ToggleValue(missingCells[0], 5);
 		Assert.Equal(0, grid.RemainingCount(5));
 		Assert.True(grid.IsComplete(5));
 	}
@@ -120,14 +117,13 @@ public class SudokuGridTests
 		grid.DigitPlaced += positions.Add;
 
 		grid.FillCandidates();
-		grid.ToggleCandidate(0, 2, 1);
-		grid.ToggleValue(0, 2, 4);
-		grid.ToggleValue(0, 2, 4);
+		grid.ToggleCandidate(new(0, 2), 1);
+		grid.ToggleValue(new(0, 2), 4);
+		grid.ToggleValue(new(0, 2), 4);
 		grid.Undo();
 
 		Assert.Equal([new Position(0, 2)], positions);
 	}
 
-	string Snapshot() =>
-		string.Join("|", grid.Cells.Cast<SudokuCell>().Select(cell => $"{cell.Value}:{string.Concat(cell.Candidates.Order())}"));
+	string Snapshot() => $"{grid.Digits} {grid.Candidates}";
 }

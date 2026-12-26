@@ -15,7 +15,7 @@ public class HiddenSingle : ITechnique
 	{
 		foreach (var unit in Unit.All)
 		{
-			for (var digit = 1; digit <= SudokuGrid.Size; digit++)
+			foreach (var digit in SudokuGrid.AllDigits)
 			{
 				var cells = unit.CellsWith(grid, digit);
 				if (cells.Length != 1)

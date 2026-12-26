@@ -1,4 +1,3 @@
-using Art.Models;
 using Art.Solving;
 
 namespace Art.History;
@@ -33,18 +32,6 @@ public record Score(int PuzzleValue, int HintCost, int SpeedBonus)
 	/// <summary>
 	/// Adds up the points of a puzzle, solved like a player who always uses the easiest technique.
 	/// </summary>
-	public static int ValueOf(string values)
-	{
-		var grid = new SudokuGrid();
-		grid.Load(values);
-		grid.FillCandidates();
-
-		var points = 0;
-		while (Solver.FindFirstStep(grid, Solver.AllTechniques) is var (technique, step))
-		{
-			points += technique.Level.Points();
-			grid.Apply(step);
-		}
-		return points;
-	}
+	public static int ValueOf(string puzzle) =>
+		Solver.Solve(puzzle, Solver.AllTechniques).Techniques.Sum(technique => technique.Level.Points());
 }

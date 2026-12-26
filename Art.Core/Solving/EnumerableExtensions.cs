@@ -2,27 +2,8 @@ using Art.Models;
 
 namespace Art.Solving;
 
-public static class Extensions
+static class EnumerableExtensions
 {
-	/// <summary>
-	/// The points earned by a step that uses a technique of this level.
-	/// </summary>
-	public static int Points(this TechniqueLevel level) => level switch
-	{
-		TechniqueLevel.Singles => 10,
-		TechniqueLevel.LockedCandidates => 30,
-		TechniqueLevel.Subsets => 50,
-		TechniqueLevel.Patterns => 150,
-		TechniqueLevel.Chains => 200,
-		_ => 250
-	};
-
-	/// <summary>
-	/// Returns every candidate of the cells.
-	/// </summary>
-	public static IEnumerable<Candidate> CandidatesOf(this SudokuGrid grid, IEnumerable<Position> cells) =>
-		cells.SelectMany(cell => grid[cell].Candidates.Select(digit => new Candidate(cell, digit)));
-
 	/// <summary>
 	/// Returns every way to choose the given number of items.
 	/// </summary>
@@ -34,6 +15,9 @@ public static class Extensions
 		return Enumerable.Range(0, items.Length)
 			.SelectMany(i => items[(i + 1)..].Combinations(size - 1).Select(rest => (T[])[items[i], .. rest]));
 	}
+
+	public static Candidate[] WithDigit(this IEnumerable<Position> cells, int digit) =>
+		[.. cells.Select(cell => new Candidate(cell, digit))];
 
 	/// <summary>
 	/// Lists the items in French: "1, 2 et 3".

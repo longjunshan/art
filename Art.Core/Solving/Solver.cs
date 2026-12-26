@@ -37,7 +37,7 @@ public static class Solver
 	/// <summary>
 	/// The techniques to try when the others find nothing.
 	/// </summary>
-	public static ITechnique[] LastResortTechniques { get; } = [new XYChain(), new UnnamedChain(7, 10)];
+	static readonly ITechnique[] LastResortTechniques = [new XYChain(), new UnnamedChain(7, 10)];
 
 	public static ITechnique[] AllTechniques { get; } = [.. Techniques, .. LastResortTechniques];
 
@@ -46,7 +46,7 @@ public static class Solver
 	/// </summary>
 	public static Step[] FindSteps(SudokuGrid grid)
 	{
-		if (FindCorrection(grid) is Step correction)
+		if (MistakeFinder.FindCorrection(grid) is Step correction)
 			return [correction];
 
 		var steps = FindSteps(grid, Techniques);
@@ -54,9 +54,23 @@ public static class Solver
 	}
 
 	/// <summary>
-	/// Returns the first step found with the given techniques, or null if there is none.
+	/// Solves a puzzle like a player who always uses the first technique that works.
 	/// </summary>
-	public static (ITechnique Technique, Step Step)? FindFirstStep(SudokuGrid grid, IEnumerable<ITechnique> techniques)
+	public static Resolution Solve(string puzzle, ITechnique[] techniques)
+	{
+		var grid = new SudokuGrid(puzzle);
+		grid.FillCandidates();
+
+		var usedTechniques = new List<ITechnique>();
+		while (!grid.IsSolved && FindFirstStep(grid, techniques) is (var technique, var step))
+		{
+			usedTechniques.Add(technique);
+			step.ApplyTo(grid);
+		}
+		return new Resolution(usedTechniques, grid.IsSolved);
+	}
+
+	static (ITechnique Technique, Step Step)? FindFirstStep(SudokuGrid grid, ITechnique[] techniques)
 	{
 		foreach (var technique in techniques)
 		{
@@ -69,52 +83,19 @@ public static class Solver
 	static Step[] FindSteps(SudokuGrid grid, ITechnique[] techniques)
 	{
 		var knownEffects = new HashSet<(Candidate, bool)>();
-		return techniques
-			.SelectMany(technique => technique.FindSteps(grid).Select(step => step with { Cost = technique.Level.Points() }))
-			.Where(step => EffectsOf(step).Count(knownEffects.Add) > 0)
-			.ToArray();
+		return
+		[
+			.. techniques
+				.SelectMany(technique => technique.FindSteps(grid).Select(step => step with { Cost = technique.Level.Points() }))
+				.Where(step => EffectsOf(step).Count(knownEffects.Add) > 0)
+		];
 	}
 
-	static IEnumerable<(Candidate, bool)> EffectsOf(Step step)
+	static IEnumerable<(Candidate Candidate, bool IsPlaced)> EffectsOf(Step step)
 	{
 		if (step.Placement is Candidate placement)
 			yield return (placement, true);
 		foreach (var elimination in step.Eliminations)
 			yield return (elimination, false);
 	}
-
-	/// <summary>
-	/// The techniques rely on the candidates of the player, so these must be complete and right.
-	/// </summary>
-	static Step? FindCorrection(SudokuGrid grid)
-	{
-		var cells = Unit.Rows.SelectMany(row => row.Cells).ToArray();
-
-		var wrongCells = cells.Where(cell => grid[cell].Value is int value && value != grid.SolutionAt(cell)).ToArray();
-		if (wrongCells.Length > 0)
-			return Correction("Erreur de saisie", "Un ou plusieurs chiffres saisis ne mènent pas à la solution. On peut vider ces cases.", wrongCells);
-
-		var emptyCells = cells.Where(cell => grid[cell].Value is null).ToArray();
-		var cellsWithoutCandidates = emptyCells.Where(cell => grid[cell].Candidates.Count == 0).ToArray();
-		if (cellsWithoutCandidates.Length > 0)
-			return Correction("Candidats à compléter", "Les astuces s'appuient sur les candidats. On peut remplir ceux des cases qui n'en ont pas.", cellsWithoutCandidates);
-
-		var incompleteCells = emptyCells.Where(cell => !grid[cell].Candidates.Contains(grid.SolutionAt(cell))).ToArray();
-		if (incompleteCells.Length > 0)
-			return Correction("Candidat manquant", "Un candidat nécessaire a été retiré de ces cases. On peut remettre tous leurs candidats possibles.", incompleteCells);
-
-		var impossibleCandidates = emptyCells
-			.SelectMany(cell => grid[cell].Candidates.Where(digit => grid.IsUsedByPeer(cell.Row, cell.Column, digit)).Select(digit => new Candidate(cell, digit)))
-			.ToArray();
-		if (impossibleCandidates.Length == 0)
-			return null;
-
-		return new Step("Candidats impossibles", "Ces candidats sont déjà placés sur la même ligne, la même colonne ou dans le même bloc. On peut les retirer.")
-		{
-			Eliminations = impossibleCandidates
-		};
-	}
-
-	static Step Correction(string technique, string explanation, Position[] cells) =>
-		new(technique, explanation) { CellsToRefill = cells, Cells = cells };
 }

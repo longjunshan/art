@@ -28,8 +28,8 @@ public sealed class GameHistoryTests : IDisposable
 
 		var savedGame = Assert.Single(new GameHistory(FilePath).Games);
 
-		Assert.Equal("Expert", savedGame.Difficulty);
-		Assert.Equal(Puzzles.Easy, savedGame.Values);
+		Assert.Equal("Expert", savedGame.Name);
+		Assert.Equal(Puzzles.Easy, savedGame.Puzzle);
 		Assert.Equal(Puzzles.Easy, savedGame.Digits);
 		Assert.Equal("12,3", savedGame.Candidates);
 		Assert.True(savedGame.IsCompleted);
@@ -130,7 +130,7 @@ public sealed class GameHistoryTests : IDisposable
 		var newGame = game.ResumeOrRestart();
 
 		Assert.NotSame(game, newGame);
-		Assert.Equal(game.Values, newGame.Digits);
+		Assert.Equal(game.Puzzle, newGame.Digits);
 		Assert.False(newGame.IsCompleted);
 		Assert.False(newGame.HasPlayTime);
 		Assert.Equal(0, newGame.HintCost);
@@ -156,19 +156,17 @@ public sealed class GameHistoryTests : IDisposable
 	[Fact]
 	public void ProgressIsRestored()
 	{
-		var grid = new SudokuGrid();
-		grid.Load(Puzzles.Extreme1);
+		var grid = new SudokuGrid(Puzzles.Extreme1);
 		grid.FillCandidates();
-		grid.Apply(Solver.FindSteps(grid)[0]);
-		grid.ToggleCandidate(0, 0, 1);
+		Solver.FindSteps(grid)[0].ApplyTo(grid);
+		grid.ToggleCandidate(new(0, 0), 1);
 
-		var restoredGrid = new SudokuGrid();
-		restoredGrid.Load(Puzzles.Extreme1);
+		var restoredGrid = new SudokuGrid(Puzzles.Extreme1);
 		restoredGrid.Restore(grid.Digits, grid.Candidates);
 
 		Assert.Equal(grid.Digits, restoredGrid.Digits);
 		Assert.Equal(grid.Candidates, restoredGrid.Candidates);
-		foreach (var cell in Unit.Rows.SelectMany(row => row.Cells))
+		foreach (var cell in Position.All)
 		{
 			Assert.Equal(grid[cell].IsGiven, restoredGrid[cell].IsGiven);
 			Assert.True(grid[cell].Candidates.SetEquals(restoredGrid[cell].Candidates));
@@ -179,8 +177,7 @@ public sealed class GameHistoryTests : IDisposable
 	public void UntouchedGridHasTheStateOfANewGame()
 	{
 		var game = Game.Create("Facile", Puzzles.Easy);
-		var grid = new SudokuGrid();
-		grid.Load(game.Values);
+		var grid = new SudokuGrid(game.Puzzle);
 		grid.Restore(game.Digits, game.Candidates);
 
 		Assert.Equal(game.Digits, grid.Digits);

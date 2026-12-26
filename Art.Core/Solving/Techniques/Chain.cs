@@ -21,7 +21,7 @@ public abstract class Chain(string name, TechniqueLevel level, int minLength, in
 	/// </summary>
 	public IEnumerable<Step> FindSteps(SudokuGrid grid)
 	{
-		var candidates = grid.CandidatesOf(Unit.Rows.SelectMany(row => row.Cells)).ToArray();
+		var candidates = grid.CandidatesIn(Position.All).ToArray();
 		var strongLinks = candidates.ToDictionary(candidate => candidate, candidate => StrongLinks(grid, candidate));
 		var weakLinks = candidates.ToDictionary(candidate => candidate, candidate => candidates.Where(other => AreWeaklyLinked(candidate, other)).ToArray());
 
@@ -123,6 +123,5 @@ public abstract class Chain(string name, TechniqueLevel level, int minLength, in
 	static bool AreWeaklyLinked(Candidate first, Candidate second) =>
 		first.Position == second.Position
 			? first.Digit != second.Digit
-			: first.Digit == second.Digit
-				&& SudokuGrid.ShareUnit(first.Position.Row, first.Position.Column, second.Position.Row, second.Position.Column);
+			: first.Digit == second.Digit && first.Position.SharesUnitWith(second.Position);
 }

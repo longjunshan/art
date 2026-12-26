@@ -1,5 +1,4 @@
 using Art.Models;
-using Art.Solving;
 
 namespace Art;
 
@@ -41,7 +40,7 @@ public class WaveDrawable(SudokuGrid grid, SudokuGridDrawable gridDrawable) : ID
 	public double Start(Position origin, IEnumerable<Position> positions, int waveCount)
 	{
 		// The given digits are drawn together, because changing the font is slow.
-		cells = positions.OrderBy(position => grid[position].IsGiven).Select(position => (position, DistanceBetween(origin, position))).ToArray();
+		cells = [.. positions.OrderBy(position => grid[position].IsGiven).Select(position => (position, DistanceBetween(origin, position)))];
 		this.waveCount = waveCount;
 		Elapsed = 0;
 		return cells.Max(cell => cell.Distance) * DelayPerCell + waveCount * CellDuration;
@@ -54,7 +53,7 @@ public class WaveDrawable(SudokuGrid grid, SudokuGridDrawable gridDrawable) : ID
 		if (cells.Length == 0)
 			return;
 
-		var size = dirtyRect.Width / SudokuGrid.Size;
+		var cellSize = dirtyRect.Width / SudokuGrid.Size;
 		var maxDistance = cells.Max(cell => cell.Distance);
 		foreach (var (position, distance) in cells)
 		{
@@ -67,15 +66,15 @@ public class WaveDrawable(SudokuGrid grid, SudokuGridDrawable gridDrawable) : ID
 			var hue = FirstHue + (LastHue - FirstHue) * distance / MathF.Max(1, maxDistance);
 			var color = Color.FromHsla((hue + (int)progress * HueShiftPerWave) % 1, 0.65, 0.55);
 
-			var (x, y) = (position.Column * size, position.Row * size);
-			canvas.FillColor = Blend(gridDrawable.BackgroundOf(position.Row, position.Column), color, height);
-			canvas.FillRectangle(x + 1, y + 1, size - 2, size - 2);
+			var bounds = BoardGeometry.BoundsOf(position, cellSize);
+			canvas.FillColor = Blend(gridDrawable.BackgroundOf(position), color, height);
+			canvas.FillRectangle(bounds.Inflate(-1, -1));
 
 			// The digit turns white late and quickly, to stay readable on the intermediate colors.
 			canvas.FontColor = Blend(SudokuGridDrawable.DigitColor, Colors.White, Math.Clamp((height - 0.6f) * 5, 0, 1));
 			canvas.DrawDigit(
-				grid[position].Value ?? 0, new RectF(x, y, size, size),
-				grid[position].IsGiven ? AppFonts.Bold : AppFonts.Regular, size * SudokuGridDrawable.DigitScale * (1 + 0.4f * height));
+				grid[position].Value ?? 0, bounds,
+				grid[position].IsGiven ? AppFonts.Bold : AppFonts.Regular, cellSize * SudokuGridDrawable.DigitScale * (1 + 0.4f * height));
 		}
 	}
 

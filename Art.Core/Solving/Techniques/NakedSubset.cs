@@ -16,13 +16,14 @@ public class NakedSubset(string name, TechniqueLevel level, int size) : ITechniq
 		foreach (var unit in Unit.All)
 		{
 			var emptyCells = unit.Cells.Where(cell => grid[cell].Candidates.Count > 0).ToArray();
-			foreach (var cells in emptyCells.Where(cell => grid[cell].Candidates.Count <= size).ToArray().Combinations(size))
+			var possibleCells = emptyCells.Where(cell => grid[cell].Candidates.Count <= size).ToArray();
+			foreach (var cells in possibleCells.Combinations(size))
 			{
 				var digits = cells.SelectMany(cell => grid[cell].Candidates).Distinct().Order().ToArray();
 				if (digits.Length != size)
 					continue;
 
-				var eliminations = grid.CandidatesOf(emptyCells.Except(cells)).Where(candidate => digits.Contains(candidate.Digit)).ToArray();
+				var eliminations = grid.CandidatesIn(emptyCells.Except(cells)).Where(candidate => digits.Contains(candidate.Digit)).ToArray();
 				if (eliminations.Length == 0)
 					continue;
 
@@ -30,7 +31,7 @@ public class NakedSubset(string name, TechniqueLevel level, int size) : ITechniq
 					$"Dans {unit.Name}, les cases {cells.ToText()} se partagent les chiffres {digits.ToText()}. On peut retirer ces chiffres ailleurs dans {unit.Name}.")
 				{
 					Cells = unit.Cells,
-					Pattern = grid.CandidatesOf(cells).ToArray(),
+					Pattern = [.. grid.CandidatesIn(cells)],
 					Eliminations = eliminations
 				};
 			}

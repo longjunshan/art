@@ -13,7 +13,7 @@ public class NakedSingle : ITechnique
 
 	public IEnumerable<Step> FindSteps(SudokuGrid grid)
 	{
-		foreach (var cell in Unit.Rows.SelectMany(row => row.Cells))
+		foreach (var cell in Position.All)
 		{
 			if (grid[cell].Candidates.Count != 1)
 				continue;

@@ -37,8 +37,8 @@ public record Difficulty(string Name, int GivenDigits, ITechnique[] Techniques, 
 	];
 
 	static ITechnique[] UpTo(TechniqueLevel level) =>
-		Solver.Techniques.Where(technique => technique.Level <= level).ToArray();
+		[.. Solver.Techniques.Where(technique => technique.Level <= level)];
 
 	static ITechnique[] Only(params TechniqueLevel[] levels) =>
-		Solver.Techniques.Where(technique => levels.Contains(technique.Level)).ToArray();
+		[.. Solver.Techniques.Where(technique => levels.Contains(technique.Level))];
 }

@@ -1,4 +1,4 @@
-namespace Art.Solving;
+namespace Art.Models;
 
 /// <summary>
 /// A digit that may go in a cell.
