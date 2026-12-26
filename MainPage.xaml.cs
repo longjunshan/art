@@ -180,9 +180,11 @@ public partial class MainPage : ContentPage
 			0, duration);
 		animation.Commit(this, "Wave", length: (uint)duration, finished: (_, isCancelled) =>
 		{
-			// A cancelled wave has been replaced by another one.
-			if (!isCancelled)
-				wave.Stop();
+			// A cancelled wave has been replaced by another one, which is not finished yet.
+			if (isCancelled)
+				return;
+
+			wave.Stop();
 			WaveView.Invalidate();
 			if (grid.IsSolved)
 				ShowCompletion();
