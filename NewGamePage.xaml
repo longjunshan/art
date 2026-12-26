@@ -1,6 +1,10 @@
 <ContentPage x:Class="Art.NewGamePage"
              Title="Nouvelle partie">
 
+    <Shell.TitleView>
+        <Label Text="Nouvelle partie" Style="{StaticResource PageTitle}" />
+    </Shell.TitleView>
+
     <ScrollView>
         <VerticalStackLayout Padding="0,24" Spacing="32">
 

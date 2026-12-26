@@ -13,7 +13,7 @@ public partial class MainPage : ContentPage
 	public MainPage(Puzzle puzzle)
 	{
 		InitializeComponent();
-		Title = $"Puzzle {puzzle.Id}";
+		Title = TitleLabel.Text = $"Puzzle {puzzle.Id}";
 		grid.Load(puzzle.Values);
 		GridView.Drawable = drawable = new SudokuGridDrawable(grid);
 

@@ -1,4 +1,5 @@
 using Art.Models;
+using Font = Microsoft.Maui.Graphics.Font;
 
 namespace Art;
 
@@ -6,6 +7,10 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 {
 	static readonly Color SelectedDigitColor = Color.FromArgb("#CCE7EA");
 	static readonly Color ErrorColor = Color.FromArgb("#D32F2F");
+
+	// Android identifies a font by its file name, Apple platforms by its PostScript name.
+	static readonly Font RegularFont = new(OperatingSystem.IsAndroid() ? "OpenSans-Regular.ttf" : "OpenSans-Regular");
+	static readonly Font BoldFont = new(OperatingSystem.IsAndroid() ? "OpenSans-Semibold.ttf" : "OpenSans-SemiBold");
 
 	public int? SelectedDigit { get; set; }
 
@@ -60,7 +65,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 		if (cell.Value is int value)
 		{
 			var hasConflict = grid.HasConflict(row, column);
-			canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
+			canvas.Font = cell.IsGiven ? BoldFont : RegularFont;
 			canvas.FontColor = hasConflict ? ErrorColor : Color.FromArgb("#282828");
 			canvas.FontSize = size * 0.43f;
 			canvas.DrawString(value.ToString(), x, y, size, size, HorizontalAlignment.Center, VerticalAlignment.Center);
@@ -72,7 +77,7 @@ public class SudokuGridDrawable(SudokuGrid grid) : IDrawable
 		// A small margin keeps the candidates away from the grid lines.
 		var margin = 0 * size * 0.05f;
 		var candidateSize = (size - 2 * margin) / 3;
-		canvas.Font = Microsoft.Maui.Graphics.Font.Default;
+		canvas.Font = RegularFont;
 		canvas.FontColor = Color.FromArgb("#555555");
 		canvas.FontSize = size * 0.3f;
 		foreach (var digit in cell.Candidates)
