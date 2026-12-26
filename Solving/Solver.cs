@@ -39,6 +39,8 @@ public static class Solver
 	/// </summary>
 	public static ITechnique[] LastResortTechniques { get; } = [new XYChain(), new UnnamedChain(7, 10)];
 
+	public static ITechnique[] AllTechniques { get; } = [.. Techniques, .. LastResortTechniques];
+
 	/// <summary>
 	/// Returns the possible steps, easiest first. Steps that bring nothing more than easier ones are left out.
 	/// </summary>

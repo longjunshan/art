@@ -13,11 +13,16 @@ public static class Generator
 	/// <summary>
 	/// Creates random puzzles until one matches the level, and returns its 81 digits row by row, with 0 for the empty cells.
 	/// </summary>
-	public static string Generate(Difficulty difficulty)
+	public static string Generate(Difficulty difficulty, CancellationToken cancellationToken = default)
 	{
 		while (true)
 		{
-			var values = CreatePuzzle(difficulty.GivenDigits);
+			cancellationToken.ThrowIfCancellationRequested();
+			var digits = CreatePuzzle(difficulty.GivenDigits, difficulty.IsSymmetrical);
+			if (difficulty.HasExactDigits && digits.Count(digit => digit != 0) != difficulty.GivenDigits)
+				continue;
+
+			var values = string.Concat(digits);
 			if (Matches(values, difficulty))
 				return values;
 		}
@@ -25,18 +30,18 @@ public static class Generator
 
 	/// <summary>
 	/// Removes digits from a full grid, as long as the solution remains unique.
-	/// They are removed two by two, so that the given digits are symmetrical.
+	/// To keep them symmetrical, they are removed two by two.
 	/// </summary>
-	static string CreatePuzzle(int givenDigits)
+	static int[] CreatePuzzle(int givenDigits, bool isSymmetrical)
 	{
 		var digits = CreateFullGrid();
-		var cells = Enumerable.Range(0, CellCount / 2 + 1).ToArray();
+		var cells = Enumerable.Range(0, isSymmetrical ? CellCount / 2 + 1 : CellCount).ToArray();
 		Random.Shared.Shuffle(cells);
 
 		var count = CellCount;
 		foreach (var cell in cells)
 		{
-			var oppositeCell = CellCount - 1 - cell;
+			var oppositeCell = isSymmetrical ? CellCount - 1 - cell : cell;
 			var removedCount = cell == oppositeCell ? 1 : 2;
 			if (count - removedCount < givenDigits)
 				continue;
@@ -48,7 +53,7 @@ public static class Generator
 			else
 				(digits[cell], digits[oppositeCell]) = (digit, oppositeDigit);
 		}
-		return string.Concat(digits);
+		return digits;
 	}
 
 	static int[] CreateFullGrid()
@@ -74,19 +79,19 @@ public static class Generator
 		grid.Load(values);
 		grid.FillCandidates();
 
-		var techniques = Solver.Techniques.Where(technique => technique.Level <= difficulty.HardestTechnique).ToArray();
-		var levels = new List<TechniqueLevel>();
+		var usedTechniques = new List<ITechnique>();
 		while (!grid.IsSolved)
 		{
-			if (Solver.FindFirstStep(grid, techniques) is not var (technique, step))
+			if (Solver.FindFirstStep(grid, difficulty.Techniques) is not var (technique, step))
 				return false;
-			levels.Add(technique.Level);
+			usedTechniques.Add(technique);
 			grid.Apply(step);
 		}
 
-		var advancedSteps = levels.Count(level => level >= TechniqueLevel.Patterns);
-		return levels.Count(level => level == difficulty.HardestTechnique) >= difficulty.MinSteps
-			&& advancedSteps >= difficulty.MinAdvancedSteps
-			&& advancedSteps <= difficulty.MaxAdvancedSteps;
+		return difficulty.Requirements.All(requirement =>
+		{
+			var steps = usedTechniques.Count(requirement.Techniques.Contains);
+			return steps >= requirement.MinSteps && steps <= requirement.MaxSteps;
+		});
 	}
 }
