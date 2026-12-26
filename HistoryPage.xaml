@@ -1,5 +1,6 @@
 <ContentPage x:Class="Art.HistoryPage"
              xmlns:local="clr-namespace:Art"
+             xmlns:history="clr-namespace:Art.History"
              Title="Historique"
              SafeAreaEdges="Container">
 
@@ -12,7 +13,7 @@
 
             <Label x:Name="StreakLabel" FontFamily="OpenSansSemibold" FontSize="18" HorizontalOptions="Center" />
 
-            <ScrollView x:Name="ChartScroll" Orientation="Horizontal" SizeChanged="OnChartSizeChanged">
+            <ScrollView x:Name="ChartScroll" Orientation="Horizontal" Padding="0,0,0,8" SizeChanged="OnChartSizeChanged">
                 <GraphicsView x:Name="Chart" HorizontalOptions="Center">
                     <GraphicsView.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnChartTapped" />
@@ -33,6 +34,22 @@
             </HorizontalStackLayout>
 
             <Label x:Name="DayLabel" FontFamily="OpenSansSemibold" FontSize="16" Margin="0,12,0,0" />
+
+            <VerticalStackLayout x:Name="GameList" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="history:Game">
+                        <Border BackgroundColor="#EFEFEF" StrokeThickness="0" StrokeShape="RoundRectangle 6" Padding="16,14">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnGameTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding Difficulty}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Primary}" />
+                                <Label Grid.Column="1" Text="{Binding Status}" TextColor="#555555" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
 
         </VerticalStackLayout>
     </ScrollView>

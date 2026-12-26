@@ -1,7 +1,9 @@
+using Art.History;
+
 namespace Art;
 
 /// <summary>
-/// Shows the days when the player has played.
+/// Shows the days when the player has played, and the games of the selected day.
 /// </summary>
 public partial class HistoryPage : ContentPage
 {
@@ -33,13 +35,14 @@ public partial class HistoryPage : ContentPage
 			var streak => $"Série en cours : {streak} jours d'affilée"
 		};
 
-		var gameCount = drawable.GameCounts.GetValueOrDefault(drawable.SelectedDay);
+		var games = App.GameHistory.PlayedOn(drawable.SelectedDay);
+		BindableLayout.SetItemsSource(GameList, games);
 		var day = drawable.SelectedDay.ToString("dddd d MMMM yyyy", AppCulture.French);
-		DayLabel.Text = gameCount switch
+		DayLabel.Text = games.Length switch
 		{
 			0 => $"Aucune partie le {day}",
 			1 => $"1 partie le {day}",
-			_ => $"{gameCount} parties le {day}"
+			_ => $"{games.Length} parties le {day}"
 		};
 	}
 
@@ -50,6 +53,12 @@ public partial class HistoryPage : ContentPage
 
 		drawable.SelectedDay = day;
 		Refresh();
+	}
+
+	async void OnGameTapped(object? sender, TappedEventArgs e)
+	{
+		var game = (Game)((View)sender!).BindingContext;
+		await Navigation.PushAsync(new MainPage(game.ResumeOrRestart()));
 	}
 
 	void OnChartSizeChanged(object? sender, EventArgs e)

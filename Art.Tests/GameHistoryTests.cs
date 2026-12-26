@@ -50,6 +50,21 @@ public sealed class GameHistoryTests : IDisposable
 		Assert.Empty(history.PlayedOn(Today.AddDays(-2)));
 	}
 
+	[Fact]
+	public void OnlyACompletedGameIsRestarted()
+	{
+		var game = Game.Create("Facile", Puzzles.Easy);
+		game.Digits = game.Digits.Replace('0', '1');
+		Assert.Same(game, game.ResumeOrRestart());
+
+		game.IsCompleted = true;
+		var newGame = game.ResumeOrRestart();
+
+		Assert.NotSame(game, newGame);
+		Assert.Equal(game.Values, newGame.Digits);
+		Assert.False(newGame.IsCompleted);
+	}
+
 	[Theory]
 	[InlineData(0)]
 	[InlineData(0, -2)]

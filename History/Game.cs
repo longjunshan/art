@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Art.History;
 
 /// <summary>
@@ -31,6 +33,17 @@ public class Game
 	/// The days when the player made at least one move.
 	/// </summary>
 	public List<DateOnly> PlayedDays { get; init; } = [];
+
+	/// <summary>
+	/// The state of the game and what the player can do with it.
+	/// </summary>
+	[JsonIgnore]
+	public string Status => IsCompleted ? "Terminée · Rejouer" : "En cours · Reprendre";
+
+	/// <summary>
+	/// Returns the game itself if it can be continued, or a new game with the same puzzle.
+	/// </summary>
+	public Game ResumeOrRestart() => IsCompleted ? Create(Difficulty, Values) : this;
 
 	public static Game Create(string difficulty, string values) =>
 		new() { Difficulty = difficulty, Values = values, Digits = values };
