@@ -38,8 +38,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+		<!-- App Icon: Apple adds the glass effect to the layers of the .icon bundle, which can be edited with Icon Composer. -->
+		<MauiIcon Include="Resources\AppIcon\appicon.icon" Condition="$(TargetFramework.Contains('-ios')) Or $(TargetFramework.Contains('-maccatalyst'))" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg"
+				  ForegroundFile="Resources\AppIcon\appicon_foreground.svg"
+				  MonochromeFile="Resources\AppIcon\appicon_foreground.svg"
+				  ForegroundScale="0.64"
+				  Color="#FFFFFF"
+				  Condition="!$(TargetFramework.Contains('-ios')) And !$(TargetFramework.Contains('-maccatalyst'))" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
