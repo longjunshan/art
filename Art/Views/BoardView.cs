@@ -103,6 +103,21 @@ public class BoardView : Grid
 		}
 	}
 
+	/// <summary>
+	/// Whether the grid is empty and can't be used, because the game is on pause.
+	/// </summary>
+	public bool IsContentHidden
+	{
+		get => board.IsContentHidden;
+		set
+		{
+			board.IsContentHidden = InputTransparent = value;
+			waveLayer.IsVisible = !value;
+			holdTimer.Stop();
+			boardLayer.Invalidate();
+		}
+	}
+
 	public void Show(SudokuGrid grid, ChainNote? chain = null)
 	{
 		(board.Grid, board.Chain) = (grid, chain);

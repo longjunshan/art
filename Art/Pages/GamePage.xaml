@@ -3,17 +3,24 @@
              SafeAreaEdges="Container">
 
     <Shell.TitleView>
-        <Grid ColumnDefinitions="*,Auto">
-            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" LineBreakMode="TailTruncation" />
-            <!-- As wide as the back button, to keep the title centered on iOS. -->
-            <Label x:Name="ClockLabel"
-                   Grid.Column="1"
-                   FontSize="16"
-                   TextColor="{DynamicResource MutedText}"
-                   MinimumWidthRequest="57"
-                   HorizontalTextAlignment="End"
-                   VerticalOptions="Center"
-                   Margin="{OnPlatform 0, Android='0,0,16,0'}" />
+        <!-- On iOS, the clock is as wide as the back button and the margin of the title, to keep the title centered. -->
+        <Grid ColumnDefinitions="{OnPlatform '*,90', Android='*,Auto'}">
+            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" LineBreakMode="TailTruncation" Margin="{OnPlatform '33,0,0,0', Android=0}" />
+            <HorizontalStackLayout Grid.Column="1"
+                                   Spacing="4"
+                                   HorizontalOptions="End"
+                                   Padding="{OnPlatform 0, Android='8,0,16,0'}">
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnClockTapped" />
+                </HorizontalStackLayout.GestureRecognizers>
+                <Image x:Name="PauseIcon"
+                       Source="{AppThemeBinding Light=pause.png, Dark=pause_dark.png}"
+                       WidthRequest="18"
+                       HeightRequest="18"
+                       VerticalOptions="Center"
+                       SemanticProperties.Description="Mettre en pause" />
+                <Label x:Name="ClockLabel" FontSize="16" TextColor="{DynamicResource MutedText}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
         </Grid>
     </Shell.TitleView>
 
@@ -57,6 +64,13 @@
                         WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
                         HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
                         Closed="OnChainClosed" />
+
+            <PausePanel x:Name="PausePanel"
+                        IsVisible="False"
+                        VerticalOptions="End"
+                        WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
+                        HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
+                        ResumeRequested="OnResumeRequested" />
 
             <CompletionPanel x:Name="CompletionPanel"
                              IsVisible="False"

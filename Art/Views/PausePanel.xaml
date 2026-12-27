@@ -1,0 +1,20 @@
+<ContentView x:Class="Art.Views.PausePanel">
+
+    <Border Style="{StaticResource Panel}">
+        <Grid RowDefinitions="*,Auto" RowSpacing="8">
+
+            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                <Label Text="Partie en pause" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="18" HorizontalOptions="Center" />
+                <Label x:Name="PlayTimeLabel"
+                       FontFamily="{x:Static AppFonts.SemiboldFamily}"
+                       FontSize="28"
+                       TextColor="{DynamicResource Primary}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Button Grid.Row="1" Text="Reprendre" Style="{StaticResource PanelPrimaryButton}" Clicked="OnResumeClicked" />
+
+        </Grid>
+    </Border>
+
+</ContentView>

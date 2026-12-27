@@ -13,6 +13,7 @@ public partial class GamePage : ContentPage
 	readonly SudokuGrid grid;
 	readonly IDispatcherTimer clockTimer;
 	Window? window;
+	View? panelBeforePause;
 	bool hasToggledCandidate;
 
 	public GamePage(Game game)
@@ -42,12 +43,16 @@ public partial class GamePage : ContentPage
 	{
 		base.OnAppearing();
 
-		// The clock is also paused when the player locks the phone or uses another app.
+		// The game is also paused when the player locks the phone or uses another app.
 		// The page doesn't know its window yet, but the app has only one.
 		window = Application.Current!.Windows[0];
 		window.Stopped += OnWindowStopped;
-		window.Resumed += OnWindowResumed;
-		StartClock();
+
+		// The page can appear in the background, when the puzzle takes a long time to create.
+		if (App.IsInBackground)
+			Pause();
+		else
+			StartClock();
 	}
 
 	protected override void OnDisappearing()
@@ -55,29 +60,47 @@ public partial class GamePage : ContentPage
 		base.OnDisappearing();
 		LoadingView.Cancel();
 
-		PauseClock();
+		StopClock();
 		if (window is not null)
-		{
 			window.Stopped -= OnWindowStopped;
-			window.Resumed -= OnWindowResumed;
-		}
 	}
 
-	void OnWindowStopped(object? sender, EventArgs e) => PauseClock();
+	void OnWindowStopped(object? sender, EventArgs e) => Pause();
 
-	void OnWindowResumed(object? sender, EventArgs e) => StartClock();
+	void OnClockTapped(object? sender, TappedEventArgs e) => Pause();
+
+	/// <summary>
+	/// Stops the clock and hides the digits, so that the player can't look for the next ones in the meantime.
+	/// </summary>
+	void Pause()
+	{
+		if (grid.IsSolved || PausePanel.IsVisible)
+			return;
+
+		StopClock();
+		panelBeforePause = new View[] { HintPanel, ChainPanel, Keypad }.First(panel => panel.IsVisible);
+		panelBeforePause.IsVisible = PauseIcon.IsVisible = false;
+		Board.IsContentHidden = true;
+		PausePanel.Open(session.Game.PlayTimeText);
+	}
+
+	void OnResumeRequested(object? sender, EventArgs e)
+	{
+		PausePanel.IsVisible = Board.IsContentHidden = false;
+		panelBeforePause!.IsVisible = PauseIcon.IsVisible = true;
+		StartClock();
+	}
 
 	void StartClock()
 	{
-		// The page can appear in the background, when the puzzle takes a long time to create.
-		if (grid.IsSolved || App.IsInBackground)
+		if (grid.IsSolved || PausePanel.IsVisible)
 			return;
 
 		session.StartClock();
 		clockTimer.Start();
 	}
 
-	void PauseClock()
+	void StopClock()
 	{
 		clockTimer.Stop();
 		session.PauseClock();
@@ -227,7 +250,8 @@ public partial class GamePage : ContentPage
 		{
 			// A completed game can no longer be changed.
 			Keypad.InputTransparent = true;
-			PauseClock();
+			PauseIcon.IsVisible = false;
+			StopClock();
 		}
 
 		var completeUnits = grid.IsSolved

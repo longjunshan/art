@@ -9,6 +9,16 @@ namespace Art;
 public class MainActivity : MauiAppCompatActivity
 {
 	/// <summary>
+	/// Hides the app in the list of recent apps, where the grid could be studied while the game is on pause.
+	/// </summary>
+	protected override void OnCreate(Bundle? savedInstanceState)
+	{
+		base.OnCreate(savedInstanceState);
+		if (OperatingSystem.IsAndroidVersionAtLeast(33))
+			SetRecentsScreenshotEnabled(false);
+	}
+
+	/// <summary>
 	/// Updates the bar behind the clock. Otherwise, it would keep the color of the previous theme until the app restarts.
 	/// </summary>
 	public override void OnConfigurationChanged(Configuration newConfig)

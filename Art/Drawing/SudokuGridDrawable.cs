@@ -30,11 +30,21 @@ public class SudokuGridDrawable : IDrawable
 	/// </summary>
 	public bool IsEditingChain { get; set; }
 
+	/// <summary>
+	/// Whether only the lines of the grid are drawn.
+	/// </summary>
+	public bool IsContentHidden { get; set; }
+
 	IReadOnlyList<Candidate> VisibleChain => Hint is null && Chain is { IsVisible: true } ? Chain.Candidates : [];
 
 	public void Draw(ICanvas canvas, RectF dirtyRect)
 	{
 		var cellSize = dirtyRect.Width / SudokuGrid.Size;
+		if (IsContentHidden)
+		{
+			DrawBorders(canvas, cellSize);
+			return;
+		}
 
 		DrawBackgrounds(canvas, cellSize);
 		DrawCells(canvas, cellSize);
