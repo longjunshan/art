@@ -63,6 +63,11 @@ public class SudokuGrid
 
 	public int SolutionAt(Position position) => solution[position.Index] - '0';
 
+	/// <summary>
+	/// Whether a cell holds a digit that doesn't lead to the solution.
+	/// </summary>
+	public bool IsWrong(Position position) => this[position].Value is int value && value != SolutionAt(position);
+
 	public IEnumerable<Candidate> CandidatesIn(IEnumerable<Position> positions) =>
 		positions.SelectMany(position => this[position].Candidates.Select(digit => new Candidate(position, digit)));
 
@@ -154,6 +159,16 @@ public class SudokuGrid
 		foreach (var position in positions)
 			this[position].Value = null;
 		FillCandidates(positions);
+	});
+
+	/// <summary>
+	/// Places all the digits of the solution.
+	/// </summary>
+	public void FillSolution() => Change(() =>
+	{
+		SetValues(solution);
+		foreach (var cell in cells)
+			cell.Candidates.Clear();
 	});
 
 	/// <summary>

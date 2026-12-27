@@ -9,6 +9,11 @@ namespace Art.Solving;
 public static class Solver
 {
 	/// <summary>
+	/// The largest number of cells that the app may fill for the player at the end of a puzzle.
+	/// </summary>
+	const int MaxEndingLength = 9;
+
+	/// <summary>
 	/// The techniques, from the easiest to the hardest.
 	/// </summary>
 	public static ITechnique[] Techniques { get; } =
@@ -68,6 +73,28 @@ public static class Solver
 			step.ApplyTo(grid);
 		}
 		return new Resolution(usedTechniques, grid.IsSolved);
+	}
+
+	/// <summary>
+	/// Returns the last cells to fill, in the order a player would find them, when there is nothing left to think about:
+	/// each cell has a single candidate once the previous ones are filled. Otherwise, returns no cells.
+	/// </summary>
+	public static Position[] FindEnding(SudokuGrid grid)
+	{
+		if (Position.All.Count(cell => grid[cell].IsEmpty) > MaxEndingLength || Position.All.Any(grid.IsWrong))
+			return [];
+
+		// The candidates of the player are ignored, because they may be missing or wrong.
+		var ending = new SudokuGrid(grid.Digits);
+		ending.FillCandidates();
+
+		var cells = new List<Position>();
+		while (new NakedSingle().FindSteps(ending).FirstOrDefault()?.Placement is Candidate next)
+		{
+			ending.Place(next);
+			cells.Add(next.Position);
+		}
+		return ending.IsSolved ? [.. cells] : [];
 	}
 
 	static (ITechnique Technique, Step Step)? FindFirstStep(SudokuGrid grid, ITechnique[] techniques)

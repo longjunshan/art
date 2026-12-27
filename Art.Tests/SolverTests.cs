@@ -110,6 +110,47 @@ public class SolverTests
 		Assert.Equal([new Candidate(new Position(0, 0), 8)], step.Eliminations);
 	}
 
+	[Theory]
+	[InlineData(Puzzles.Easy)]
+	[InlineData(Puzzles.Extreme1)]
+	public void EndingIsFoundWhenNineObviousCellsAreLeft(string puzzle)
+	{
+		var grid = CreateAlmostSolved(puzzle, emptyCells: 10);
+		Assert.Empty(Solver.FindEnding(grid));
+
+		var lastCell = Position.All.First(cell => grid[cell].IsEmpty);
+		grid.ToggleValue(lastCell, grid.SolutionAt(lastCell));
+		var ending = Solver.FindEnding(grid);
+
+		Assert.Equal(Position.All.Where(cell => grid[cell].IsEmpty), ending.OrderBy(cell => cell.Index));
+		foreach (var cell in ending)
+		{
+			Assert.Single(SudokuGrid.AllDigits, digit => !grid.IsUsedByPeer(cell, digit));
+			grid.ToggleValue(cell, grid.SolutionAt(cell));
+		}
+	}
+
+	[Fact]
+	public void EndingIsNotFoundUntilWrongDigitsAreFixed()
+	{
+		var grid = CreateAlmostSolved(Puzzles.Easy, emptyCells: 5);
+		var cell = Position.All.First(cell => grid[cell].IsEmpty);
+
+		grid.ToggleValue(cell, grid.SolutionAt(cell) % 9 + 1);
+		Assert.Empty(Solver.FindEnding(grid));
+
+		grid.ToggleValue(cell, grid.SolutionAt(cell));
+		Assert.Equal(4, Solver.FindEnding(grid).Length);
+	}
+
+	static SudokuGrid CreateAlmostSolved(string puzzle, int emptyCells)
+	{
+		var grid = new SudokuGrid(puzzle);
+		foreach (var cell in Position.All.Where(cell => grid[cell].IsEmpty).SkipLast(emptyCells).ToArray())
+			grid.ToggleValue(cell, grid.SolutionAt(cell));
+		return grid;
+	}
+
 	static SudokuGrid CreateWithCandidates(string puzzle)
 	{
 		var grid = new SudokuGrid(puzzle);

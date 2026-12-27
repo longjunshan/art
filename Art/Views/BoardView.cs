@@ -135,10 +135,20 @@ public class BoardView : Grid
 	/// <summary>
 	/// Plays waves that spread from a cell. Returns false if other waves have replaced them before the end.
 	/// </summary>
-	public Task<bool> PlayWavesAsync(Position origin, Position[] cells, int waveCount)
+	public Task<bool> PlayWavesAsync(Position origin, Position[] cells, int waveCount) =>
+		PlayAsync(wave.Start(origin, cells, waveCount));
+
+	/// <summary>
+	/// Shows the digits of some cells one after the other. Until then, the cells look empty.
+	/// </summary>
+	public Task RevealAsync(Position[] cells) => PlayAsync(wave.StartReveal(cells));
+
+	Task<bool> PlayAsync(double duration)
 	{
+		// Without waiting for the animation, so that the digits to reveal are never visible.
+		waveLayer.Invalidate();
+
 		var completion = new TaskCompletionSource<bool>();
-		var duration = wave.Start(origin, cells, waveCount);
 		var animation = new Animation(
 			elapsed =>
 			{

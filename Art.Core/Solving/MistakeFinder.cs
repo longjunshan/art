@@ -17,7 +17,7 @@ static class MistakeFinder
 		CreateRefill(
 			"Erreur de saisie",
 			"Un ou plusieurs chiffres saisis ne mènent pas à la solution. On peut vider ces cases.",
-			Position.All.Where(cell => grid[cell].Value is int value && value != grid.SolutionAt(cell)));
+			Position.All.Where(grid.IsWrong));
 
 	static Step? FindCellsWithoutCandidates(SudokuGrid grid) =>
 		CreateRefill(

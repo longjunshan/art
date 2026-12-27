@@ -243,9 +243,14 @@ public partial class GamePage : ContentPage
 
 	/// <summary>
 	/// Rewards the player when a row, a column, a box or the whole grid is complete.
+	/// The last digits are placed for them when they are obvious.
 	/// </summary>
 	async void OnDigitPlaced(Position position)
 	{
+		var ending = Solver.FindEnding(grid);
+		if (ending.Length > 0)
+			grid.FillSolution();
+
 		if (grid.IsSolved)
 		{
 			// A completed game can no longer be changed.
@@ -253,6 +258,8 @@ public partial class GamePage : ContentPage
 			PauseIcon.IsVisible = false;
 			StopClock();
 		}
+		if (ending.Length > 0)
+			await Board.RevealAsync(ending);
 
 		var completeUnits = grid.IsSolved
 			? Unit.All

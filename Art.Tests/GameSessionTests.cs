@@ -56,6 +56,19 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void FillingTheSolutionCompletesTheGame()
+	{
+		session.Grid.FillCandidates();
+
+		session.Grid.FillSolution();
+
+		Assert.True(session.Game.IsCompleted);
+		Assert.NotNull(session.Score);
+		Assert.Equal(session.Grid.Digits, session.Game.Digits);
+		Assert.Equal("", session.Game.Candidates);
+	}
+
+	[Fact]
 	public void ScoreTakesHintsAndPlayTimeIntoAccount()
 	{
 		var game = Game.Create("Facile", Puzzles.Easy);

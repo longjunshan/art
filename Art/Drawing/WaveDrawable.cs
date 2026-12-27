@@ -18,6 +18,11 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 	/// </summary>
 	const float CellDuration = 450;
 
+	/// <summary>
+	/// The distance between two cells revealed one after the other, whatever their positions.
+	/// </summary>
+	const float RevealDistance = 1.7f;
+
 	const float FirstHue = 0.52f;
 	const float LastHue = 0.12f;
 
@@ -28,6 +33,7 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 
 	(Position Position, float Distance)[] cells = [];
 	int waveCount;
+	bool isReveal;
 
 	/// <summary>
 	/// The time since the start of the wave, in milliseconds.
@@ -41,7 +47,21 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 	{
 		// The given digits are drawn together, because changing the font is slow.
 		cells = [.. positions.OrderBy(position => board.Grid[position].IsGiven).Select(position => (position, DistanceBetween(origin, position)))];
-		this.waveCount = waveCount;
+		return Start(waveCount, isReveal: false);
+	}
+
+	/// <summary>
+	/// Prepares a wave that goes from cell to cell and shows their digits, hidden until then. Returns its duration in milliseconds.
+	/// </summary>
+	public double StartReveal(IEnumerable<Position> positions)
+	{
+		cells = [.. positions.Select((position, index) => (position, index * RevealDistance))];
+		return Start(waveCount: 1, isReveal: true);
+	}
+
+	double Start(int waveCount, bool isReveal)
+	{
+		(this.waveCount, this.isReveal) = (waveCount, isReveal);
 		Elapsed = 0;
 		return cells.Max(cell => cell.Distance) * DelayPerCell + waveCount * CellDuration;
 	}
@@ -58,6 +78,8 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 		foreach (var (position, distance) in cells)
 		{
 			var progress = (float)(Elapsed - distance * DelayPerCell) / CellDuration;
+			if (progress <= 0 && isReveal)
+				DrawBackground(canvas, position, cellSize, board.BackgroundOf(position));
 			if (progress <= 0 || progress >= waveCount)
 				continue;
 
@@ -71,17 +93,20 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 
 	void DrawCell(ICanvas canvas, Position position, float cellSize, Color waveColor, float waveHeight)
 	{
-		var bounds = BoardGeometry.BoundsOf(position, cellSize);
-		canvas.FillColor = Blend(board.BackgroundOf(position), waveColor, waveHeight);
-		canvas.FillRectangle(bounds.Inflate(-1, -1));
-
+		DrawBackground(canvas, position, cellSize, Blend(board.BackgroundOf(position), waveColor, waveHeight));
 		if (board.Grid[position].Value is not int value)
 			return;
 
 		// The digit turns white late and quickly, to stay readable on the intermediate colors.
 		canvas.FontColor = Blend(board.DigitColorOf(position), Colors.White, Math.Clamp((waveHeight - 0.6f) * 5, 0, 1));
 		var fontSize = cellSize * SudokuGridDrawable.DigitScale * (1 + 0.4f * waveHeight);
-		canvas.DrawDigit(value, bounds, board.DigitFontOf(position), fontSize);
+		canvas.DrawDigit(value, BoardGeometry.BoundsOf(position, cellSize), board.DigitFontOf(position), fontSize);
+	}
+
+	static void DrawBackground(ICanvas canvas, Position position, float cellSize, Color color)
+	{
+		canvas.FillColor = color;
+		canvas.FillRectangle(BoardGeometry.BoundsOf(position, cellSize).Inflate(-1, -1));
 	}
 
 	static float DistanceBetween(Position first, Position second)
