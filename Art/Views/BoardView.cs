@@ -25,6 +25,7 @@ public class BoardView : Grid
 	readonly SudokuGridDrawable board = new();
 	readonly WaveDrawable wave;
 
+	PointF touchedPoint;
 	Position touchedCell;
 	Position lastTappedCell;
 	long? lastTapTime;
@@ -35,9 +36,9 @@ public class BoardView : Grid
 	public event EventHandler<CellTap>? CellTapped;
 
 	/// <summary>
-	/// Raised when the player keeps their finger on a cell that has candidates.
+	/// Raised with the nearest candidate, when the player keeps their finger on a cell.
 	/// </summary>
-	public event EventHandler<Position>? CellHeld;
+	public event EventHandler<Candidate>? CandidateHeld;
 
 	public BoardView()
 	{
@@ -51,7 +52,7 @@ public class BoardView : Grid
 		holdTimer.IsRepeating = false;
 		holdTimer.Tick += (_, _) => OnHeld();
 
-		boardLayer.StartInteraction += (_, e) => OnTouchStarted(PositionAt(e.Touches[0]));
+		boardLayer.StartInteraction += (_, e) => OnTouchStarted(e.Touches[0]);
 		boardLayer.DragInteraction += (_, e) => OnTouchMoved(PositionAt(e.Touches[0]));
 		boardLayer.EndInteraction += (_, e) => OnTouchEnded(PositionAt(e.Touches[0]));
 		boardLayer.CancelInteraction += (_, _) => holdTimer.Stop();
@@ -140,11 +141,11 @@ public class BoardView : Grid
 		return completion.Task;
 	}
 
-	void OnTouchStarted(Position cell)
+	void OnTouchStarted(PointF point)
 	{
-		touchedCell = cell;
+		(touchedPoint, touchedCell) = (point, PositionAt(point));
 		isHeld = false;
-		var canBeHeld = CellHeld is not null && !IsEditingChain && board.Grid[cell].Candidates.Count > 0;
+		var canBeHeld = CandidateHeld is not null && !IsEditingChain && board.Grid[touchedCell].Candidates.Count > 0;
 		if (canBeHeld)
 			holdTimer.Start();
 	}
@@ -159,7 +160,10 @@ public class BoardView : Grid
 	{
 		isHeld = true;
 		ForgetLastTap();
-		CellHeld?.Invoke(this, touchedCell);
+
+		var cellSize = (float)Width / SudokuGrid.Size;
+		CandidateHeld?.Invoke(this, board.Grid.CandidatesIn([touchedCell])
+			.MinBy(candidate => BoardGeometry.BoundsOf(candidate, cellSize).Center.Distance(touchedPoint)));
 	}
 
 	void OnTouchEnded(Position cell)

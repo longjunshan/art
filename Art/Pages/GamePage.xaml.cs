@@ -139,18 +139,19 @@ public partial class GamePage : ContentPage
 	/// <summary>
 	/// Starts a chain, or opens again the one that goes through the cell.
 	/// </summary>
-	void OnCellHeld(object? sender, Position cell)
+	void OnCandidateHeld(object? sender, Candidate candidate)
 	{
 		if (HintPanel.IsVisible)
 			return;
 
 		var chain = session.Chain;
-		var isInChain = chain.IsVisible && chain.Candidates.Any(candidate => candidate.Position == cell);
+		var cell = candidate.Position;
+		var isInChain = chain.IsVisible && chain.Candidates.Any(other => other.Position == cell);
 		if (!isInChain)
 		{
-			var candidates = grid.CandidatesIn([cell]).ToArray();
-			var hasSelectedDigit = candidates.Any(candidate => candidate.Digit == Board.SelectedDigit);
-			chain.Start(hasSelectedDigit ? new Candidate(cell, Board.SelectedDigit!.Value) : candidates.MinBy(candidate => candidate.Digit));
+			// The selected digit comes first, because the candidates are too small to be touched precisely on a phone.
+			var isSelectedDigitInCell = Board.SelectedDigit is int digit && grid[cell].Candidates.Contains(digit);
+			chain.Start(isSelectedDigitInCell ? new Candidate(cell, Board.SelectedDigit!.Value) : candidate);
 		}
 
 		Keypad.IsVisible = false;

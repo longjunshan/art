@@ -20,7 +20,7 @@
     <Grid SizeChanged="OnSizeChanged">
         <StackLayout x:Name="GameLayout" HorizontalOptions="Center" VerticalOptions="Center">
 
-            <BoardView x:Name="Board" CellTapped="OnCellTapped" CellHeld="OnCellHeld" />
+            <BoardView x:Name="Board" CellTapped="OnCellTapped" CandidateHeld="OnCandidateHeld" />
 
             <Keypad x:Name="Keypad" VerticalOptions="End" HidesCompleteDigits="True" DigitTapped="OnDigitTapped">
                 <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Afficher tous les candidats">

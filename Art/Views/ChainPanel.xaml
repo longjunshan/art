@@ -3,10 +3,13 @@
     <Border Style="{StaticResource Panel}">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
 
-            <Label Text="Votre chaîne" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="20" />
+            <Label x:Name="TitleLabel" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="20" />
 
             <ScrollView Grid.Row="1">
-                <Label x:Name="MessageLabel" FontSize="16" Margin="0,0,12,0" />
+                <VerticalStackLayout Spacing="8">
+                    <Grid x:Name="DigitPicker" ColumnSpacing="6" Margin="0,0,12,0" />
+                    <Label x:Name="MessageLabel" FontSize="16" Margin="0,0,12,0" />
+                </VerticalStackLayout>
             </ScrollView>
 
             <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8">
