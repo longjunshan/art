@@ -83,7 +83,7 @@ public class HoldKey : GraphicsView, IDrawable
 		if (progress <= 0 || !CanBeHeld)
 			return;
 
-		canvas.FillColor = Palette.Warning;
+		canvas.FillColor = Palette.Current.Warning;
 		canvas.FillRectangle(0, 0, dirtyRect.Width * Math.Min(progress, 1), dirtyRect.Height);
 	}
 }

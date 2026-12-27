@@ -13,12 +13,12 @@
                                 <Label Text="{Binding Technique}"
                                        FontFamily="{x:Static AppFonts.SemiboldFamily}"
                                        FontSize="16"
-                                       TextColor="{x:Static Palette.Primary}" />
-                                <Label Text="{Binding Effect}" TextColor="{x:Static Palette.SecondaryText}" />
+                                       TextColor="{DynamicResource Primary}" />
+                                <Label Text="{Binding Effect}" TextColor="{DynamicResource SecondaryText}" />
                             </VerticalStackLayout>
                             <Label Grid.Column="1"
                                    Text="{Binding CostText}"
-                                   TextColor="{x:Static Palette.SecondaryText}"
+                                   TextColor="{DynamicResource SecondaryText}"
                                    VerticalOptions="Center" />
                         </Grid>
                     </DataTemplate>

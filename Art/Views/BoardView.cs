@@ -47,6 +47,8 @@ public class BoardView : Grid
 		Children.Add(boardLayer);
 		Children.Add(waveLayer);
 
+		Application.Current!.RequestedThemeChanged += OnThemeChanged;
+
 		holdTimer = Dispatcher.CreateTimer();
 		holdTimer.Interval = HoldDuration;
 		holdTimer.IsRepeating = false;
@@ -140,6 +142,8 @@ public class BoardView : Grid
 		});
 		return completion.Task;
 	}
+
+	void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => boardLayer.Invalidate();
 
 	void OnTouchStarted(PointF point)
 	{

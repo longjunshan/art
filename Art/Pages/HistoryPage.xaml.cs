@@ -16,6 +16,7 @@ public partial class HistoryPage : ContentPage
 		InitializeComponent();
 		chart.SelectedDay = history.Today;
 		Chart.Drawable = chart;
+		Application.Current!.RequestedThemeChanged += OnThemeChanged;
 	}
 
 	protected override void OnAppearing()
@@ -31,8 +32,11 @@ public partial class HistoryPage : ContentPage
 	{
 		chart.Today = history.Today;
 		chart.GameCounts = history.CountGamesByDay();
+		BindableLayout.SetItemsSource(Legend, HistoryDrawable.DayColors);
 		Chart.Invalidate();
 	}
+
+	void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => ShowChart();
 
 	void ShowStreak() =>
 		StreakLabel.Text = history.GetStreak() switch

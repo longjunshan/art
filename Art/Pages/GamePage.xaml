@@ -9,7 +9,7 @@
             <Label x:Name="ClockLabel"
                    Grid.Column="1"
                    FontSize="16"
-                   TextColor="{x:Static Palette.MutedText}"
+                   TextColor="{DynamicResource MutedText}"
                    MinimumWidthRequest="57"
                    HorizontalTextAlignment="End"
                    VerticalOptions="Center"
@@ -27,18 +27,18 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnFillCandidatesTapped" />
                     </Border.GestureRecognizers>
-                    <Image Source="candidates.png" Style="{StaticResource ActionIcon}" />
+                    <Image Source="{AppThemeBinding Light=candidates.png, Dark=candidates_dark.png}" Style="{StaticResource ActionIcon}" />
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Demander une astuce">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnHintTapped" />
                     </Border.GestureRecognizers>
-                    <Image Source="hint.png" Style="{StaticResource ActionIcon}" />
+                    <Image Source="{AppThemeBinding Light=hint.png, Dark=hint_dark.png}" Style="{StaticResource ActionIcon}" />
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler le dernier coup (appui long : recommencer la grille)">
                     <Grid>
                         <HoldKey x:Name="UndoKey" Tapped="OnUndoTapped" Held="OnUndoHeld" />
-                        <Image Source="undo.png" Style="{StaticResource ActionIcon}" InputTransparent="True" />
+                        <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" InputTransparent="True" />
                     </Grid>
                 </Border>
             </Keypad>

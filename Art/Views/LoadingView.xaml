@@ -1,6 +1,6 @@
 <ContentView x:Class="Art.Views.LoadingView"
              IsVisible="False"
-             BackgroundColor="White">
+             BackgroundColor="{DynamicResource Background}">
 
     <VerticalStackLayout VerticalOptions="Center" Padding="32" Spacing="16">
         <ActivityIndicator IsRunning="True" />

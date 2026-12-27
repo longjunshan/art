@@ -17,11 +17,11 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnClearTapped" />
                     </Border.GestureRecognizers>
-                    <Image Source="clear.png" Style="{StaticResource ActionIcon}" />
+                    <Image Source="{AppThemeBinding Light=clear.png, Dark=clear_dark.png}" Style="{StaticResource ActionIcon}" />
                 </Border>
                 <Border Grid.Column="1"
                         Style="{StaticResource ActionKey}"
-                        BackgroundColor="{x:Static Palette.Primary}"
+                        BackgroundColor="{DynamicResource Primary}"
                         ToolTipProperties.Text="Vérifier la grille et commencer la partie">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnPlayTapped" />
@@ -37,7 +37,7 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnUndoTapped" />
                     </Border.GestureRecognizers>
-                    <Image Source="undo.png" Style="{StaticResource ActionIcon}" />
+                    <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" />
                 </Border>
             </Keypad>
 

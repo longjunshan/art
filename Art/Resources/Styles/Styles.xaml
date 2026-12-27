@@ -1,22 +1,22 @@
 <ResourceDictionary>
 
     <Style TargetType="Page" ApplyToDerivedTypes="True">
-        <Setter Property="BackgroundColor" Value="White" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Background}" />
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="White" />
-        <Setter Property="Shell.ForegroundColor" Value="Black" />
-        <Setter Property="Shell.TitleColor" Value="Black" />
+        <Setter Property="Shell.BackgroundColor" Value="{DynamicResource Background}" />
+        <Setter Property="Shell.ForegroundColor" Value="{DynamicResource Ink}" />
+        <Setter Property="Shell.TitleColor" Value="{DynamicResource Ink}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
     </Style>
 
     <Style TargetType="ActivityIndicator">
-        <Setter Property="Color" Value="{x:Static Palette.Primary}" />
+        <Setter Property="Color" Value="{DynamicResource Primary}" />
     </Style>
 
     <Style TargetType="Label">
-        <Setter Property="TextColor" Value="Black" />
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
         <Setter Property="FontFamily" Value="{x:Static AppFonts.RegularFamily}" />
         <Setter Property="FontSize" Value="14" />
     </Style>
@@ -35,7 +35,7 @@
 
     <Style TargetType="Button" x:Key="PrimaryButton">
         <Setter Property="TextColor" Value="White" />
-        <Setter Property="BackgroundColor" Value="{x:Static Palette.Primary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
         <Setter Property="FontFamily" Value="{x:Static AppFonts.SemiboldFamily}" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="CornerRadius" Value="32" />
@@ -45,8 +45,8 @@
     <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}" />
 
     <Style TargetType="Button" x:Key="SecondaryButton" BasedOn="{StaticResource PrimaryButton}">
-        <Setter Property="TextColor" Value="{x:Static Palette.Primary}" />
-        <Setter Property="BackgroundColor" Value="{x:Static Palette.Surface}" />
+        <Setter Property="TextColor" Value="{DynamicResource Primary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
     </Style>
 
     <Style TargetType="Button" x:Key="PanelPrimaryButton" BasedOn="{StaticResource PrimaryButton}">
@@ -57,12 +57,12 @@
     </Style>
 
     <Style TargetType="Button" x:Key="PanelSecondaryButton" BasedOn="{StaticResource PanelPrimaryButton}">
-        <Setter Property="TextColor" Value="{x:Static Palette.Primary}" />
-        <Setter Property="BackgroundColor" Value="White" />
+        <Setter Property="TextColor" Value="{DynamicResource Primary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource RaisedSurface}" />
     </Style>
 
     <Style TargetType="Border" x:Key="Panel">
-        <Setter Property="BackgroundColor" Value="{x:Static Palette.Surface}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 6" />
         <Setter Property="Padding" Value="12" />
@@ -70,7 +70,7 @@
 
     <!-- The keys above the digits, in the keypad. -->
     <Style TargetType="Border" x:Key="ActionKey">
-        <Setter Property="BackgroundColor" Value="{x:Static Palette.PrimaryLight}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryLight}" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 6" />
     </Style>

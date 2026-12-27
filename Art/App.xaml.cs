@@ -1,3 +1,4 @@
+using Art.Drawing;
 using Art.History;
 
 namespace Art;
@@ -15,7 +16,12 @@ public partial class App : Application
 	/// </summary>
 	public static bool IsInBackground { get; private set; }
 
-	public App() => InitializeComponent();
+	public App()
+	{
+		InitializeComponent();
+		ApplyTheme();
+		RequestedThemeChanged += (_, _) => ApplyTheme();
+	}
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
@@ -24,4 +30,6 @@ public partial class App : Application
 		window.Resumed += (_, _) => IsInBackground = false;
 		return window;
 	}
+
+	void ApplyTheme() => Palette.Apply(RequestedTheme, Resources);
 }

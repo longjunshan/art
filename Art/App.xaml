@@ -1,5 +1,4 @@
-<Application x:Class="Art.App"
-             UserAppTheme="Light">
+<Application x:Class="Art.App">
     <Application.Resources>
         <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
     </Application.Resources>

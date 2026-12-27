@@ -20,15 +20,15 @@
             </ScrollView>
 
             <HorizontalStackLayout HorizontalOptions="End" Spacing="8">
-                <Label Text="Moins" TextColor="{x:Static Palette.MutedText}" VerticalOptions="Center" />
-                <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{x:Static HistoryDrawable.DayColors}">
+                <Label Text="Moins" TextColor="{DynamicResource MutedText}" VerticalOptions="Center" />
+                <HorizontalStackLayout x:Name="Legend" Spacing="4">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="Color">
                             <BoxView BackgroundColor="{Binding}" CornerRadius="3" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </HorizontalStackLayout>
-                <Label Text="Plus" TextColor="{x:Static Palette.MutedText}" VerticalOptions="Center" />
+                <Label Text="Plus" TextColor="{DynamicResource MutedText}" VerticalOptions="Center" />
             </HorizontalStackLayout>
 
             <Label x:Name="DayLabel" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" Margin="0,12,0,0" />
@@ -42,26 +42,26 @@
                             </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
                                 <VerticalStackLayout VerticalOptions="Center">
-                                    <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" TextColor="{x:Static Palette.Primary}" />
-                                    <Label Text="{Binding ResultText}" IsVisible="{Binding HasPlayTime}" TextColor="{x:Static Palette.SecondaryText}" />
+                                    <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" TextColor="{DynamicResource Primary}" />
+                                    <Label Text="{Binding ResultText}" IsVisible="{Binding HasPlayTime}" TextColor="{DynamicResource SecondaryText}" />
                                 </VerticalStackLayout>
-                                <Label Grid.Column="1" Text="{Binding Status}" TextColor="{x:Static Palette.SecondaryText}" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding Status}" TextColor="{DynamicResource SecondaryText}" VerticalOptions="Center" />
                                 <ImageButton Grid.Column="2"
-                                             Source="share.png"
+                                             Source="{AppThemeBinding Light=share.png, Dark=share_dark.png}"
                                              WidthRequest="44"
                                              HeightRequest="44"
                                              Padding="10"
                                              Margin="0,0,-10,0"
                                              SemanticProperties.Description="Partager"
                                              Clicked="OnShareClicked" />
-                                <Label Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding OpponentText}" IsVisible="{Binding HasOpponent}" TextColor="{x:Static Palette.PrimaryDark}" />
+                                <Label Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding OpponentText}" IsVisible="{Binding HasOpponent}" TextColor="{DynamicResource PrimaryText}" />
                             </Grid>
                         </Border>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
 
-            <Label x:Name="SignatureLabel" FontSize="13" TextColor="{x:Static Palette.MutedText}" HorizontalOptions="Center" Margin="0,12">
+            <Label x:Name="SignatureLabel" FontSize="13" TextColor="{DynamicResource MutedText}" HorizontalOptions="Center" Margin="0,12">
                 <Label.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSignatureTapped" />
                 </Label.GestureRecognizers>

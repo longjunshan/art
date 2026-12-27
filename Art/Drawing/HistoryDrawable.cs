@@ -12,8 +12,14 @@ public class HistoryDrawable : IDrawable
 	/// <summary>
 	/// The colors of the days, from no game to four games or more.
 	/// </summary>
-	public static Color[] DayColors { get; } =
-		[Palette.Surface, Palette.PrimaryLight, Palette.PrimaryMedium, Palette.Primary, Palette.PrimaryDark];
+	public static Color[] DayColors =>
+	[
+		Palette.Current.Surface,
+		Palette.Current.PrimaryLight,
+		Palette.Current.PrimaryMedium,
+		Palette.Current.Primary,
+		Palette.Current.PrimaryText
+	];
 
 	public DateOnly Today { get; set; }
 
@@ -27,11 +33,12 @@ public class HistoryDrawable : IDrawable
 	{
 		var daySize = dirtyRect.Width / WeekCount;
 		var margin = daySize * 0.08f;
+		var dayColors = DayColors;
 
 		canvas.Font = AppFonts.Regular;
 		canvas.FontSize = 12;
-		canvas.FontColor = Palette.SecondaryText;
-		canvas.StrokeColor = Palette.Ink;
+		canvas.FontColor = Palette.Current.SecondaryText;
+		canvas.StrokeColor = Palette.Current.Ink;
 		canvas.StrokeSize = 2;
 
 		for (var day = FirstDay; day <= Today; day = day.AddDays(1))
@@ -39,7 +46,7 @@ public class HistoryDrawable : IDrawable
 			var (week, weekday) = Math.DivRem(day.DayNumber - FirstDay.DayNumber, DaysPerWeek);
 			var bounds = new RectF(week * daySize, HeaderHeight + weekday * daySize, daySize, daySize).Inflate(-margin, -margin);
 
-			canvas.FillColor = DayColors[Math.Min(GameCounts.GetValueOrDefault(day), DayColors.Length - 1)];
+			canvas.FillColor = dayColors[Math.Min(GameCounts.GetValueOrDefault(day), dayColors.Length - 1)];
 			canvas.FillRoundedRectangle(bounds, daySize * 0.2f);
 			if (day == SelectedDay)
 				canvas.DrawRoundedRectangle(bounds, daySize * 0.2f);

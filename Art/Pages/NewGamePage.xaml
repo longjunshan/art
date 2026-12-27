@@ -8,7 +8,7 @@
     <Grid>
         <ScrollView>
             <VerticalStackLayout Padding="32,16" Spacing="8">
-                <Label Text="Difficulté" FontSize="16" TextColor="{x:Static Palette.SectionTitle}" HorizontalOptions="Center" />
+                <Label Text="Difficulté" FontSize="16" TextColor="{DynamicResource SectionTitle}" HorizontalOptions="Center" />
                 <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{x:Static Difficulty.All}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="Difficulty">

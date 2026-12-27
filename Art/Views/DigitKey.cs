@@ -21,15 +21,16 @@ public class DigitKey : Border
 		digitLabel = new Label
 		{
 			Text = digit.ToString(),
-			TextColor = Palette.Primary,
 			FontFamily = AppFonts.SemiboldFamily,
 			HorizontalOptions = LayoutOptions.Center
 		};
 		remainingLabel = new Label
 		{
-			TextColor = Palette.KeyCaption,
 			HorizontalOptions = LayoutOptions.Center
 		};
+
+		digitLabel.SetDynamicResource(Label.TextColorProperty, nameof(Palette.Primary));
+		remainingLabel.SetDynamicResource(Label.TextColorProperty, nameof(Palette.KeyCaption));
 
 		StrokeThickness = 0;
 		StrokeShape = new RoundRectangle { CornerRadius = 6 };
@@ -49,7 +50,7 @@ public class DigitKey : Border
 	public void Update(int remainingCount, bool isSelected)
 	{
 		remainingLabel.Text = remainingCount.ToString();
-		BackgroundColor = isSelected ? Palette.SelectedSurface : Palette.Surface;
+		SetDynamicResource(BackgroundColorProperty, isSelected ? nameof(Palette.SelectedSurface) : nameof(Palette.Surface));
 	}
 
 	/// <summary>
