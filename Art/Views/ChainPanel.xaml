@@ -1,0 +1,21 @@
+<ContentView x:Class="Art.Views.ChainPanel">
+
+    <Border Style="{StaticResource Panel}">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+
+            <Label Text="Votre chaîne" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="20" />
+
+            <ScrollView Grid.Row="1">
+                <Label x:Name="MessageLabel" FontSize="16" Margin="0,0,12,0" />
+            </ScrollView>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Button Text="Retirer" FontSize="13" Style="{StaticResource PanelSecondaryButton}" Clicked="OnRemoveClicked" />
+                <Button Grid.Column="1" Text="Effacer" FontSize="13" Style="{StaticResource PanelSecondaryButton}" Clicked="OnClearClicked" />
+                <Button Grid.Column="2" Text="OK" FontSize="13" Style="{StaticResource PanelPrimaryButton}" Clicked="OnDoneClicked" />
+            </Grid>
+
+        </Grid>
+    </Border>
+
+</ContentView>

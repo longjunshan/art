@@ -20,7 +20,7 @@
     <Grid SizeChanged="OnSizeChanged">
         <StackLayout x:Name="GameLayout" HorizontalOptions="Center" VerticalOptions="Center">
 
-            <BoardView x:Name="Board" CellTapped="OnCellTapped" />
+            <BoardView x:Name="Board" CellTapped="OnCellTapped" CellHeld="OnCellHeld" />
 
             <Keypad x:Name="Keypad" VerticalOptions="End" HidesCompleteDigits="True" DigitTapped="OnDigitTapped">
                 <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Afficher tous les candidats">
@@ -50,6 +50,13 @@
                        HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
                        Changed="OnHintChanged"
                        StepRevealed="OnStepRevealed" />
+
+            <ChainPanel x:Name="ChainPanel"
+                        IsVisible="False"
+                        VerticalOptions="End"
+                        WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
+                        HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
+                        Closed="OnChainClosed" />
 
             <CompletionPanel x:Name="CompletionPanel"
                              IsVisible="False"

@@ -18,6 +18,8 @@ public class GameSession
 
 	public SudokuGrid Grid { get; }
 
+	public ChainNote Chain { get; }
+
 	/// <summary>
 	/// The score, as soon as the puzzle is completed.
 	/// </summary>
@@ -32,6 +34,10 @@ public class GameSession
 		Grid = new SudokuGrid(game.Puzzle);
 		Grid.Restore(game.Digits, game.Candidates);
 		Grid.Changed += SaveProgress;
+
+		Chain = new ChainNote(Grid);
+		Chain.Restore(game.Chain);
+		Chain.Changed += SaveChain;
 
 		// Solving the puzzle takes some time, so it is done in advance.
 		puzzleValue = Task.Run(() => Score.ValueOf(game.Puzzle));
@@ -63,6 +69,12 @@ public class GameSession
 		if (Grid.IsSolved)
 			Complete();
 		history.Save(Game);
+	}
+
+	void SaveChain()
+	{
+		Game.Chain = Chain.Text;
+		history.SaveIfStarted(Game);
 	}
 
 	void Complete()

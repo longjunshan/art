@@ -20,6 +20,18 @@ public class SudokuGridDrawable : IDrawable
 	/// </summary>
 	public Step? Hint { get; set; }
 
+	/// <summary>
+	/// The chain drawn by the player, if the grid can have one.
+	/// </summary>
+	public ChainNote? Chain { get; set; }
+
+	/// <summary>
+	/// Whether the player is drawing the chain. The cells where it can go are then highlighted, instead of the selection.
+	/// </summary>
+	public bool IsEditingChain { get; set; }
+
+	IReadOnlyList<Candidate> VisibleChain => Hint is null && Chain is { IsVisible: true } ? Chain.Candidates : [];
+
 	public void Draw(ICanvas canvas, RectF dirtyRect)
 	{
 		var cellSize = dirtyRect.Width / SudokuGrid.Size;
@@ -28,13 +40,19 @@ public class SudokuGridDrawable : IDrawable
 		DrawCells(canvas, cellSize);
 		DrawBorders(canvas, cellSize);
 		if (Hint is not null)
-			DrawChain(canvas, Hint.Chain, cellSize);
+			DrawChain(canvas, Hint.Chain, Palette.PrimaryDark, isStrong: index => index % 2 == 0, cellSize);
+
+		var chain = VisibleChain;
+		DrawChain(canvas, chain, Palette.Note, isStrong: index => Links.AreStronglyLinked(Grid, chain[index], chain[index + 1]), cellSize);
 	}
 
 	public Color BackgroundOf(Position position)
 	{
 		if (Hint is not null)
 			return Hint.Cells.Contains(position) ? Palette.PrimaryPale : Colors.White;
+
+		if (IsEditingChain)
+			return Chain?.CanContinueTo(position) == true ? Palette.NotePale : Colors.White;
 
 		if (IsHighlighted(position))
 			return Palette.PrimaryLight;
@@ -55,7 +73,7 @@ public class SudokuGridDrawable : IDrawable
 	bool IsHighlighted(Position position)
 	{
 		var hasSelectedDigit = SelectedDigit is not null && Grid[position].Value == SelectedDigit;
-		return Hint is null && (position == SelectedCell || hasSelectedDigit);
+		return Hint is null && !IsEditingChain && (position == SelectedCell || hasSelectedDigit);
 	}
 
 	void DrawBackgrounds(ICanvas canvas, float cellSize)
@@ -95,14 +113,18 @@ public class SudokuGridDrawable : IDrawable
 		foreach (var candidate in Grid.CandidatesIn([position]))
 		{
 			var bounds = BoardGeometry.BoundsOf(candidate, cellSize);
-			var (textColor, highlightColor) = Hint is null ? SelectionColorsOf(candidate) : HintColorsOf(candidate, Hint);
+			var isInChain = VisibleChain.Contains(candidate);
+			var (textColor, highlightColor) =
+				Hint is not null ? HintColorsOf(candidate, Hint)
+				: isInChain ? ChainColorsOf(candidate)
+				: SelectionColorsOf(candidate);
 			if (highlightColor is not null)
 			{
 				canvas.FillColor = highlightColor;
-				if (Hint is null)
-					canvas.FillRectangle(bounds);
-				else
+				if (Hint is not null || isInChain)
 					canvas.FillEllipse(bounds);
+				else
+					canvas.FillRectangle(bounds);
 			}
 
 			canvas.FontColor = textColor;
@@ -111,7 +133,10 @@ public class SudokuGridDrawable : IDrawable
 	}
 
 	(Color Text, Color? Highlight) SelectionColorsOf(Candidate candidate) =>
-		candidate.Digit == SelectedDigit ? (Palette.PrimaryDark, Palette.CandidateHighlight) : (Palette.MutedText, null);
+		candidate.Digit == SelectedDigit && !IsEditingChain ? (Palette.PrimaryDark, Palette.CandidateHighlight) : (Palette.MutedText, null);
+
+	(Color Text, Color? Highlight) ChainColorsOf(Candidate candidate) =>
+		candidate == VisibleChain[0] || candidate == VisibleChain[^1] ? (Colors.White, Palette.Note) : (Palette.SecondaryText, Palette.NoteLight);
 
 	static (Color Text, Color? Highlight) HintColorsOf(Candidate candidate, Step hint) =>
 		hint.Eliminations.Contains(candidate) ? (Colors.White, Palette.Error)
@@ -148,15 +173,14 @@ public class SudokuGridDrawable : IDrawable
 	/// <summary>
 	/// Draws the links of a chain: solid when strong, dashed when weak.
 	/// </summary>
-	static void DrawChain(ICanvas canvas, Candidate[] chain, float cellSize)
+	static void DrawChain(ICanvas canvas, IReadOnlyList<Candidate> chain, Color color, Func<int, bool> isStrong, float cellSize)
 	{
-		canvas.StrokeColor = Palette.PrimaryDark;
+		canvas.StrokeColor = color;
 		canvas.StrokeSize = cellSize * 0.04f;
-		for (var i = 1; i < chain.Length; i++)
+		for (var i = 0; i < chain.Count - 1; i++)
 		{
-			var isStrong = i % 2 == 1;
-			canvas.StrokeDashPattern = isStrong ? null : [2, 2];
-			DrawLink(canvas, chain[i - 1], chain[i], cellSize);
+			canvas.StrokeDashPattern = isStrong(i) ? null : [2, 2];
+			DrawLink(canvas, chain[i], chain[i + 1], cellSize);
 		}
 		canvas.StrokeDashPattern = null;
 	}

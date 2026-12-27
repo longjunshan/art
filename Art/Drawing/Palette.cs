@@ -16,6 +16,13 @@ public static class Palette
 	/// </summary>
 	public static Color CandidateHighlight { get; } = Primary.WithAlpha(0.3f);
 
+	/// <summary>
+	/// The chains of the player are orange, to tell them from the hints.
+	/// </summary>
+	public static Color Note { get; } = Color.FromArgb("#B8651B");
+	public static Color NoteLight { get; } = Color.FromArgb("#F7DCBD");
+	public static Color NotePale { get; } = Color.FromArgb("#FDF3E7");
+
 	public static Color Surface { get; } = Color.FromArgb("#EFEFEF");
 	public static Color SelectedSurface { get; } = Color.FromArgb("#D3D2D5");
 	public static Color ThinLine { get; } = Color.FromArgb("#BABABA");

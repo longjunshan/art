@@ -18,6 +18,8 @@ public class BoardView : Grid
 	/// </summary>
 	const int DoubleTapDelay = 400;
 
+	static readonly TimeSpan HoldDuration = TimeSpan.FromMilliseconds(500);
+
 	readonly GraphicsView boardLayer = new();
 	readonly GraphicsView waveLayer = new() { InputTransparent = true };
 	readonly SudokuGridDrawable board = new();
@@ -27,7 +29,15 @@ public class BoardView : Grid
 	Position lastTappedCell;
 	long? lastTapTime;
 
+	readonly IDispatcherTimer holdTimer;
+	bool isHeld;
+
 	public event EventHandler<CellTap>? CellTapped;
+
+	/// <summary>
+	/// Raised when the player keeps their finger on a cell that has candidates.
+	/// </summary>
+	public event EventHandler<Position>? CellHeld;
 
 	public BoardView()
 	{
@@ -36,8 +46,15 @@ public class BoardView : Grid
 		Children.Add(boardLayer);
 		Children.Add(waveLayer);
 
-		boardLayer.StartInteraction += (_, e) => touchedCell = PositionAt(e.Touches[0]);
+		holdTimer = Dispatcher.CreateTimer();
+		holdTimer.Interval = HoldDuration;
+		holdTimer.IsRepeating = false;
+		holdTimer.Tick += (_, _) => OnHeld();
+
+		boardLayer.StartInteraction += (_, e) => OnTouchStarted(PositionAt(e.Touches[0]));
+		boardLayer.DragInteraction += (_, e) => OnTouchMoved(PositionAt(e.Touches[0]));
 		boardLayer.EndInteraction += (_, e) => OnTouchEnded(PositionAt(e.Touches[0]));
+		boardLayer.CancelInteraction += (_, _) => holdTimer.Stop();
 	}
 
 	public int? SelectedDigit
@@ -73,10 +90,22 @@ public class BoardView : Grid
 		}
 	}
 
-	public void Show(SudokuGrid grid)
+	public bool IsEditingChain
 	{
-		board.Grid = grid;
+		get => board.IsEditingChain;
+		set
+		{
+			board.IsEditingChain = value;
+			boardLayer.Invalidate();
+		}
+	}
+
+	public void Show(SudokuGrid grid, ChainNote? chain = null)
+	{
+		(board.Grid, board.Chain) = (grid, chain);
 		grid.Changed += boardLayer.Invalidate;
+		if (chain is not null)
+			chain.Changed += boardLayer.Invalidate;
 		boardLayer.Invalidate();
 	}
 
@@ -111,8 +140,34 @@ public class BoardView : Grid
 		return completion.Task;
 	}
 
+	void OnTouchStarted(Position cell)
+	{
+		touchedCell = cell;
+		isHeld = false;
+		var canBeHeld = CellHeld is not null && !IsEditingChain && board.Grid[cell].Candidates.Count > 0;
+		if (canBeHeld)
+			holdTimer.Start();
+	}
+
+	void OnTouchMoved(Position cell)
+	{
+		if (cell != touchedCell)
+			holdTimer.Stop();
+	}
+
+	void OnHeld()
+	{
+		isHeld = true;
+		ForgetLastTap();
+		CellHeld?.Invoke(this, touchedCell);
+	}
+
 	void OnTouchEnded(Position cell)
 	{
+		holdTimer.Stop();
+		if (isHeld)
+			return;
+
 		var hasSlidToAnotherCell = cell != touchedCell;
 		if (hasSlidToAnotherCell)
 			return;

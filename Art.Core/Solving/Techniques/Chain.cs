@@ -7,7 +7,6 @@ namespace Art.Solving.Techniques;
 /// Skyscraper, 2-String Kite, XY-Wing and others are all short chains with a particular shape.
 /// </summary>
 /// <remarks>
-/// Strong link: if one candidate is false, the other is true. Weak link: they can't both be true.
 /// A chain that starts and ends with a strong link proves that at least one of its ends is true.
 /// </remarks>
 public abstract class Chain(string name, TechniqueLevel level, int minLength, int maxLength) : ITechnique
@@ -22,8 +21,8 @@ public abstract class Chain(string name, TechniqueLevel level, int minLength, in
 	public IEnumerable<Step> FindSteps(SudokuGrid grid)
 	{
 		var candidates = grid.CandidatesIn(Position.All).ToArray();
-		var strongLinks = candidates.ToDictionary(candidate => candidate, candidate => StrongLinks(grid, candidate));
-		var weakLinks = candidates.ToDictionary(candidate => candidate, candidate => candidates.Where(other => AreWeaklyLinked(candidate, other)).ToArray());
+		var strongLinks = candidates.ToDictionary(candidate => candidate, candidate => Links.FindStrongLinks(grid, candidate));
+		var weakLinks = candidates.ToDictionary(candidate => candidate, candidate => candidates.Where(other => Links.AreWeaklyLinked(candidate, other)).ToArray());
 
 		return candidates
 			.SelectMany(start => FindFrom(start, strongLinks, weakLinks))
@@ -105,23 +104,4 @@ public abstract class Chain(string name, TechniqueLevel level, int minLength, in
 			Chain = chain
 		};
 	}
-
-	static Candidate[] StrongLinks(SudokuGrid grid, Candidate candidate)
-	{
-		var (cell, digit) = candidate;
-		var links = Unit.All
-			.Where(unit => unit.Cells.Contains(cell))
-			.Select(unit => unit.CellsWith(grid, digit))
-			.Where(cells => cells.Length == 2)
-			.Select(cells => new Candidate(cells[0] == cell ? cells[1] : cells[0], digit));
-
-		if (grid[cell].Candidates.Count == 2)
-			links = links.Append(new Candidate(cell, grid[cell].Candidates.First(other => other != digit)));
-		return links.Distinct().ToArray();
-	}
-
-	static bool AreWeaklyLinked(Candidate first, Candidate second) =>
-		first.Position == second.Position
-			? first.Digit != second.Digit
-			: first.Digit == second.Digit && first.Position.SharesUnitWith(second.Position);
 }

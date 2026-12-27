@@ -33,10 +33,13 @@ public sealed class GameSessionTests : IDisposable
 	public void ProgressOfTheGameIsRestored()
 	{
 		session.Grid.ToggleValue(new Position(0, 2), 4);
+		session.Grid.FillCandidates();
+		session.Chain.Start(session.Grid.CandidatesIn(Position.All).First());
 
 		var resumedSession = new GameSession(session.Game, history);
 
 		Assert.Equal(session.Grid.Digits, resumedSession.Grid.Digits);
+		Assert.Equal(session.Chain.Candidates, resumedSession.Chain.Candidates);
 	}
 
 	[Fact]

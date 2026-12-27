@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Art.Models;
+using Art.Solving;
 
 namespace Art.History;
 
@@ -29,6 +30,11 @@ public class Game
 	/// The candidates entered by the player, in the format of <see cref="SudokuGrid.Candidates"/>.
 	/// </summary>
 	public string Candidates { get; set; } = "";
+
+	/// <summary>
+	/// The chain drawn by the player, in the format of <see cref="ChainNote.Text"/>.
+	/// </summary>
+	public string Chain { get; set; } = "";
 
 	public bool IsCompleted { get; set; }
 

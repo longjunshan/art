@@ -27,7 +27,7 @@ public partial class GamePage : ContentPage
 		grid = session.Grid;
 		grid.Changed += Refresh;
 		grid.DigitPlaced += OnDigitPlaced;
-		Board.Show(grid);
+		Board.Show(grid, session.Chain);
 
 		clockTimer = Dispatcher.CreateTimer();
 		// Shorter than a second, so that no second is skipped.
@@ -120,6 +120,12 @@ public partial class GamePage : ContentPage
 		if (HintPanel.IsVisible || grid.IsSolved)
 			return;
 
+		if (ChainPanel.IsVisible)
+		{
+			ChainPanel.ContinueTo(tap.Cell);
+			return;
+		}
+
 		Board.SelectedCell = tap.Cell;
 		if (Board.SelectedDigit is not int digit)
 			return;
@@ -128,6 +134,34 @@ public partial class GamePage : ContentPage
 			PlaceDigit(tap.Cell, digit);
 		else
 			ToggleCandidate(tap.Cell, digit);
+	}
+
+	/// <summary>
+	/// Starts a chain, or opens again the one that goes through the cell.
+	/// </summary>
+	void OnCellHeld(object? sender, Position cell)
+	{
+		if (HintPanel.IsVisible)
+			return;
+
+		var chain = session.Chain;
+		var isInChain = chain.IsVisible && chain.Candidates.Any(candidate => candidate.Position == cell);
+		if (!isInChain)
+		{
+			var candidates = grid.CandidatesIn([cell]).ToArray();
+			var hasSelectedDigit = candidates.Any(candidate => candidate.Digit == Board.SelectedDigit);
+			chain.Start(hasSelectedDigit ? new Candidate(cell, Board.SelectedDigit!.Value) : candidates.MinBy(candidate => candidate.Digit));
+		}
+
+		Keypad.IsVisible = false;
+		Board.IsEditingChain = true;
+		ChainPanel.Open(grid, chain);
+	}
+
+	void OnChainClosed(object? sender, EventArgs e)
+	{
+		Keypad.IsVisible = true;
+		Board.IsEditingChain = false;
 	}
 
 	void ToggleCandidate(Position cell, int digit)
@@ -167,6 +201,7 @@ public partial class GamePage : ContentPage
 			return;
 
 		grid.Restart();
+		session.Chain.Clear();
 		Board.SelectedCell = null;
 		Board.ForgetLastTap();
 	}
