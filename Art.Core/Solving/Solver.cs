@@ -33,8 +33,8 @@ public static class Solver
 		new WWing(),
 		new XChain(),
 		new Fish("Swordfish", TechniqueLevel.Chains, 3),
-		new NakedSubset("Quadruplet nu", TechniqueLevel.HintsOnly, 4),
-		new HiddenSubset("Quadruplet caché", TechniqueLevel.HintsOnly, 4),
+		new NakedSubset("Quadruplet nu", TechniqueLevel.Hardest, 4),
+		new HiddenSubset("Quadruplet caché", TechniqueLevel.Hardest, 4),
 		new Fish("Jellyfish", TechniqueLevel.Chains, 4),
 		new UnnamedChain(4, 6)
 	];

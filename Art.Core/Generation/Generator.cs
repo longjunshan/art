@@ -11,38 +11,80 @@ public static class Generator
 	const int CellCount = SudokuGrid.CellCount;
 
 	/// <summary>
+	/// The number of variations of a puzzle to try, before starting again from another grid.
+	/// </summary>
+	const int MaxVariations = 200;
+
+	/// <summary>
+	/// Creates a puzzle for a level. All the processor cores look for one, because the hardest levels take a long time.
+	/// </summary>
+	public static async Task<string> GenerateAsync(Difficulty difficulty, CancellationToken cancellationToken = default)
+	{
+		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		var searches = Enumerable.Range(0, Environment.ProcessorCount).Select(_ => Task.Run(() => Generate(difficulty, cancellation.Token)));
+		var puzzle = await await Task.WhenAny(searches);
+		cancellation.Cancel();
+		return puzzle;
+	}
+
+	/// <summary>
 	/// Creates random puzzles until one matches the level.
 	/// </summary>
-	public static string Generate(Difficulty difficulty, CancellationToken cancellationToken = default)
+	static string Generate(Difficulty difficulty, CancellationToken cancellationToken)
 	{
+		var cellGroups = GroupCells(difficulty.IsSymmetrical);
 		while (true)
 		{
-			cancellationToken.ThrowIfCancellationRequested();
-			var puzzle = CreatePuzzle(difficulty.GivenDigits, difficulty.IsSymmetrical);
-			if (Matches(puzzle, difficulty))
-				return puzzle;
+			var solution = CreateFullGrid();
+			var puzzle = EraseDigits(solution, cellGroups, difficulty.GivenDigits);
+
+			// It is hard to erase many digits, so a puzzle that has few of them is used to find others.
+			for (var i = 0; i < MaxVariations; i++)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				if (Matches(puzzle, difficulty))
+					return puzzle;
+
+				var variation = EraseDigits(RestoreDigits(puzzle, cellGroups, solution), cellGroups, difficulty.GivenDigits);
+				if (CountDigits(variation) <= CountDigits(puzzle))
+					puzzle = variation;
+			}
 		}
 	}
 
 	/// <summary>
-	/// Erases digits from a full grid, as long as the solution remains unique.
-	/// To keep them symmetrical, they are erased two by two.
+	/// Returns the cells to erase together: two by two to keep the given digits symmetrical, or one by one.
 	/// </summary>
-	static string CreatePuzzle(int givenDigits, bool isSymmetrical)
-	{
-		var cellGroups = isSymmetrical
-			? Enumerable.Range(0, CellCount / 2 + 1).Select(cell => new[] { cell, CellCount - 1 - cell }).ToArray()
-			: Enumerable.Range(0, CellCount).Select(cell => new[] { cell }).ToArray();
-		Random.Shared.Shuffle(cellGroups);
+	static int[][] GroupCells(bool isSymmetrical) =>
+		isSymmetrical
+			? [.. Enumerable.Range(0, CellCount / 2 + 1).Select(cell => new[] { cell, CellCount - 1 - cell })]
+			: [.. Enumerable.Range(0, CellCount).Select(cell => new[] { cell })];
 
-		var puzzle = CreateFullGrid();
+	/// <summary>
+	/// Erases digits in a random order, as long as the solution remains unique.
+	/// </summary>
+	static string EraseDigits(string puzzle, int[][] cellGroups, int givenDigits)
+	{
+		Random.Shared.Shuffle(cellGroups);
 		foreach (var cells in cellGroups)
 		{
 			var smallerPuzzle = Erase(puzzle, cells);
-			if (CountDigits(smallerPuzzle) >= givenDigits && BruteForce.HasUniqueSolution(smallerPuzzle))
+			if (smallerPuzzle != puzzle && CountDigits(smallerPuzzle) >= givenDigits && BruteForce.HasUniqueSolution(smallerPuzzle))
 				puzzle = smallerPuzzle;
 		}
 		return puzzle;
+	}
+
+	/// <summary>
+	/// Puts back a few digits, so that others can be erased instead.
+	/// </summary>
+	static string RestoreDigits(string puzzle, int[][] cellGroups, string solution)
+	{
+		var emptyGroups = cellGroups.Where(cells => puzzle[cells[0]] == '0').ToArray();
+		var digits = puzzle.ToCharArray();
+		foreach (var cell in Random.Shared.GetItems(emptyGroups, 3).SelectMany(cells => cells))
+			digits[cell] = solution[cell];
+		return new string(digits);
 	}
 
 	static string CreateFullGrid()
@@ -71,7 +113,12 @@ public static class Generator
 
 	static bool Matches(string puzzle, Difficulty difficulty)
 	{
+		if (CountDigits(puzzle) > difficulty.GivenDigits)
+			return false;
+
 		var resolution = Solver.Solve(puzzle, difficulty.Techniques);
-		return resolution.IsComplete && difficulty.Requirements.All(requirement => requirement.IsMetBy(resolution));
+		return resolution.IsComplete
+			&& resolution.BottleneckCount >= difficulty.MinBottlenecks
+			&& difficulty.Requirements.All(requirement => requirement.IsMetBy(resolution));
 	}
 }

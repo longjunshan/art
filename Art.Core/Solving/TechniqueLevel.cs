@@ -31,7 +31,7 @@ public enum TechniqueLevel
 	Chains,
 
 	/// <summary>
-	/// Techniques too rare or without a recognizable shape: never required by a generated puzzle.
+	/// Rare techniques, and chains without a recognizable shape.
 	/// </summary>
-	HintsOnly
+	Hardest
 }

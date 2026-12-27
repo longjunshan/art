@@ -29,7 +29,7 @@ public partial class LoadingView : ContentView
 
 		try
 		{
-			var puzzle = await Task.Run(() => Generator.Generate(difficulty, cancellation.Token));
+			var puzzle = await Generator.GenerateAsync(difficulty, cancellation.Token);
 			await Navigation.PushAsync(new GamePage(Game.Create(difficulty.Name, puzzle)));
 			return true;
 		}

@@ -12,7 +12,7 @@ public static class TechniqueLevelExtensions
 		TechniqueLevel.Subsets => 50,
 		TechniqueLevel.Patterns => 150,
 		TechniqueLevel.Chains => 200,
-		TechniqueLevel.HintsOnly => 250,
+		TechniqueLevel.Hardest => 250,
 		_ => throw new ArgumentOutOfRangeException(nameof(level))
 	};
 }

@@ -1,5 +1,6 @@
 using Art.Models;
 using Art.Solving;
+using Art.Solving.Techniques;
 
 namespace Art.Tests;
 
@@ -53,6 +54,15 @@ public class SolverTests
 		}
 
 		Assert.Contains(technique, techniques);
+	}
+
+	[Fact]
+	public void AdvancedStepsInARowAreASingleBottleneck()
+	{
+		var (easy, advanced) = (new NakedSingle(), new XYWing());
+
+		Assert.Equal(2, new Resolution([advanced, advanced, easy, easy, advanced, easy], true).BottleneckCount);
+		Assert.Equal(0, new Resolution([easy, easy], true).BottleneckCount);
 	}
 
 	[Fact]
