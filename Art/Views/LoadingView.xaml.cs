@@ -29,13 +29,11 @@ public partial class LoadingView : ContentView
 
 		try
 		{
-			var puzzle = await Generator.GenerateAsync(difficulty, cancellation.Token);
+			if (await Generator.GenerateAsync(difficulty, cancellation.Token) is not string puzzle)
+				return false;
+
 			await Navigation.PushAsync(new GamePage(Game.Create(difficulty.Name, puzzle)));
 			return true;
-		}
-		catch (OperationCanceledException)
-		{
-			return false;
 		}
 		finally
 		{

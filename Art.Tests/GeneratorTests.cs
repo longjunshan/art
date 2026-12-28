@@ -14,6 +14,7 @@ public class GeneratorTests
 	{
 		var puzzle = await Generator.GenerateAsync(difficulty);
 
+		Assert.NotNull(puzzle);
 		Assert.True(BruteForce.HasUniqueSolution(puzzle));
 		Assert.Equal(difficulty.GivenDigits, puzzle.Count(digit => digit != '0'));
 		if (difficulty.IsSymmetrical)
@@ -26,6 +27,7 @@ public class GeneratorTests
 	{
 		var puzzle = await Generator.GenerateAsync(difficulty);
 
+		Assert.NotNull(puzzle);
 		Assert.True(CanSolve(puzzle, difficulty.Techniques));
 		Assert.True(Solver.Solve(puzzle, difficulty.Techniques).BottleneckCount >= difficulty.MinBottlenecks);
 		foreach (var requirement in difficulty.Requirements)
@@ -38,7 +40,7 @@ public class GeneratorTests
 		using var cancellation = new CancellationTokenSource(100);
 		var impossible = new Difficulty("Impossible", 24, Solver.Techniques, new Requirement([], 1));
 
-		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Generator.GenerateAsync(impossible, cancellation.Token));
+		Assert.Null(await Generator.GenerateAsync(impossible, cancellation.Token));
 	}
 
 	static bool CanSolve(string puzzle, IEnumerable<ITechnique> techniques) =>

@@ -16,9 +16,10 @@ public static class Generator
 	const int MaxVariations = 200;
 
 	/// <summary>
-	/// Creates a puzzle for a level. All the processor cores look for one, because the hardest levels take a long time.
+	/// Creates a puzzle for a level, or returns null if it is cancelled.
+	/// All the processor cores look for one, because the hardest levels take a long time.
 	/// </summary>
-	public static async Task<string> GenerateAsync(Difficulty difficulty, CancellationToken cancellationToken = default)
+	public static async Task<string?> GenerateAsync(Difficulty difficulty, CancellationToken cancellationToken = default)
 	{
 		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		var searches = Enumerable.Range(0, Environment.ProcessorCount).Select(_ => Task.Run(() => Generate(difficulty, cancellation.Token)));
@@ -28,20 +29,19 @@ public static class Generator
 	}
 
 	/// <summary>
-	/// Creates random puzzles until one matches the level.
+	/// Creates random puzzles until one matches the level, or returns null if it is cancelled.
 	/// </summary>
-	static string Generate(Difficulty difficulty, CancellationToken cancellationToken)
+	static string? Generate(Difficulty difficulty, CancellationToken cancellationToken)
 	{
 		var cellGroups = GroupCells(difficulty.IsSymmetrical);
-		while (true)
+		while (!cancellationToken.IsCancellationRequested)
 		{
 			var solution = CreateFullGrid();
 			var puzzle = EraseDigits(solution, cellGroups, difficulty.GivenDigits);
 
 			// It is hard to erase many digits, so a puzzle that has few of them is used to find others.
-			for (var i = 0; i < MaxVariations; i++)
+			for (var i = 0; i < MaxVariations && !cancellationToken.IsCancellationRequested; i++)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
 				if (Matches(puzzle, difficulty))
 					return puzzle;
 
@@ -50,6 +50,7 @@ public static class Generator
 					puzzle = variation;
 			}
 		}
+		return null;
 	}
 
 	/// <summary>
