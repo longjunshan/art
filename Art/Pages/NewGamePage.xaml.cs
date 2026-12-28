@@ -33,6 +33,9 @@ public partial class NewGamePage : ContentPage
 
 	async void OnHistoryClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new HistoryPage());
 
+	async void OnPrivacyClicked(object? sender, EventArgs e) =>
+		await Launcher.Default.OpenAsync("https://github.com/longjunshan/art/blob/main/PRIVACY_POLICY.md");
+
 	async Task OpenAsync(SharedPuzzle sharedPuzzle)
 	{
 		if (await PuzzleChecker.FindProblemAsync(sharedPuzzle.Puzzle) is string problem)

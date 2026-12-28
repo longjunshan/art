@@ -19,6 +19,7 @@
                 <Button Text="Saisir une grille" Style="{StaticResource SecondaryButton}" Clicked="OnEnterClicked" />
                 <Button Text="Coller une grille" Style="{StaticResource SecondaryButton}" Clicked="OnPasteClicked" />
                 <Button Text="Historique" Style="{StaticResource SecondaryButton}" Clicked="OnHistoryClicked" />
+                <Button Text="Confidentialité" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnPrivacyClicked" />
             </VerticalStackLayout>
         </ScrollView>
 
