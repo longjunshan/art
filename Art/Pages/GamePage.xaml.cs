@@ -47,6 +47,8 @@ public partial class GamePage : ContentPage
 		// The page doesn't know its window yet, but the app has only one.
 		window = Application.Current!.Windows[0];
 		window.Stopped += OnWindowStopped;
+		window.Resumed += OnWindowResumed;
+		Pet.Start();
 
 		// The page can appear in the background, when the puzzle takes a long time to create.
 		if (App.IsInBackground)
@@ -61,11 +63,21 @@ public partial class GamePage : ContentPage
 		LoadingView.Cancel();
 
 		StopClock();
+		Pet.Stop();
 		if (window is not null)
+		{
 			window.Stopped -= OnWindowStopped;
+			window.Resumed -= OnWindowResumed;
+		}
 	}
 
-	void OnWindowStopped(object? sender, EventArgs e) => Pause();
+	void OnWindowStopped(object? sender, EventArgs e)
+	{
+		Pause();
+		Pet.Stop();
+	}
+
+	void OnWindowResumed(object? sender, EventArgs e) => Pet.Start();
 
 	void OnClockTapped(object? sender, TappedEventArgs e) => Pause();
 
@@ -82,12 +94,14 @@ public partial class GamePage : ContentPage
 		panelBeforePause.IsVisible = PauseIcon.IsVisible = false;
 		Board.IsContentHidden = true;
 		PausePanel.Open(session.Game.PlayTimeText);
+		Pet.Show(PetMood.Asleep);
 	}
 
 	void OnResumeRequested(object? sender, EventArgs e)
 	{
 		PausePanel.IsVisible = Board.IsContentHidden = false;
 		panelBeforePause!.IsVisible = PauseIcon.IsVisible = true;
+		Pet.Show(Keypad.IsVisible ? PetMood.Calm : PetMood.Thinking);
 		StartClock();
 	}
 
@@ -135,6 +149,7 @@ public partial class GamePage : ContentPage
 	{
 		Board.SelectedDigit = digit;
 		Board.ForgetLastTap();
+		Pet.WakeUp();
 		Refresh();
 	}
 
@@ -143,6 +158,7 @@ public partial class GamePage : ContentPage
 		if (HintPanel.IsVisible || grid.IsSolved)
 			return;
 
+		Pet.WakeUp();
 		if (ChainPanel.IsVisible)
 		{
 			ChainPanel.ContinueTo(tap.Cell);
@@ -180,12 +196,14 @@ public partial class GamePage : ContentPage
 		Keypad.IsVisible = false;
 		Board.IsEditingChain = true;
 		ChainPanel.Open(grid, chain);
+		Pet.Show(PetMood.Thinking);
 	}
 
 	void OnChainClosed(object? sender, EventArgs e)
 	{
 		Keypad.IsVisible = true;
 		Board.IsEditingChain = false;
+		Pet.Show(PetMood.Calm);
 	}
 
 	void ToggleCandidate(Position cell, int digit)
@@ -237,6 +255,8 @@ public partial class GamePage : ContentPage
 		Keypad.IsVisible = !HintPanel.IsVisible;
 		Board.Hint = HintPanel.CurrentStep;
 		Board.ForgetLastTap();
+		if (!grid.IsSolved)
+			Pet.Show(HintPanel.IsVisible ? PetMood.Thinking : PetMood.Calm);
 	}
 
 	void OnStepRevealed(object? sender, Step step) => session.PayForHint(step);
@@ -257,6 +277,7 @@ public partial class GamePage : ContentPage
 			Keypad.InputTransparent = true;
 			PauseIcon.IsVisible = false;
 			StopClock();
+			Pet.Show(PetMood.Partying);
 		}
 		if (ending.Length > 0)
 			await Board.RevealAsync(ending);
@@ -265,6 +286,8 @@ public partial class GamePage : ContentPage
 			? Unit.All
 			: Unit.All.Where(unit => unit.Cells.Contains(position) && grid.IsComplete(unit));
 		Position[] cells = [.. completeUnits.SelectMany(unit => unit.Cells).Distinct()];
+		if (!grid.IsSolved)
+			Pet.Show(grid.HasConflict(position) ? PetMood.Worried : cells.Length > 0 ? PetMood.Proud : PetMood.Hopping);
 		if (cells.Length == 0)
 			return;
 

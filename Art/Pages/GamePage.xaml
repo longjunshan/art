@@ -3,10 +3,10 @@
              SafeAreaEdges="Container">
 
     <Shell.TitleView>
-        <!-- On iOS, the clock is as wide as the back button and the margin of the title, to keep the title centered. -->
-        <Grid ColumnDefinitions="{OnPlatform '*,90', Android='*,Auto'}">
-            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" LineBreakMode="TailTruncation" Margin="{OnPlatform '33,0,0,0', Android=0}" />
-            <HorizontalStackLayout Grid.Column="1"
+        <Grid ColumnDefinitions="*,Auto,*">
+            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" HorizontalOptions="Start" LineBreakMode="TailTruncation" />
+            <PetView x:Name="Pet" Grid.Column="1" WidthRequest="64" />
+            <HorizontalStackLayout Grid.Column="2"
                                    Spacing="4"
                                    HorizontalOptions="End"
                                    Padding="{OnPlatform 0, Android='8,0,16,0'}">
