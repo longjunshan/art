@@ -3,8 +3,8 @@
     Title="Art">
 
     <ShellContent
-        Title="Nouvelle partie"
-        ContentTemplate="{DataTemplate NewGamePage}"
-        Route="NewGamePage" />
+        Title="Accueil"
+        ContentTemplate="{DataTemplate HomePage}"
+        Route="HomePage" />
 
 </Shell>

@@ -1,25 +1,30 @@
 <ContentPage x:Class="Art.Pages.NewGamePage"
-             Title="Nouvelle partie">
+             Title="Nouvelle partie"
+             SafeAreaEdges="Container">
 
     <Shell.TitleView>
-        <Label Text="Nouvelle partie" Style="{StaticResource PageTitle}" />
+        <Label Text="Nouvelle partie" Style="{StaticResource SubpageTitle}" />
     </Shell.TitleView>
 
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="32,16" Spacing="8">
-                <Label Text="Difficulté" FontSize="16" TextColor="{DynamicResource SectionTitle}" HorizontalOptions="Center" />
+            <VerticalStackLayout Padding="16" Spacing="8" MaximumWidthRequest="480">
                 <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{x:Static Difficulty.All}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="Difficulty">
-                            <Button Text="{Binding Name}" Clicked="OnDifficultyClicked" />
+                            <Border Style="{StaticResource Panel}" Padding="16,14" SemanticProperties.Description="{Binding Name}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDifficultyTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="18" TextColor="{DynamicResource Primary}" />
+                                    <Label Text="{Binding Description}" TextColor="{DynamicResource SecondaryText}" />
+                                </VerticalStackLayout>
+                            </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
-                <Button Text="Saisir une grille" Style="{StaticResource SecondaryButton}" Clicked="OnEnterClicked" />
-                <Button Text="Coller une grille" Style="{StaticResource SecondaryButton}" Clicked="OnPasteClicked" />
-                <Button Text="Historique" Style="{StaticResource SecondaryButton}" Clicked="OnHistoryClicked" />
-                <Button Text="Confidentialité" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnPrivacyClicked" />
+                <Button Text="Saisir une grille" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnEnterClicked" />
             </VerticalStackLayout>
         </ScrollView>
 

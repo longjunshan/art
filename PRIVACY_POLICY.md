@@ -11,7 +11,8 @@ Pour fonctionner, l'application enregistre uniquement sur votre appareil :
 - vos parties : les grilles, vos chiffres et vos notes, le temps de jeu, les astuces utilisées, les scores et les jours où vous avez joué ;
 - la grille que vous êtes en train de saisir ;
 - le prénom ou le surnom que vous choisissez pour signer les grilles partagées ;
-- le prénom et le score du joueur qui vous a envoyé une grille, si vous l'ajoutez à l'application.
+- le prénom et le score du joueur qui vous a envoyé une grille, si vous l'ajoutez à l'application ;
+- l'animal que vous choisissez d'afficher.
 
 L'éditeur n'a jamais accès à ces informations.
 
@@ -19,7 +20,7 @@ L'éditeur n'a jamais accès à ces informations.
 
 Le partage n'a lieu que si vous le demandez. L'application prépare alors un message qui contient la grille, le prénom ou le surnom choisi et, si la partie est terminée, votre score et votre temps. Vous choisissez vous-même le destinataire et l'application qui l'envoie, dont les propres règles de confidentialité s'appliquent.
 
-De même, l'application ne lit le presse-papiers que lorsque vous touchez « Coller une grille ».
+De même, l'application ne lit le presse-papiers que lorsque vous touchez « Défi reçu » (« Coller une grille » dans la version 2.0).
 
 ## Conservation et suppression
 

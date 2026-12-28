@@ -38,7 +38,7 @@ public class GeneratorTests
 	public async Task GenerationCanBeCancelled()
 	{
 		using var cancellation = new CancellationTokenSource(100);
-		var impossible = new Difficulty("Impossible", 24, Solver.Techniques, new Requirement([], 1));
+		var impossible = new Difficulty("Impossible", "", 24, Solver.Techniques, new Requirement([], 1));
 
 		Assert.Null(await Generator.GenerateAsync(impossible, cancellation.Token));
 	}

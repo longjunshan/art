@@ -23,7 +23,6 @@ public class PetView : GraphicsView
 	public PetView()
 	{
 		Drawable = drawable;
-		drawable.Pet = Pets[PetIndex];
 		SemanticProperties.SetDescription(this, "Changer d'animal");
 
 		var tap = new TapGestureRecognizer();
@@ -33,6 +32,8 @@ public class PetView : GraphicsView
 		timer = Dispatcher.CreateTimer();
 		timer.Interval = TimeSpan.FromMilliseconds(100);
 		timer.Tick += (_, _) => Animate();
+		Loaded += (_, _) => Start();
+		Unloaded += (_, _) => timer.Stop();
 	}
 
 	static int PetIndex
@@ -40,10 +41,6 @@ public class PetView : GraphicsView
 		get => Preferences.Default.Get(PreferenceKey, 0);
 		set => Preferences.Default.Set(PreferenceKey, value);
 	}
-
-	public void Start() => timer.Start();
-
-	public void Stop() => timer.Stop();
 
 	public void Show(PetMood mood)
 	{
@@ -61,15 +58,31 @@ public class PetView : GraphicsView
 			Show(PetMood.Calm);
 	}
 
+	void Start()
+	{
+		// The player may have chosen another pet on another page.
+		ShowPet();
+		WakeUp();
+		timer.Start();
+	}
+
 	void ShowNextPet()
 	{
 		PetIndex = (PetIndex + 1) % Pets.Length;
+		ShowPet();
+	}
+
+	void ShowPet()
+	{
 		drawable.Pet = Pets[PetIndex];
 		Invalidate();
 	}
 
 	void Animate()
 	{
+		if (App.IsInBackground)
+			return;
+
 		if (moodTime.Elapsed > DurationOf(mood))
 		{
 			Show(mood == PetMood.Calm ? PetMood.Asleep : PetMood.Calm);

@@ -27,7 +27,7 @@ public record SharedPuzzle(string Puzzle, string Name, PlayerResult? Result)
 			introduction = $"{playerName} a marqué {score} points en {game.PlayTimeText}{hints}, sur la grille « {game.Name} ». Qui fera mieux ?";
 			code += $";{WithoutSeparator(playerName)};{score};{(int)game.PlayTime.TotalSeconds}";
 		}
-		return $"{introduction}\n\nPour jouer : copier ce message en entier, puis toucher « Coller une grille » dans Art.\n\n{code}";
+		return $"{introduction}\n\nPour jouer : copier ce message en entier, puis toucher « Défi reçu » dans Art.\n\n{code}";
 	}
 
 	/// <summary>
