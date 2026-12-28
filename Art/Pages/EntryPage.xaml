@@ -7,41 +7,39 @@
         <Label Text="Saisir une grille" Style="{StaticResource SubpageTitle}" />
     </Shell.TitleView>
 
-    <Grid SizeChanged="OnSizeChanged">
-        <StackLayout x:Name="EntryLayout" HorizontalOptions="Center" VerticalOptions="Center">
+    <BoardLayout x:Name="EntryLayout">
 
-            <BoardView x:Name="Board" CellTapped="OnCellTapped" />
+        <BoardView x:Name="Board" CellTapped="OnCellTapped" />
 
-            <Keypad x:Name="Keypad" VerticalOptions="End" DigitTapped="OnDigitTapped">
-                <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Tout effacer">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnClearTapped" />
-                    </Border.GestureRecognizers>
-                    <Image Source="{AppThemeBinding Light=clear.png, Dark=clear_dark.png}" Style="{StaticResource ActionIcon}" />
-                </Border>
-                <Border Grid.Column="1"
-                        Style="{StaticResource ActionKey}"
-                        BackgroundColor="{DynamicResource Primary}"
-                        ToolTipProperties.Text="Vérifier la grille et commencer la partie">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnPlayTapped" />
-                    </Border.GestureRecognizers>
-                    <Label Text="Jouer"
-                           FontFamily="{x:Static AppFonts.SemiboldFamily}"
-                           FontSize="18"
-                           TextColor="White"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler la dernière saisie">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnUndoTapped" />
-                    </Border.GestureRecognizers>
-                    <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" />
-                </Border>
-            </Keypad>
+        <Keypad x:Name="Keypad" DigitTapped="OnDigitTapped">
+            <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Tout effacer">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnClearTapped" />
+                </Border.GestureRecognizers>
+                <Image Source="{AppThemeBinding Light=clear.png, Dark=clear_dark.png}" Style="{StaticResource ActionIcon}" />
+            </Border>
+            <Border Grid.Column="1"
+                    Style="{StaticResource ActionKey}"
+                    BackgroundColor="{DynamicResource Primary}"
+                    ToolTipProperties.Text="Vérifier la grille et commencer la partie">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPlayTapped" />
+                </Border.GestureRecognizers>
+                <Label Text="Jouer"
+                       FontFamily="{x:Static AppFonts.SemiboldFamily}"
+                       FontSize="18"
+                       TextColor="White"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler la dernière saisie">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnUndoTapped" />
+                </Border.GestureRecognizers>
+                <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" />
+            </Border>
+        </Keypad>
 
-        </StackLayout>
-    </Grid>
+    </BoardLayout>
 
 </ContentPage>

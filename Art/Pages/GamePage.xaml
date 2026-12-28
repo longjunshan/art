@@ -24,12 +24,12 @@
         </Grid>
     </Shell.TitleView>
 
-    <Grid SizeChanged="OnSizeChanged">
-        <StackLayout x:Name="GameLayout" HorizontalOptions="Center" VerticalOptions="Center">
+    <Grid>
+        <BoardLayout>
 
             <BoardView x:Name="Board" CellTapped="OnCellTapped" CandidateHeld="OnCandidateHeld" />
 
-            <Keypad x:Name="Keypad" VerticalOptions="End" HidesCompleteDigits="True" DigitTapped="OnDigitTapped">
+            <Keypad x:Name="Keypad" HidesCompleteDigits="True" DigitTapped="OnDigitTapped">
                 <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Afficher tous les candidats">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnFillCandidatesTapped" />
@@ -52,36 +52,24 @@
 
             <HintPanel x:Name="HintPanel"
                        IsVisible="False"
-                       VerticalOptions="End"
-                       WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
-                       HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
                        Changed="OnHintChanged"
                        StepRevealed="OnStepRevealed" />
 
             <ChainPanel x:Name="ChainPanel"
                         IsVisible="False"
-                        VerticalOptions="End"
-                        WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
-                        HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
                         Closed="OnChainClosed" />
 
             <PausePanel x:Name="PausePanel"
                         IsVisible="False"
-                        VerticalOptions="End"
-                        WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
-                        HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
                         ResumeRequested="OnResumeRequested" />
 
             <CompletionPanel x:Name="CompletionPanel"
                              IsVisible="False"
-                             VerticalOptions="End"
-                             WidthRequest="{Binding WidthRequest, Source={x:Reference Keypad}}"
-                             HeightRequest="{Binding HeightRequest, Source={x:Reference Keypad}}"
                              NewGameRequested="OnNewGameRequested"
                              ShareRequested="OnShareRequested"
                              CloseRequested="OnCloseRequested" />
 
-        </StackLayout>
+        </BoardLayout>
 
         <LoadingView x:Name="LoadingView" />
     </Grid>

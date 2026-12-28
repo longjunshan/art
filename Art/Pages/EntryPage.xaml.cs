@@ -81,6 +81,4 @@ public partial class EntryPage : ContentPage
 		await Navigation.PushAsync(new GamePage(game));
 		Navigation.RemovePage(this);
 	}
-
-	void OnSizeChanged(object? sender, EventArgs e) => BoardLayout.Arrange((View)sender!, EntryLayout, Board, Keypad);
 }

@@ -28,7 +28,6 @@ public class Keypad : Grid
 			RowDefinitions.Add(new RowDefinition(GridLength.Star));
 
 		keys = [.. SudokuGrid.AllDigits.Select(CreateKey)];
-		SizeChanged += (_, _) => ResizeKeys();
 	}
 
 	public void Update(SudokuGrid grid, int? selectedDigit)
@@ -50,10 +49,12 @@ public class Keypad : Grid
 		return key;
 	}
 
-	void ResizeKeys()
+	protected override Size MeasureOverride(double widthConstraint, double heightConstraint)
 	{
-		var keyHeight = (Height - (RowCount - 1) * RowSpacing) / RowCount;
+		// The text is resized before the keys are measured, otherwise it would be cut off.
+		var keyHeight = (heightConstraint - (RowCount - 1) * RowSpacing) / RowCount;
 		foreach (var key in keys)
 			key.ResizeText(keyHeight);
+		return base.MeasureOverride(widthConstraint, heightConstraint);
 	}
 }

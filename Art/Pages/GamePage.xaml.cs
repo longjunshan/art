@@ -289,6 +289,4 @@ public partial class GamePage : ContentPage
 	async void OnShareRequested(object? sender, EventArgs e) => await PuzzleSharing.ShareAsync(this, session.Game);
 
 	async void OnCloseRequested(object? sender, EventArgs e) => await Navigation.PopAsync();
-
-	void OnSizeChanged(object? sender, EventArgs e) => BoardLayout.Arrange((View)sender!, GameLayout, Board, Keypad);
 }
