@@ -23,10 +23,10 @@ public partial class PersonalPuzzlesPage : ContentPage
 
 	void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => ShowPuzzles();
 
-	async void OnEnterClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new EntryPage());
+	async void OnEnterClicked(object? sender, EventArgs e) => await this.OpenPageAsync(new EntryPage());
 
 	async void OnPuzzleTapped(object? sender, TappedEventArgs e) =>
-		await Navigation.PushAsync(new GamePage(GameOf(sender).ResumeOrRestart()));
+		await this.OpenPageAsync(new GamePage(GameOf(sender).ResumeOrRestart()));
 
 	async void OnRenameClicked(object? sender, EventArgs e)
 	{

@@ -170,5 +170,5 @@ public partial class LessonPage : ContentPage
 			await this.ReplaceWithAsync(new GamePage(game));
 	}
 
-	async void OnSkipClicked(object? sender, EventArgs e) => await Navigation.PopAsync();
+	async void OnSkipClicked(object? sender, EventArgs e) => await this.CloseAsync();
 }

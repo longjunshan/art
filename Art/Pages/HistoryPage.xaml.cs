@@ -75,7 +75,7 @@ public partial class HistoryPage : ContentPage
 	async void OnGameTapped(object? sender, TappedEventArgs e)
 	{
 		var game = (Game)((View)sender!).BindingContext;
-		await Navigation.PushAsync(new GamePage(game.ResumeOrRestart()));
+		await this.OpenPageAsync(new GamePage(game.ResumeOrRestart()));
 	}
 
 	async void OnShareClicked(object? sender, EventArgs e) =>

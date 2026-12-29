@@ -21,7 +21,7 @@ public partial class HomePage : ContentPage
 		Pet.Stop();
 	}
 
-	async void OnNewGameClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new NewGamePage());
+	async void OnNewGameClicked(object? sender, EventArgs e) => await this.OpenPageAsync(new NewGamePage());
 
 	async void OnChallengeClicked(object? sender, EventArgs e)
 	{
@@ -41,13 +41,13 @@ public partial class HomePage : ContentPage
 			await OpenAsync(sharedPuzzle);
 	}
 
-	async void OnHistoryClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new HistoryPage());
+	async void OnHistoryClicked(object? sender, EventArgs e) => await this.OpenPageAsync(new HistoryPage());
 
-	async void OnInvitationTapped(object? sender, TappedEventArgs e) => await Navigation.PushAsync(new LessonPage(Lesson.Gestures));
+	async void OnInvitationTapped(object? sender, TappedEventArgs e) => await this.OpenPageAsync(new LessonPage(Lesson.Gestures));
 
-	async void OnLessonsClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new LessonListPage());
+	async void OnLessonsClicked(object? sender, EventArgs e) => await this.OpenPageAsync(new LessonListPage());
 
-	async void OnSettingsClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new SettingsPage());
+	async void OnSettingsClicked(object? sender, EventArgs e) => await this.OpenPageAsync(new SettingsPage());
 
 	async Task OpenAsync(SharedPuzzle sharedPuzzle)
 	{
@@ -72,6 +72,6 @@ public partial class HomePage : ContentPage
 
 		// The game is saved even before the first move, so that the player doesn't have to find the message again.
 		App.GameHistory.Save(game);
-		await Navigation.PushAsync(new GamePage(game));
+		await this.OpenPageAsync(new GamePage(game));
 	}
 }

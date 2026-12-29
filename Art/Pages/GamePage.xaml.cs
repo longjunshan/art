@@ -309,5 +309,5 @@ public partial class GamePage : ContentPage
 
 	async void OnShareRequested(object? sender, EventArgs e) => await PuzzleSharing.ShareAsync(this, session.Game);
 
-	async void OnCloseRequested(object? sender, EventArgs e) => await Navigation.PopAsync();
+	async void OnCloseRequested(object? sender, EventArgs e) => await this.CloseAsync();
 }
