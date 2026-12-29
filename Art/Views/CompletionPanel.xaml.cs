@@ -33,7 +33,7 @@ public partial class CompletionPanel : ContentView
 		new Animation(points => ScoreLabel.Text = $"{(int)points} points", 0, score.Total, Easing.CubicOut)
 			.Commit(this, "Score", length: 1200, finished: (_, _) => ScoreLabel.Text = $"{score.Total} points");
 		NewGameButton.IsVisible = canStartNewGame;
-		Grid.SetColumnSpan(ShareButton, canStartNewGame ? 1 : 2);
+		Grid.SetColumnSpan(CloseButton, canStartNewGame ? 1 : 2);
 		Opacity = 0;
 		IsVisible = true;
 		_ = this.FadeToAsync(1, 400);

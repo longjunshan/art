@@ -16,21 +16,18 @@
                 <Label x:Name="SummaryLabel" FontSize="13" TextColor="{DynamicResource SecondaryText}" HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
 
-            <Grid Grid.Row="1" ColumnDefinitions="3*,3*,5*" ColumnSpacing="8">
-                <Button Text="Fermer"
-                        FontSize="13"
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,2*,3*" ColumnSpacing="8">
+                <ImageButton Style="{StaticResource ShareButton}"
+                             BackgroundColor="{DynamicResource RaisedSurface}"
+                             Clicked="OnShareClicked" />
+                <Button x:Name="CloseButton"
+                        Grid.Column="1"
+                        Text="Fermer"
                         Style="{StaticResource PanelSecondaryButton}"
                         Clicked="OnCloseClicked" />
-                <Button x:Name="ShareButton"
-                        Grid.Column="1"
-                        Text="Partager"
-                        FontSize="13"
-                        Style="{StaticResource PanelSecondaryButton}"
-                        Clicked="OnShareClicked" />
                 <Button x:Name="NewGameButton"
                         Grid.Column="2"
                         Text="Nouvelle grille"
-                        FontSize="13"
                         Style="{StaticResource PanelPrimaryButton}"
                         Clicked="OnNewGameClicked" />
             </Grid>

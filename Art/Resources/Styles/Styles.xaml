@@ -63,6 +63,17 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource RaisedSurface}" />
     </Style>
 
+    <Style TargetType="ImageButton" x:Key="ShareButton">
+        <Setter Property="Source" Value="{AppThemeBinding Light=share.png, Dark=share_dark.png}" />
+        <Setter Property="SemanticProperties.Description" Value="Partager" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="WidthRequest" Value="44" />
+        <Setter Property="HeightRequest" Value="44" />
+    </Style>
+
     <Style TargetType="Border" x:Key="Panel">
         <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
         <Setter Property="StrokeThickness" Value="0" />

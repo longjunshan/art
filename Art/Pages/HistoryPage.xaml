@@ -46,16 +46,7 @@
                                     <Label Text="{Binding ResultText}" IsVisible="{Binding HasPlayTime}" TextColor="{DynamicResource SecondaryText}" />
                                 </VerticalStackLayout>
                                 <Label Grid.Column="1" Text="{Binding Status}" TextColor="{DynamicResource SecondaryText}" VerticalOptions="Center" />
-                                <ImageButton Grid.Column="2"
-                                             Source="{AppThemeBinding Light=share.png, Dark=share_dark.png}"
-                                             WidthRequest="44"
-                                             HeightRequest="44"
-                                             BackgroundColor="Transparent"
-                                             BorderWidth="0"
-                                             Padding="10"
-                                             Margin="0,0,-10,0"
-                                             SemanticProperties.Description="Partager"
-                                             Clicked="OnShareClicked" />
+                                <ImageButton Grid.Column="2" Style="{StaticResource ShareButton}" Margin="0,0,-10,0" Clicked="OnShareClicked" />
                                 <Label Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding OpponentText}" IsVisible="{Binding HasOpponent}" TextColor="{DynamicResource PrimaryText}" />
                             </Grid>
                         </Border>
