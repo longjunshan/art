@@ -45,13 +45,12 @@ class BoardLayoutManager(BoardLayout layout) : ILayoutManager
 		}
 		else
 		{
-			// Landscape: the keypad is beside the board and 70% as wide, with square keys.
-			var boardSize = Math.Max(0, Math.Min(area.Height, (area.Width - Spacing) / 1.7));
-			var (keypadWidth, keypadHeight) = (boardSize * 0.7, boardSize * 0.7 * 4 / 3);
+			// Landscape: the keypad is beside the board, with the same height and at least 60% of its width. The keys are at most square.
+			var boardSize = Math.Max(0, Math.Min(area.Height, (area.Width - Spacing) / 1.6));
+			var keypadWidth = Math.Clamp(area.Width - boardSize - Spacing, 0, boardSize * 3 / 4);
 			var left = area.X + (area.Width - boardSize - Spacing - keypadWidth) / 2;
 			var top = area.Y + (area.Height - boardSize) / 2;
-			return (new Rect(left, top, boardSize, boardSize),
-				new Rect(left + boardSize + Spacing, top + boardSize - keypadHeight, keypadWidth, keypadHeight));
+			return (new Rect(left, top, boardSize, boardSize), new Rect(left + boardSize + Spacing, top, keypadWidth, boardSize));
 		}
 	}
 }
