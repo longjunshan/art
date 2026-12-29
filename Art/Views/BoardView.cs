@@ -24,6 +24,7 @@ public class BoardView : Grid
 	readonly GraphicsView waveLayer = new() { InputTransparent = true };
 	readonly SudokuGridDrawable board = new();
 	readonly WaveDrawable wave;
+	int waveNumber;
 
 	PointF touchedPoint;
 	Position touchedCell;
@@ -145,6 +146,8 @@ public class BoardView : Grid
 
 	Task<bool> PlayAsync(double duration)
 	{
+		var number = ++waveNumber;
+
 		// Without waiting for the animation, so that the digits to reveal are never visible.
 		waveLayer.Invalidate();
 
@@ -156,14 +159,16 @@ public class BoardView : Grid
 				waveLayer.Invalidate();
 			},
 			0, duration);
-		animation.Commit(this, "Waves", length: (uint)duration, finished: (_, isCancelled) =>
+		animation.Commit(this, "Waves", length: (uint)duration, finished: (_, _) =>
 		{
-			if (!isCancelled)
+			// MAUI can't tell if the waves are replaced: it also says that they are cancelled when the player has turned off the animations.
+			var isReplaced = number != waveNumber;
+			if (!isReplaced)
 			{
 				wave.Stop();
 				waveLayer.Invalidate();
 			}
-			completion.SetResult(!isCancelled);
+			completion.SetResult(!isReplaced);
 		});
 		return completion.Task;
 	}
