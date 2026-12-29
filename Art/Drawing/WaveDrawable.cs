@@ -98,9 +98,9 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 			return;
 
 		// The digit turns white late and quickly, to stay readable on the intermediate colors.
-		canvas.FontColor = Blend(board.DigitColorOf(position), Colors.White, Math.Clamp((waveHeight - 0.6f) * 5, 0, 1));
+		var color = Blend(board.DigitColorOf(position), Colors.White, Math.Clamp((waveHeight - 0.6f) * 5, 0, 1));
 		var fontSize = cellSize * SudokuGridDrawable.DigitScale * (1 + 0.4f * waveHeight);
-		canvas.DrawDigit(value, BoardGeometry.BoundsOf(position, cellSize), board.DigitFontOf(position), fontSize);
+		canvas.DrawDigit(value, BoardGeometry.BoundsOf(position, cellSize), board.DigitFontOf(position), fontSize, color);
 	}
 
 	static void DrawBackground(ICanvas canvas, Position position, float cellSize, Color color)

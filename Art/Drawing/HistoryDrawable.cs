@@ -1,3 +1,5 @@
+using Font = Microsoft.Maui.Graphics.Font;
+
 namespace Art.Drawing;
 
 /// <summary>
@@ -35,7 +37,8 @@ public class HistoryDrawable : IDrawable
 		var margin = daySize * 0.08f;
 		var dayColors = DayColors;
 
-		canvas.Font = AppFonts.Regular;
+		// On Windows, the font file would be read again for every month.
+		canvas.Font = OperatingSystem.IsWindows() ? Font.Default : AppFonts.Regular;
 		canvas.FontSize = 12;
 		canvas.FontColor = Palette.Current.SecondaryText;
 		canvas.StrokeColor = Palette.Current.Ink;

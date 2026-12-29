@@ -14,27 +14,26 @@ static class CanvasExtensions
 
 	/// <summary>
 	/// The distance between the requested baseline and the real one, for a font size of 1.
-	/// Android and Windows count from the top of the line, which is taller than the font size.
+	/// Android counts from the top of the line, which is taller than the font size.
 	/// </summary>
-	static readonly float BaselineOffset =
-		OperatingSystem.IsAndroid() ? 0.05f
-		: OperatingSystem.IsWindows() ? 0.069f
-		: 0;
+	static readonly float BaselineOffset = OperatingSystem.IsAndroid() ? 0.05f : 0;
 
 	/// <summary>
 	/// Draws a digit exactly in the center of the bounds.
 	/// The alignments of the canvas are not used: the vertical one differs between platforms,
 	/// and the horizontal one is slow on Android, which measures the text again each time.
 	/// </summary>
-	public static void DrawDigit(this ICanvas canvas, int digit, RectF bounds, IFont font, float fontSize)
+	public static void DrawDigit(this ICanvas canvas, int digit, RectF bounds, IFont font, float fontSize, Color color)
 	{
-		// On Windows, a text without a size is an error. It happens when the page is being closed.
-		if (fontSize <= 0)
-			return;
-
+		var left = bounds.Center.X - DigitWidth / 2 * fontSize;
+		var baseline = bounds.Center.Y + (DigitHeight / 2 - BaselineOffset) * fontSize;
+#if WINDOWS
+		WindowsDigits.Draw(canvas, digit, left, baseline, font, fontSize, color);
+#else
 		canvas.Font = font;
 		canvas.FontSize = fontSize;
-		var baseline = bounds.Center.Y + (DigitHeight / 2 - BaselineOffset) * fontSize;
-		canvas.DrawString(digit.ToString(), bounds.Center.X - DigitWidth / 2 * fontSize, baseline, HorizontalAlignment.Left);
+		canvas.FontColor = color;
+		canvas.DrawString(digit.ToString(), left, baseline, HorizontalAlignment.Left);
+#endif
 	}
 }

@@ -112,8 +112,8 @@ public class SudokuGridDrawable : IDrawable
 		var bounds = BoardGeometry.BoundsOf(position, cellSize);
 		var isWrong = Grid.HasConflict(position) || Hint?.CellsToRefill.Contains(position) == true;
 
-		canvas.FontColor = isWrong ? Palette.Current.Error : DigitColorOf(position);
-		canvas.DrawDigit(value, bounds, DigitFontOf(position), cellSize * DigitScale);
+		var color = isWrong ? Palette.Current.Error : DigitColorOf(position);
+		canvas.DrawDigit(value, bounds, DigitFontOf(position), cellSize * DigitScale, color);
 		if (isWrong)
 			DrawErrorCross(canvas, bounds);
 	}
@@ -137,8 +137,7 @@ public class SudokuGridDrawable : IDrawable
 					canvas.FillRectangle(bounds);
 			}
 
-			canvas.FontColor = textColor;
-			canvas.DrawDigit(candidate.Digit, bounds, AppFonts.Regular, cellSize * CandidateScale);
+			canvas.DrawDigit(candidate.Digit, bounds, AppFonts.Regular, cellSize * CandidateScale, textColor);
 		}
 	}
 
