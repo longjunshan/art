@@ -8,6 +8,8 @@ public sealed class GameHistoryTests : IDisposable
 {
 	static readonly DateOnly Today = new(2026, 12, 26);
 
+	static readonly PlayerResult CamilleResult = new("Camille", 980, new TimeSpan(0, 14, 2));
+
 	readonly TestClock clock = new(Today);
 	readonly string folder = Directory.CreateTempSubdirectory().FullName;
 
@@ -208,10 +210,42 @@ public sealed class GameHistoryTests : IDisposable
 	{
 		var game = Game.Create("Facile", Puzzles.Easy);
 		game.Score = score;
-		game.Opponent = new PlayerResult("Camille", 980, new TimeSpan(0, 14, 2));
+		game.Opponent = CamilleResult;
 		LoadHistory().Save(game);
 
 		Assert.Equal(expectedText, Assert.Single(LoadHistory().Games).OpponentText);
+	}
+
+	[Fact]
+	public void SenderOfAPuzzleBecomesTheOpponent()
+	{
+		var history = LoadHistory();
+		var game = Game.Create("Facile", Puzzles.Easy);
+		history.Save(game);
+
+		var receivedGame = history.Receive(new SharedPuzzle(Puzzles.Easy, "Facile", CamilleResult), "Dominique");
+
+		Assert.Same(game, receivedGame);
+		Assert.Equal(CamilleResult, Assert.Single(LoadHistory().Games).Opponent);
+	}
+
+	[Fact]
+	public void PlayerIsNotTheirOwnOpponent()
+	{
+		var game = LoadHistory().Receive(new SharedPuzzle(Puzzles.Easy, "Facile", CamilleResult), "Camille");
+
+		Assert.Null(game.Opponent);
+	}
+
+	[Fact]
+	public void UnknownPuzzleIsReceivedAsANewGame()
+	{
+		var history = LoadHistory();
+
+		var game = history.Receive(new SharedPuzzle(Puzzles.Easy, "Facile", CamilleResult), "Dominique");
+
+		Assert.Equal(("Facile", Puzzles.Easy, CamilleResult), (game.Name, game.Digits, game.Opponent));
+		Assert.Empty(history.Games);
 	}
 
 	GameHistory LoadHistory() => new(FilePath, clock);

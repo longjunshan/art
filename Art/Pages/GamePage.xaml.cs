@@ -252,8 +252,7 @@ public partial class GamePage : ContentPage
 	void OnStepRevealed(object? sender, Step step) => session.PayForHint(step);
 
 	/// <summary>
-	/// Rewards the player when a row, a column, a box or the whole grid is complete.
-	/// The last digits are placed for them when they are obvious.
+	/// Reacts to a digit, after placing the last ones for the player when they are obvious.
 	/// </summary>
 	async void OnDigitPlaced(Position position)
 	{
@@ -262,27 +261,37 @@ public partial class GamePage : ContentPage
 			grid.FillSolution();
 
 		if (grid.IsSolved)
-		{
-			// A completed game can no longer be changed.
-			Keypad.InputTransparent = true;
-			PauseIcon.IsVisible = false;
-			StopClock();
-			Pet.Show(PetMood.Partying);
-		}
+			await CelebrateAsync(position, ending);
+		else
+			await RewardAsync(position);
+	}
+
+	/// <summary>
+	/// Rewards the player when a row, a column or a box is complete.
+	/// </summary>
+	async Task RewardAsync(Position position)
+	{
+		var completeUnits = Unit.All.Where(unit => unit.Cells.Contains(position) && grid.IsComplete(unit));
+		Position[] cells = [.. completeUnits.SelectMany(unit => unit.Cells).Distinct()];
+
+		Pet.Show(grid.HasConflict(position) ? PetMood.Worried : cells.Length > 0 ? PetMood.Proud : PetMood.Hopping);
+		if (cells.Length > 0)
+			await Board.PlayWavesAsync(position, cells, waveCount: 1);
+	}
+
+	/// <summary>
+	/// Ends the game: it can no longer be changed.
+	/// </summary>
+	async Task CelebrateAsync(Position position, Position[] ending)
+	{
+		Keypad.InputTransparent = true;
+		PauseIcon.IsVisible = false;
+		StopClock();
+		Pet.Show(PetMood.Partying);
+
 		if (ending.Length > 0)
 			await Board.RevealAsync(ending);
-
-		var completeUnits = grid.IsSolved
-			? Unit.All
-			: Unit.All.Where(unit => unit.Cells.Contains(position) && grid.IsComplete(unit));
-		Position[] cells = [.. completeUnits.SelectMany(unit => unit.Cells).Distinct()];
-		if (!grid.IsSolved)
-			Pet.Show(grid.HasConflict(position) ? PetMood.Worried : cells.Length > 0 ? PetMood.Proud : PetMood.Hopping);
-		if (cells.Length == 0)
-			return;
-
-		var isFinished = await Board.PlayWavesAsync(position, cells, waveCount: grid.IsSolved ? 3 : 1);
-		if (isFinished && grid.IsSolved)
+		if (await Board.PlayWavesAsync(position, Position.All, waveCount: 3))
 			ShowCompletion();
 	}
 

@@ -15,7 +15,6 @@ public class Palette
 		SecondaryText = Color.FromArgb("#555555"),
 		MutedText = Color.FromArgb("#6E6E6E"),
 		KeyCaption = Color.FromArgb("#777777"),
-		SectionTitle = Color.FromArgb("#919191"),
 
 		Primary = Color.FromArgb("#5AABB5"),
 		PrimaryText = Color.FromArgb("#2F7F8A"),
@@ -45,7 +44,6 @@ public class Palette
 		SecondaryText = Color.FromArgb("#BCC4C6"),
 		MutedText = Color.FromArgb("#98A3A6"),
 		KeyCaption = Color.FromArgb("#98A3A6"),
-		SectionTitle = Color.FromArgb("#8A9598"),
 
 		Primary = Color.FromArgb("#5AABB5"),
 		PrimaryText = Color.FromArgb("#8FD3DC"),
@@ -79,7 +77,6 @@ public class Palette
 	public required Color SecondaryText { get; init; }
 	public required Color MutedText { get; init; }
 	public required Color KeyCaption { get; init; }
-	public required Color SectionTitle { get; init; }
 
 	public required Color Primary { get; init; }
 

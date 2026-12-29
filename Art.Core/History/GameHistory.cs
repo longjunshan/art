@@ -7,8 +7,13 @@ namespace Art.History;
 /// </summary>
 public class GameHistory(string path, TimeProvider timeProvider)
 {
+	/// <summary>
+	/// The properties without a setter are calculated from the others, so they are not saved.
+	/// </summary>
+	static readonly JsonSerializerOptions JsonOptions = new() { IgnoreReadOnlyProperties = true };
+
 	readonly List<Game> games = File.Exists(path)
-		? JsonSerializer.Deserialize<List<Game>>(File.ReadAllText(path))!
+		? JsonSerializer.Deserialize<List<Game>>(File.ReadAllText(path), JsonOptions)!
 		: [];
 
 	/// <summary>
@@ -47,6 +52,20 @@ public class GameHistory(string path, TimeProvider timeProvider)
 	/// </summary>
 	public Game? FindFirstGame(string puzzle) => games.Find(game => game.Puzzle == puzzle);
 
+	/// <summary>
+	/// Returns the game to play with a puzzle received in a message. The sender becomes the opponent, unless it is the player.
+	/// </summary>
+	public Game Receive(SharedPuzzle sharedPuzzle, string playerName)
+	{
+		var game = FindFirstGame(sharedPuzzle.Puzzle) ?? Game.Create(sharedPuzzle.Name, sharedPuzzle.Puzzle);
+		if (sharedPuzzle.Result is PlayerResult result && result.PlayerName != playerName)
+		{
+			game.Opponent = result;
+			SaveIfStarted(game);
+		}
+		return game;
+	}
+
 	public Dictionary<DateOnly, int> CountGamesByDay() =>
 		games.SelectMany(game => game.PlayedDays).CountBy(day => day).ToDictionary();
 
@@ -68,7 +87,7 @@ public class GameHistory(string path, TimeProvider timeProvider)
 		// The file is replaced at the end, so that it stays valid even if the app is closed in the meantime.
 		var temporaryPath = path + ".tmp";
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-		File.WriteAllText(temporaryPath, JsonSerializer.Serialize(games));
+		File.WriteAllText(temporaryPath, JsonSerializer.Serialize(games, JsonOptions));
 		File.Move(temporaryPath, path, overwrite: true);
 	}
 }

@@ -58,15 +58,7 @@ public partial class HomePage : ContentPage
 			return;
 		}
 
-		var history = App.GameHistory;
-		var game = history.FindFirstGame(sharedPuzzle.Puzzle) ?? Game.Create(sharedPuzzle.Name, sharedPuzzle.Puzzle);
-		var isFromSomeoneElse = sharedPuzzle.Result?.PlayerName != PuzzleSharing.PlayerName;
-		if (sharedPuzzle.Result is not null && isFromSomeoneElse)
-		{
-			game.Opponent = sharedPuzzle.Result;
-			history.SaveIfStarted(game);
-		}
-
+		var game = App.GameHistory.Receive(sharedPuzzle, PuzzleSharing.PlayerName);
 		if (game.IsCompleted)
 			await DisplayAlertAsync($"Vous avez terminé « {game.Name} »", $"Vous : {game.ResultText}\n{game.OpponentText}", "OK");
 		else
