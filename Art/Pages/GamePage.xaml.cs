@@ -47,6 +47,7 @@ public partial class GamePage : ContentPage
 		// The page doesn't know its window yet, but the app has only one.
 		window = Application.Current!.Windows[0];
 		window.Stopped += OnWindowStopped;
+		Pet.Start();
 
 		// The page can appear in the background, when the puzzle takes a long time to create.
 		if (App.IsInBackground)
@@ -61,6 +62,7 @@ public partial class GamePage : ContentPage
 		LoadingView.Cancel();
 
 		StopClock();
+		Pet.Stop();
 		if (window is not null)
 			window.Stopped -= OnWindowStopped;
 	}

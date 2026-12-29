@@ -5,7 +5,7 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="32,16" Spacing="8" MaximumWidthRequest="480" VerticalOptions="Center">
-            <PetView WidthRequest="168" HeightRequest="144" HorizontalOptions="Center" />
+            <PetView x:Name="Pet" WidthRequest="168" HeightRequest="144" HorizontalOptions="Center" />
             <Label Text="Art of Sudoku" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="28" HorizontalOptions="Center" Margin="0,8,0,32" />
             <Button Text="Nouvelle partie" Clicked="OnNewGameClicked" />
             <Button Text="Défi reçu" Style="{StaticResource SecondaryButton}" Clicked="OnChallengeClicked" />

@@ -7,6 +7,18 @@ public partial class HomePage : ContentPage
 {
 	public HomePage() => InitializeComponent();
 
+	protected override void OnAppearing()
+	{
+		base.OnAppearing();
+		Pet.Start();
+	}
+
+	protected override void OnDisappearing()
+	{
+		base.OnDisappearing();
+		Pet.Stop();
+	}
+
 	async void OnNewGameClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new NewGamePage());
 
 	async void OnChallengeClicked(object? sender, EventArgs e)

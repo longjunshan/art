@@ -32,8 +32,6 @@ public class PetView : GraphicsView
 		timer = Dispatcher.CreateTimer();
 		timer.Interval = TimeSpan.FromMilliseconds(100);
 		timer.Tick += (_, _) => Animate();
-		Loaded += (_, _) => Start();
-		Unloaded += (_, _) => timer.Stop();
 	}
 
 	static int PetIndex
@@ -41,6 +39,19 @@ public class PetView : GraphicsView
 		get => Preferences.Default.Get(PreferenceKey, 0);
 		set => Preferences.Default.Set(PreferenceKey, value);
 	}
+
+	/// <summary>
+	/// Shows the pet when its page appears. The Loaded event can't be used instead, because it is not always raised on Mac.
+	/// </summary>
+	public void Start()
+	{
+		// The player may have chosen another pet on another page.
+		ShowPet();
+		WakeUp();
+		timer.Start();
+	}
+
+	public void Stop() => timer.Stop();
 
 	public void Show(PetMood mood)
 	{
@@ -56,14 +67,6 @@ public class PetView : GraphicsView
 	{
 		if (mood is PetMood.Calm or PetMood.Asleep)
 			Show(PetMood.Calm);
-	}
-
-	void Start()
-	{
-		// The player may have chosen another pet on another page.
-		ShowPet();
-		WakeUp();
-		timer.Start();
 	}
 
 	void ShowNextPet()
