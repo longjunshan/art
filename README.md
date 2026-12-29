@@ -4,6 +4,10 @@ Un Sudoku pour iPhone, iPad, Mac, Windows et Android, qui explique les technique
 
 ![La page d'accueil, une chaîne dessinée par le joueur, une astuce expliquée et une leçon en mode sombre](screenshots.png)
 
+## Télécharger
+
+La version pour Windows est sur la page des [versions publiées](../../releases/latest), avec les instructions d'installation.
+
 ## Fonctionnalités
 
 - **Des grilles illimitées**, créées sur l'appareil, sur six niveaux de difficulté.
