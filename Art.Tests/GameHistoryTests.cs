@@ -195,10 +195,13 @@ public sealed class GameHistoryTests : IDisposable
 		var firstGame = Game.Create("Facile", Puzzles.Easy);
 		firstGame.IsCompleted = true;
 		history.Save(firstGame);
-		history.Save(firstGame.ResumeOrRestart());
+		var secondGame = firstGame.ResumeOrRestart();
+		history.Save(secondGame);
 
 		Assert.Same(firstGame, history.FindFirstGame(Puzzles.Easy));
+		Assert.Same(secondGame, history.FindLastGame(Puzzles.Easy));
 		Assert.Null(history.FindFirstGame(Puzzles.Extreme1));
+		Assert.Null(history.FindLastGame(Puzzles.Extreme1));
 	}
 
 	[Theory]

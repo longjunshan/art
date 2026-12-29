@@ -58,8 +58,15 @@ public partial class EntryPage : ContentPage
 
 	async void OnPlayTapped(object? sender, TappedEventArgs e)
 	{
-		// The page can't be used during the check.
+		// The last grid entered is still there, and the player may only want to go back to their game.
 		var puzzle = grid.Digits;
+		if (App.GameHistory.FindLastGame(puzzle) is Game lastGame)
+		{
+			await this.ReplaceWithAsync(new GamePage(lastGame.ResumeOrRestart()));
+			return;
+		}
+
+		// The page can't be used during the check.
 		EntryLayout.IsEnabled = false;
 		var problem = await PuzzleChecker.FindProblemAsync(puzzle);
 		EntryLayout.IsEnabled = true;

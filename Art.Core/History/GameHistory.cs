@@ -51,6 +51,11 @@ public class GameHistory(string path, TimeProvider timeProvider)
 	public Game? FindFirstGame(string puzzle) => games.Find(game => game.Puzzle == puzzle);
 
 	/// <summary>
+	/// Returns the last game played with a puzzle, or null if there is none.
+	/// </summary>
+	public Game? FindLastGame(string puzzle) => games.FindLast(game => game.Puzzle == puzzle);
+
+	/// <summary>
 	/// Returns the game to play with a puzzle received in a message. The sender becomes the opponent, unless it is the player.
 	/// </summary>
 	public Game Receive(SharedPuzzle sharedPuzzle, string playerName)
