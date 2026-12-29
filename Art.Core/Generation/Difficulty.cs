@@ -53,6 +53,11 @@ public record Difficulty(string Name, string Description, int GivenDigits, ITech
 	/// </summary>
 	public static Difficulty[] All { get; } = [Easy, Medium, Hard, Expert, Extreme, Diabolical];
 
+	/// <summary>
+	/// Returns the level with a name, or null if there is none.
+	/// </summary>
+	public static Difficulty? Find(string name) => All.FirstOrDefault(difficulty => difficulty.Name == name);
+
 	static ITechnique[] UpTo(TechniqueLevel level) =>
 		[.. Solver.Techniques.Where(technique => technique.Level <= level)];
 

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Art.Generation;
 using Art.Models;
 using Art.Solving;
 
@@ -13,7 +14,12 @@ public class Game
 	/// The name of the level, or the name chosen by the player who has entered the puzzle.
 	/// </summary>
 	[JsonPropertyName("Difficulty")]
-	public required string Name { get; init; }
+	public required string Name { get; set; }
+
+	/// <summary>
+	/// Whether the puzzle has been entered by someone, instead of being created for a level.
+	/// </summary>
+	public bool IsPersonal => Difficulty.Find(Name) is null;
 
 	/// <summary>
 	/// The given digits.
@@ -90,6 +96,12 @@ public class Game
 	/// The result of the opponent, followed by the outcome on a second line.
 	/// </summary>
 	public string? OpponentText => ComparisonText is null ? Opponent?.Text : $"{Opponent?.Text}\n{ComparisonText}";
+
+	/// <summary>
+	/// The state of the game, followed by the score or the time if there is one.
+	/// </summary>
+	public string ProgressText => (IsCompleted ? "Terminée" : "En cours")
+		+ (Score is not null ? $" · {Score} points" : HasPlayTime ? $" · {PlayTimeText}" : "");
 
 	/// <summary>
 	/// The state of the game and what the player can do with it.

@@ -24,7 +24,7 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
-                <Button Text="Saisir une grille" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnEnterClicked" />
+                <Button x:Name="PersonalButton" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnPersonalClicked" />
             </VerticalStackLayout>
         </ScrollView>
 

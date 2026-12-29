@@ -22,7 +22,7 @@ public partial class GamePage : ContentPage
 		Title = TitleLabel.Text = game.Name;
 
 		// The puzzles entered by a player have no difficulty.
-		difficulty = Difficulty.All.FirstOrDefault(difficulty => difficulty.Name == game.Name);
+		difficulty = Difficulty.Find(game.Name);
 
 		session = new GameSession(game, App.GameHistory);
 		grid = session.Grid;

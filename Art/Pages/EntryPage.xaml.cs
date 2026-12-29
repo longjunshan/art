@@ -11,7 +11,6 @@ namespace Art.Pages;
 public partial class EntryPage : ContentPage
 {
 	const string DraftKey = "EntryDraft";
-	const string DefaultName = "Grille saisie";
 
 	readonly SudokuGrid grid = new();
 
@@ -70,13 +69,11 @@ public partial class EntryPage : ContentPage
 			return;
 		}
 
-		var name = await DisplayPromptAsync(
-			"Nom de la grille", "Il permet de la retrouver dans l'historique.", "Jouer", "Annuler", DefaultName, maxLength: 30);
-		if (name is null)
+		if (await PuzzleNaming.AskNameAsync(this, "Jouer") is not string name)
 			return;
 
 		// The game is saved even before the first move, because the player has spent time entering it.
-		var game = Game.Create(string.IsNullOrWhiteSpace(name) ? DefaultName : name.Trim(), puzzle);
+		var game = Game.Create(name, puzzle);
 		App.GameHistory.Save(game);
 		await this.ReplaceWithAsync(new GamePage(game));
 	}

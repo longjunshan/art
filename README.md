@@ -18,7 +18,7 @@ La version pour Windows est sur la page des [versions publiées](../../releases/
 - **Un score** qui dépend de la difficulté de la grille, des astuces utilisées et du temps passé.
 - **Un historique** des parties, à reprendre ou à rejouer.
 - **Des défis** : partagez une grille par message, et comparez vos scores.
-- **La saisie de vos propres grilles**, par exemple celles d'un journal.
+- **La saisie de vos propres grilles**, par exemple celles d'un journal, réunies sur une page pour les retrouver.
 - **Une pause** qui arrête le temps et masque la grille.
 - **Une fin sans corvée** : les 9 dernières cases se remplissent seules quand elles sont évidentes.
 - **Un affichage qui s'adapte** au mode clair ou sombre, et à l'orientation de l'écran.

@@ -5,7 +5,13 @@ namespace Art.Pages;
 
 public partial class NewGamePage : ContentPage
 {
-	public NewGamePage() => InitializeComponent();
+	readonly bool hasPersonalPuzzles = App.GameHistory.GetPersonalPuzzles().Length > 0;
+
+	public NewGamePage()
+	{
+		InitializeComponent();
+		PersonalButton.Text = hasPersonalPuzzles ? "Mes grilles" : "Saisir une grille";
+	}
 
 	protected override void OnDisappearing()
 	{
@@ -20,5 +26,6 @@ public partial class NewGamePage : ContentPage
 			await this.ReplaceWithAsync(new GamePage(game));
 	}
 
-	async void OnEnterClicked(object? sender, EventArgs e) => await this.ReplaceWithAsync(new EntryPage());
+	async void OnPersonalClicked(object? sender, EventArgs e) =>
+		await this.ReplaceWithAsync(hasPersonalPuzzles ? new PersonalPuzzlesPage() : new EntryPage());
 }

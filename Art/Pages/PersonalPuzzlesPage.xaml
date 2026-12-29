@@ -1,0 +1,36 @@
+<ContentPage x:Class="Art.Pages.PersonalPuzzlesPage"
+             Title="Mes grilles"
+             SafeAreaEdges="Container">
+
+    <Shell.TitleView>
+        <Label Text="Mes grilles" Style="{StaticResource SubpageTitle}" />
+    </Shell.TitleView>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16" MaximumWidthRequest="480">
+            <Button Text="Saisir une grille" Style="{StaticResource PanelPrimaryButton}" Clicked="OnEnterClicked" />
+            <VerticalStackLayout x:Name="PuzzleList" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="PersonalPuzzle">
+                        <Border Style="{StaticResource Panel}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPuzzleTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                <PuzzleThumbnail WidthRequest="61" HeightRequest="61" VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="1" Margin="12,0,0,0" VerticalOptions="Center">
+                                    <Label Text="{Binding LastGame.Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" TextColor="{DynamicResource PrimaryText}" />
+                                    <Label Text="{Binding AddedText}" TextColor="{DynamicResource SecondaryText}" />
+                                    <Label Text="{Binding LastGame.ProgressText}" TextColor="{DynamicResource SecondaryText}" />
+                                </VerticalStackLayout>
+                                <ImageButton Grid.Column="2" Style="{StaticResource RenameButton}" Clicked="OnRenameClicked" />
+                                <ImageButton Grid.Column="3" Style="{StaticResource ShareButton}" Margin="0,0,-8,0" Clicked="OnShareClicked" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

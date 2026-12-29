@@ -8,7 +8,7 @@ Dernière mise à jour : 29 décembre 2026
 
 Pour fonctionner, l'application enregistre uniquement sur votre appareil :
 
-- vos parties : les grilles, vos chiffres et vos notes, le temps de jeu, les astuces utilisées, les scores et les jours où vous avez joué ;
+- vos parties : les grilles et leur nom, vos chiffres et vos notes, le temps de jeu, les astuces utilisées, les scores et les jours où vous avez joué ;
 - la grille que vous êtes en train de saisir ;
 - le prénom ou le surnom que vous choisissez pour signer les grilles partagées ;
 - le prénom et le score du joueur qui vous a envoyé une grille, si vous l'ajoutez à l'application ;

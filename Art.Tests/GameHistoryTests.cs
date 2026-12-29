@@ -248,6 +248,57 @@ public sealed class GameHistoryTests : IDisposable
 		Assert.Empty(history.Games);
 	}
 
+	[Fact]
+	public void PersonalPuzzlesAreListedOnceFromTheMostRecent()
+	{
+		var history = LoadHistory();
+		var firstGame = Game.Create("Journal", Puzzles.Easy);
+		firstGame.IsCompleted = true;
+		clock.Today = Today.AddDays(-3);
+		history.Save(firstGame);
+		history.Save(Game.Create("Expert", Puzzles.Extreme1));
+		clock.Today = Today.AddDays(-1);
+		var otherGame = Game.Create("Magazine", Puzzles.Extreme1);
+		history.Save(otherGame);
+		clock.Today = Today;
+		var secondGame = firstGame.ResumeOrRestart();
+		history.Save(secondGame);
+
+		Assert.Equal(
+			[new PersonalPuzzle(otherGame, Today.AddDays(-1)), new PersonalPuzzle(secondGame, Today.AddDays(-3))],
+			history.GetPersonalPuzzles());
+	}
+
+	[Fact]
+	public void PuzzleIsRenamedInAllItsGames()
+	{
+		var history = LoadHistory();
+		var game = Game.Create("Grille saisie", Puzzles.Easy);
+		game.IsCompleted = true;
+		history.Save(game);
+		history.Save(game.ResumeOrRestart());
+		history.Save(Game.Create("Magazine", Puzzles.Extreme1));
+		clock.Today = Today.AddDays(1);
+
+		history.Rename(Puzzles.Easy, "Journal");
+
+		Assert.Equal(["Journal", "Journal", "Magazine"], LoadHistory().Games.Select(game => game.Name));
+		Assert.Empty(history.PlayedOn(clock.Today));
+	}
+
+	[Theory]
+	[InlineData(false, 0, null, "En cours")]
+	[InlineData(false, 522, null, "En cours · 08:42")]
+	[InlineData(true, 0, null, "Terminée")]
+	[InlineData(true, 522, 650, "Terminée · 650 points")]
+	public void ProgressIsDescribed(bool isCompleted, int seconds, int? score, string expected)
+	{
+		var game = Game.Create("Journal", Puzzles.Easy);
+		(game.IsCompleted, game.PlayTime, game.Score) = (isCompleted, TimeSpan.FromSeconds(seconds), score);
+
+		Assert.Equal(expected, game.ProgressText);
+	}
+
 	[Theory]
 	[InlineData("")]
 	[InlineData("[{\"Difficulty\":\"Exp")]

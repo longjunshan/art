@@ -64,6 +64,25 @@ public class GameHistory(string path, TimeProvider timeProvider)
 		return game;
 	}
 
+	/// <summary>
+	/// Returns the puzzles entered by the player or by someone who has sent them, from the most recent to the oldest.
+	/// </summary>
+	public PersonalPuzzle[] GetPersonalPuzzles() =>
+		[.. games.Where(game => game.IsPersonal)
+			.GroupBy(game => game.Puzzle)
+			.Select(puzzleGames => new PersonalPuzzle(puzzleGames.Last(), puzzleGames.First().PlayedDays[0]))
+			.Reverse()];
+
+	/// <summary>
+	/// Renames a puzzle, in all the games played on it.
+	/// </summary>
+	public void Rename(string puzzle, string name)
+	{
+		foreach (var game in games.Where(game => game.Puzzle == puzzle))
+			game.Name = name;
+		WriteFile();
+	}
+
 	public Dictionary<DateOnly, int> CountGamesByDay() =>
 		games.SelectMany(game => game.PlayedDays).CountBy(day => day).ToDictionary();
 
