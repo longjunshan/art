@@ -1,6 +1,6 @@
 # Politique de confidentialité d'Art of Sudoku
 
-Dernière mise à jour : 28 décembre 2026
+Dernière mise à jour : 29 décembre 2026
 
 **Art of Sudoku ne collecte aucune donnée.** L'application n'envoie rien à son éditeur ni à un tiers. Elle fonctionne sans compte, sans publicité, sans outil de mesure d'audience et sans connexion à internet.
 
@@ -24,7 +24,7 @@ De même, l'application ne lit le presse-papiers que lorsque vous touchez « Dé
 
 ## Conservation et suppression
 
-Vos données restent sur votre appareil tant que vous gardez l'application. Pour les effacer, supprimez l'application.
+Vos données restent sur votre appareil tant que vous gardez l'application. Pour les effacer, supprimez l'application. Sur Windows, supprimez aussi le dossier `%LOCALAPPDATA%\longjunshan`.
 
 Si vous avez activé la sauvegarde de votre appareil, par exemple avec iCloud ou Google, une copie de ces données peut s'y trouver. Cette sauvegarde vous appartient et se gère dans les réglages de votre appareil.
 

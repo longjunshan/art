@@ -1,6 +1,6 @@
 # Art of Sudoku
 
-Un Sudoku pour iPhone, iPad, Mac et Android, qui explique les techniques de résolution au lieu de donner la réponse. Un renard ou un panda en pixel art vous tient compagnie.
+Un Sudoku pour iPhone, iPad, Mac, Windows et Android, qui explique les techniques de résolution au lieu de donner la réponse. Un renard ou un panda en pixel art vous tient compagnie.
 
 ![La page d'accueil, une chaîne dessinée par le joueur, une astuce expliquée et une leçon en mode sombre](screenshots.png)
 
@@ -34,19 +34,20 @@ Chaque niveau ajoute de nouvelles techniques à celles des niveaux précédents.
 
 ## Compiler l'application
 
-Il faut le SDK .NET 11 et la charge de travail MAUI, ainsi que Xcode pour les appareils Apple, ou le SDK Android et le JDK 21 pour Android.
+Il faut le SDK .NET 11 et la charge de travail MAUI, ainsi que Xcode pour les appareils Apple, ou le SDK Android et le JDK 21 pour Android. La version Windows se compile sur Windows.
 
 ```bash
 dotnet workload install maui
 ```
 
-Lancer l'application, depuis le dossier `Art`, sur iPhone ou iPad, sur Mac ou sur Android :
+Lancer l'application, depuis le dossier `Art`, sur iPhone ou iPad, sur Mac, sur Android ou sur Windows :
 
 ```bash
 cd Art
 dotnet run -f net11.0-ios
 dotnet run -f net11.0-maccatalyst
 dotnet run -f net11.0-android
+dotnet run -f net11.0-windows10.0.19041.0
 ```
 
 S'il y a plusieurs appareils ou simulateurs, la commande demande lequel utiliser. Pour Android, la variable `JAVA_HOME` doit indiquer le dossier du JDK 21.

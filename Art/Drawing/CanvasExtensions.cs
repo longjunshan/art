@@ -14,9 +14,12 @@ static class CanvasExtensions
 
 	/// <summary>
 	/// The distance between the requested baseline and the real one, for a font size of 1.
-	/// Android counts from the top of the line, which is taller than the font size.
+	/// Android and Windows count from the top of the line, which is taller than the font size.
 	/// </summary>
-	static readonly float BaselineOffset = OperatingSystem.IsAndroid() ? 0.05f : 0;
+	static readonly float BaselineOffset =
+		OperatingSystem.IsAndroid() ? 0.05f
+		: OperatingSystem.IsWindows() ? 0.069f
+		: 0;
 
 	/// <summary>
 	/// Draws a digit exactly in the center of the bounds.
@@ -25,6 +28,10 @@ static class CanvasExtensions
 	/// </summary>
 	public static void DrawDigit(this ICanvas canvas, int digit, RectF bounds, IFont font, float fontSize)
 	{
+		// On Windows, a text without a size is an error. It happens when the page is being closed.
+		if (fontSize <= 0)
+			return;
+
 		canvas.Font = font;
 		canvas.FontSize = fontSize;
 		var baseline = bounds.Center.Y + (DigitHeight / 2 - BaselineOffset) * fontSize;

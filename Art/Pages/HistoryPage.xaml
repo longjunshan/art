@@ -50,6 +50,8 @@
                                              Source="{AppThemeBinding Light=share.png, Dark=share_dark.png}"
                                              WidthRequest="44"
                                              HeightRequest="44"
+                                             BackgroundColor="Transparent"
+                                             BorderWidth="0"
                                              Padding="10"
                                              Margin="0,0,-10,0"
                                              SemanticProperties.Description="Partager"

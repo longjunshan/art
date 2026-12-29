@@ -3,7 +3,7 @@
              SafeAreaEdges="Container">
 
     <Shell.TitleView>
-        <Grid ColumnDefinitions="*,Auto">
+        <Grid ColumnDefinitions="*,Auto" Padding="{OnPlatform 0, WinUI='20,0'}">
             <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" HorizontalOptions="Start" />
             <Button x:Name="SkipButton"
                     Grid.Column="1"

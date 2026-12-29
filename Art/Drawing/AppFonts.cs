@@ -15,10 +15,20 @@ public static class AppFonts
 	public const string SemiboldFamily = "OpenSansSemibold";
 	public const string BoldFamily = "OpenSansBold";
 
-	// Android identifies a font by its file name, Apple platforms by its PostScript name.
-	public static IFont Regular { get; } = new Font(OperatingSystem.IsAndroid() ? "OpenSans-Regular.ttf" : "OpenSans-Regular");
+	public static IFont Regular { get; } = Create("OpenSans-Regular.ttf", "OpenSans-Regular", 400);
 
-	public static IFont Semibold { get; } = new Font(OperatingSystem.IsAndroid() ? "OpenSans-Semibold.ttf" : "OpenSans-SemiBold");
+	public static IFont Semibold { get; } = Create("OpenSans-Semibold.ttf", "OpenSans-SemiBold", 600);
 
-	public static IFont Bold { get; } = new Font(OperatingSystem.IsAndroid() ? "OpenSans-Bold.ttf" : "OpenSans-Bold");
+	public static IFont Bold { get; } = Create("OpenSans-Bold.ttf", "OpenSans-Bold", 700);
+
+	/// <summary>
+	/// Android identifies a font by its file name, Apple platforms by its PostScript name, and Windows by its full path, family and weight.
+	/// </summary>
+	static IFont Create(string fileName, string postScriptName, int weight)
+	{
+		if (OperatingSystem.IsWindows())
+			return new Font($"{new Uri(Path.Combine(AppContext.BaseDirectory, fileName))}#Open Sans", weight);
+
+		return new Font(OperatingSystem.IsAndroid() ? fileName : postScriptName);
+	}
 }
