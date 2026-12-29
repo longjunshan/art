@@ -248,5 +248,19 @@ public sealed class GameHistoryTests : IDisposable
 		Assert.Empty(history.Games);
 	}
 
+	[Theory]
+	[InlineData("")]
+	[InlineData("[{\"Difficulty\":\"Exp")]
+	[InlineData("null")]
+	public void DamagedFileDoesNotPreventTheAppFromStarting(string content)
+	{
+		File.WriteAllText(FilePath, content);
+
+		var history = LoadHistory();
+		history.Save(Game.Create("Facile", Puzzles.Easy));
+
+		Assert.Single(LoadHistory().Games);
+	}
+
 	GameHistory LoadHistory() => new(FilePath, clock);
 }

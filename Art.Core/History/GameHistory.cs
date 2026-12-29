@@ -12,9 +12,7 @@ public class GameHistory(string path, TimeProvider timeProvider)
 	/// </summary>
 	static readonly JsonSerializerOptions JsonOptions = new() { IgnoreReadOnlyProperties = true };
 
-	readonly List<Game> games = File.Exists(path)
-		? JsonSerializer.Deserialize<List<Game>>(File.ReadAllText(path), JsonOptions)!
-		: [];
+	readonly List<Game> games = ReadFile(path);
 
 	/// <summary>
 	/// The games, from the oldest to the most recent.
@@ -80,6 +78,23 @@ public class GameHistory(string path, TimeProvider timeProvider)
 		while (playedDays.Contains(lastDay.AddDays(-streak)))
 			streak++;
 		return streak;
+	}
+
+	static List<Game> ReadFile(string path)
+	{
+		if (!File.Exists(path))
+			return [];
+
+		try
+		{
+			return JsonSerializer.Deserialize<List<Game>>(File.ReadAllText(path), JsonOptions) ?? [];
+		}
+		catch (JsonException)
+		{
+			// A damaged file is set aside, otherwise the app could never start again.
+			File.Move(path, path + ".damaged", overwrite: true);
+			return [];
+		}
 	}
 
 	void WriteFile()
