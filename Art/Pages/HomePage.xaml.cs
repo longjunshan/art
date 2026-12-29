@@ -11,6 +11,7 @@ public partial class HomePage : ContentPage
 	{
 		base.OnAppearing();
 		Pet.Start();
+		Invitation.IsVisible = App.GameHistory.Games.Count == 0;
 	}
 
 	protected override void OnDisappearing()
@@ -40,6 +41,10 @@ public partial class HomePage : ContentPage
 	}
 
 	async void OnHistoryClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new HistoryPage());
+
+	async void OnInvitationTapped(object? sender, TappedEventArgs e) => await Navigation.PushAsync(new LessonPage(Lesson.Gestures));
+
+	async void OnLessonsClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new LessonListPage());
 
 	async void OnPrivacyClicked(object? sender, EventArgs e) =>
 		await Launcher.Default.OpenAsync("https://github.com/longjunshan/art/blob/main/PRIVACY_POLICY.md");

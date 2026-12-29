@@ -39,6 +39,8 @@ public class Keypad : Grid
 		}
 	}
 
+	public View KeyOf(int digit) => keys[digit - 1];
+
 	DigitKey CreateKey(int digit)
 	{
 		var key = new DigitKey(digit);

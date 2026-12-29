@@ -1,0 +1,62 @@
+<ContentPage x:Class="Art.Pages.LessonPage"
+             Padding="{OnIdiom 20, Phone='0,8'}"
+             SafeAreaEdges="Container">
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*,Auto">
+            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}" HorizontalOptions="Start" />
+            <Button x:Name="SkipButton"
+                    Grid.Column="1"
+                    Text="Passer"
+                    Style="{StaticResource PanelSecondaryButton}"
+                    BackgroundColor="Transparent"
+                    Padding="16,0"
+                    Clicked="OnSkipClicked" />
+        </Grid>
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="8">
+
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Padding="8,0" MaximumWidthRequest="480">
+            <PetView x:Name="Pet" WidthRequest="84" HeightRequest="72" />
+            <Border Grid.Column="1" Style="{StaticResource Panel}" MinimumHeightRequest="90">
+                <Label x:Name="MessageLabel" FontSize="16" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <BoardLayout Grid.Row="1">
+
+            <BoardView x:Name="Board" CellTapped="OnCellTapped" CandidateHeld="OnCandidateHeld" />
+
+            <Keypad x:Name="Keypad" DigitTapped="OnDigitTapped">
+                <Border Style="{StaticResource ActionKey}">
+                    <Image Source="{AppThemeBinding Light=candidates.png, Dark=candidates_dark.png}" Style="{StaticResource ActionIcon}" />
+                </Border>
+                <Border x:Name="HintKey" Grid.Column="1" Style="{StaticResource ActionKey}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHintTapped" />
+                    </Border.GestureRecognizers>
+                    <Image Source="{AppThemeBinding Light=hint.png, Dark=hint_dark.png}" Style="{StaticResource ActionIcon}" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource ActionKey}">
+                    <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" />
+                </Border>
+            </Keypad>
+
+            <!-- The chain can only be drawn on the grid, so that the player follows the lesson. -->
+            <ChainPanel x:Name="ChainPanel" HasButtons="False" InputTransparent="True" />
+
+            <Border x:Name="EndPanel" Style="{StaticResource Panel}">
+                <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+                    <Label Text="À vous de jouer !" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="18" HorizontalOptions="Center" />
+                    <Button x:Name="StartButton" Style="{StaticResource PanelPrimaryButton}" Clicked="OnStartClicked" />
+                    <Button Text="Revenir à l'accueil" Style="{StaticResource PanelSecondaryButton}" Clicked="OnSkipClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+        </BoardLayout>
+
+        <LoadingView x:Name="LoadingView" Grid.RowSpan="2" />
+    </Grid>
+
+</ContentPage>

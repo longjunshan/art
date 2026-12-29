@@ -1,0 +1,27 @@
+<ContentPage x:Class="Art.Pages.LessonListPage"
+             Title="Comment jouer"
+             SafeAreaEdges="Container">
+
+    <Shell.TitleView>
+        <Label Text="Comment jouer" Style="{StaticResource SubpageTitle}" />
+    </Shell.TitleView>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8" MaximumWidthRequest="480" BindableLayout.ItemsSource="{x:Static Lesson.All}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="Lesson">
+                    <Border Style="{StaticResource Panel}" Padding="16,14" SemanticProperties.Description="{Binding Name}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnLessonTapped" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout>
+                            <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="18" TextColor="{DynamicResource Primary}" />
+                            <Label Text="{Binding Description}" TextColor="{DynamicResource SecondaryText}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

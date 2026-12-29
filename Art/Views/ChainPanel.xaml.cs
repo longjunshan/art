@@ -22,6 +22,15 @@ public partial class ChainPanel : ContentView
 
 	public ChainPanel() => InitializeComponent();
 
+	/// <summary>
+	/// Whether the player can correct or close the chain.
+	/// </summary>
+	public bool HasButtons
+	{
+		get => Buttons.IsVisible;
+		set => Buttons.IsVisible = value;
+	}
+
 	public void Open(SudokuGrid grid, ChainNote chain)
 	{
 		(this.grid, this.chain) = (grid, chain);

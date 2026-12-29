@@ -5,12 +5,24 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="32,16" Spacing="8" MaximumWidthRequest="480" VerticalOptions="Center">
+            <VerticalStackLayout x:Name="Invitation" HorizontalOptions="Center" SemanticProperties.Description="Première partie ? Je vous montre !">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnInvitationTapped" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Border Style="{StaticResource Panel}">
+                    <Label Text="Première partie ? Je vous montre !" FontSize="16" />
+                </Border>
+                <BoxView Color="{DynamicResource Surface}" WidthRequest="14" HeightRequest="14" Rotation="45" Margin="0,-8,0,0" HorizontalOptions="Center" />
+            </VerticalStackLayout>
             <PetView x:Name="Pet" WidthRequest="168" HeightRequest="144" HorizontalOptions="Center" />
             <Label Text="Art of Sudoku" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="28" HorizontalOptions="Center" Margin="0,8,0,32" />
             <Button Text="Nouvelle partie" Clicked="OnNewGameClicked" />
             <Button Text="Défi reçu" Style="{StaticResource SecondaryButton}" Clicked="OnChallengeClicked" />
             <Button Text="Historique" Style="{StaticResource SecondaryButton}" Clicked="OnHistoryClicked" />
-            <Button Text="Confidentialité" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnPrivacyClicked" />
+            <Grid ColumnDefinitions="*,*">
+                <Button Text="Comment jouer" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnLessonsClicked" />
+                <Button Grid.Column="1" Text="Confidentialité" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnPrivacyClicked" />
+            </Grid>
         </VerticalStackLayout>
     </ScrollView>
 
