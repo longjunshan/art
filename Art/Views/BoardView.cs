@@ -129,6 +129,11 @@ public class BoardView : Grid
 	}
 
 	/// <summary>
+	/// Draws the grid again, after a change of the settings.
+	/// </summary>
+	public void Refresh() => boardLayer.Invalidate();
+
+	/// <summary>
 	/// Prevents the next tap from being the second one of a double tap.
 	/// </summary>
 	public void ForgetLastTap() => lastTapTime = null;

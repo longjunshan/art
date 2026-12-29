@@ -20,7 +20,7 @@
             </Border>
             <Border Grid.Column="1"
                     Style="{StaticResource ActionKey}"
-                    BackgroundColor="{DynamicResource Primary}"
+                    BackgroundColor="{DynamicResource PrimaryDark}"
                     ToolTipProperties.Text="Vérifier la grille et commencer la partie">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnPlayTapped" />

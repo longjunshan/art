@@ -22,13 +22,13 @@
                 <Button Text="Historique" Style="{StaticResource SecondaryButton}" Clicked="OnHistoryClicked" />
                 <Grid ColumnDefinitions="*,*">
                     <Button Text="Comment jouer" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnLessonsClicked" />
-                    <Button Grid.Column="1" Text="Confidentialité" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnPrivacyClicked" />
+                    <Button Grid.Column="1" Text="Réglages" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnSettingsClicked" />
                 </Grid>
             </VerticalStackLayout>
             <Label Grid.Row="1"
                    Text="{OnPlatform 'Fait en 🇫🇷 avec ❤️', WinUI='Fait en France avec ❤️'}"
                    FontSize="13"
-                   TextColor="{DynamicResource MutedText}"
+                   TextColor="{DynamicResource SecondaryText}"
                    HorizontalOptions="Center"
                    Margin="0,0,0,16"
                    SemanticProperties.Description="Fait en France avec amour" />

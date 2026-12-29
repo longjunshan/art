@@ -7,25 +7,18 @@ namespace Art;
 /// </summary>
 static class PuzzleSharing
 {
-	const string PlayerNameKey = "PlayerName";
-
-	/// <summary>
-	/// The name of the player, or an empty string until they share a puzzle.
-	/// </summary>
-	public static string PlayerName => Preferences.Default.Get(PlayerNameKey, "");
-
 	public static async Task ShareAsync(Page page, Game game)
 	{
-		if (PlayerName == "")
+		if (Settings.PlayerName == "")
 			await AskPlayerNameAsync(page);
-		if (PlayerName == "")
+		if (Settings.PlayerName == "")
 			return;
 
 		var firstGame = App.GameHistory.FindFirstGame(game.Puzzle) ?? game;
 		await Share.Default.RequestAsync(new ShareTextRequest
 		{
 			Title = "Partager la grille",
-			Text = SharedPuzzle.CreateMessage(firstGame, PlayerName),
+			Text = SharedPuzzle.CreateMessage(firstGame, Settings.PlayerName),
 			// On iPad and Mac, the menu is a bubble that needs a position.
 			PresentationSourceBounds = new Rect(page.Width / 2, page.Height / 2, 0, 0)
 		});
@@ -34,8 +27,8 @@ static class PuzzleSharing
 	public static async Task AskPlayerNameAsync(Page page)
 	{
 		var name = await page.DisplayPromptAsync(
-			"Votre prénom", "Il signe les grilles que vous partagez.", "OK", "Annuler", maxLength: 20, initialValue: PlayerName);
+			"Votre prénom", "Il signe les grilles que vous partagez.", "OK", "Annuler", maxLength: 20, initialValue: Settings.PlayerName);
 		if (!string.IsNullOrWhiteSpace(name))
-			Preferences.Default.Set(PlayerNameKey, name.Trim());
+			Settings.PlayerName = name.Trim();
 	}
 }

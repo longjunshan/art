@@ -1,7 +1,9 @@
-﻿using Android.App;
+using Android.App;
 using Android.Content.PM;
 using Android.Content.Res;
 using Android.OS;
+using Art.Drawing;
+using Microsoft.Maui.Platform;
 
 namespace Art;
 
@@ -18,12 +20,21 @@ public class MainActivity : MauiAppCompatActivity
 			SetRecentsScreenshotEnabled(false);
 	}
 
-	/// <summary>
-	/// Updates the bar behind the clock. Otherwise, it would keep the color of the previous theme until the app restarts.
-	/// </summary>
+	protected override void OnResume()
+	{
+		base.OnResume();
+		UpdateStatusBar();
+	}
+
 	public override void OnConfigurationChanged(Configuration newConfig)
 	{
 		base.OnConfigurationChanged(newConfig);
-		FindViewById(Resource.Id.navigationlayout_appbar)?.SetBackgroundColor(new Android.Graphics.Color(GetColor(Resource.Color.colorPrimary)));
+		UpdateStatusBar();
 	}
+
+	/// <summary>
+	/// Gives the color of the theme to the bar behind the clock, which would otherwise keep the one of the colors.xml files.
+	/// </summary>
+	public void UpdateStatusBar() =>
+		FindViewById(Resource.Id.navigationlayout_appbar)?.SetBackgroundColor(Palette.Current.StatusBar.ToPlatform());
 }

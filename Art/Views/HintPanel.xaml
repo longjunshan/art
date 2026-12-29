@@ -13,7 +13,7 @@
                                 <Label Text="{Binding Technique}"
                                        FontFamily="{x:Static AppFonts.SemiboldFamily}"
                                        FontSize="16"
-                                       TextColor="{DynamicResource Primary}" />
+                                       TextColor="{DynamicResource PrimaryText}" />
                                 <Label Text="{Binding Effect}" TextColor="{DynamicResource SecondaryText}" />
                             </VerticalStackLayout>
                             <Label Grid.Column="1"

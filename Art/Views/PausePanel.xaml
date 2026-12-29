@@ -8,7 +8,7 @@
                 <Label x:Name="PlayTimeLabel"
                        FontFamily="{x:Static AppFonts.SemiboldFamily}"
                        FontSize="28"
-                       TextColor="{DynamicResource Primary}"
+                       TextColor="{DynamicResource PrimaryText}"
                        HorizontalOptions="Center" />
             </VerticalStackLayout>
 

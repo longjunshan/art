@@ -15,7 +15,7 @@
                             <TapGestureRecognizer Tapped="OnLessonTapped" />
                         </Border.GestureRecognizers>
                         <VerticalStackLayout>
-                            <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="18" TextColor="{DynamicResource Primary}" />
+                            <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="18" TextColor="{DynamicResource PrimaryText}" />
                             <Label Text="{Binding Description}" TextColor="{DynamicResource SecondaryText}" />
                         </VerticalStackLayout>
                     </Border>

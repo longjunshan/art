@@ -6,8 +6,11 @@ namespace Art.Drawing;
 
 public class SudokuGridDrawable : IDrawable
 {
-	public const float DigitScale = 0.43f;
-	const float CandidateScale = 0.3f;
+	/// <summary>
+	/// The size of the digits, relative to the size of a cell.
+	/// </summary>
+	public const float DigitScale = 0.56f;
+	const float CandidateScale = 0.34f;
 
 	public SudokuGrid Grid { get; set; } = new();
 
@@ -74,9 +77,7 @@ public class SudokuGridDrawable : IDrawable
 	/// Returns the color that tells the given digits from those entered by the player.
 	/// </summary>
 	public Color DigitColorOf(Position position) =>
-		Grid[position].IsGiven ? Palette.Current.Ink
-		: IsHighlighted(position) ? Palette.Current.PrimaryText
-		: Palette.Current.Primary;
+		Grid[position].IsGiven ? Palette.Current.Ink : Palette.Current.PrimaryText;
 
 	public IFont DigitFontOf(Position position) => Grid[position].IsGiven ? AppFonts.Bold : AppFonts.Semibold;
 
@@ -142,7 +143,7 @@ public class SudokuGridDrawable : IDrawable
 	}
 
 	(Color Text, Color? Highlight) SelectionColorsOf(Candidate candidate) =>
-		candidate.Digit == SelectedDigit && !IsEditingChain ? (Palette.Current.PrimaryText, Palette.Current.CandidateHighlight) : (Palette.Current.MutedText, null);
+		candidate.Digit == SelectedDigit && !IsEditingChain ? (Palette.Current.PrimaryText, Palette.Current.CandidateHighlight) : (Palette.Current.SecondaryText, null);
 
 	(Color Text, Color? Highlight) ChainColorsOf(Candidate candidate) =>
 		candidate == VisibleChain[0] || candidate == VisibleChain[^1] ? (Colors.White, Palette.Current.Note) : (Palette.Current.SecondaryText, Palette.Current.NoteLight);
@@ -151,7 +152,7 @@ public class SudokuGridDrawable : IDrawable
 		hint.Eliminations.Contains(candidate) ? (Colors.White, Palette.Current.Error)
 		: hint.Pattern.Contains(candidate) ? (Colors.White, Palette.Current.PrimaryDark)
 		: hint.Chain.Contains(candidate) ? (Palette.Current.SecondaryText, Palette.Current.PrimaryLight)
-		: (Palette.Current.MutedText, null);
+		: (Palette.Current.SecondaryText, null);
 
 	static void DrawBorders(ICanvas canvas, float cellSize)
 	{

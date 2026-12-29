@@ -20,7 +20,7 @@
             </ScrollView>
 
             <HorizontalStackLayout HorizontalOptions="End" Spacing="8">
-                <Label Text="Moins" TextColor="{DynamicResource MutedText}" VerticalOptions="Center" />
+                <Label Text="Moins" TextColor="{DynamicResource SecondaryText}" VerticalOptions="Center" />
                 <HorizontalStackLayout x:Name="Legend" Spacing="4">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="Color">
@@ -28,7 +28,7 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </HorizontalStackLayout>
-                <Label Text="Plus" TextColor="{DynamicResource MutedText}" VerticalOptions="Center" />
+                <Label Text="Plus" TextColor="{DynamicResource SecondaryText}" VerticalOptions="Center" />
             </HorizontalStackLayout>
 
             <Label x:Name="DayLabel" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" Margin="0,12,0,0" />
@@ -42,7 +42,7 @@
                             </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
                                 <VerticalStackLayout VerticalOptions="Center">
-                                    <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" TextColor="{DynamicResource Primary}" />
+                                    <Label Text="{Binding Name}" FontFamily="{x:Static AppFonts.SemiboldFamily}" FontSize="16" TextColor="{DynamicResource PrimaryText}" />
                                     <Label Text="{Binding ResultText}" IsVisible="{Binding HasPlayTime}" TextColor="{DynamicResource SecondaryText}" />
                                 </VerticalStackLayout>
                                 <Label Grid.Column="1" Text="{Binding Status}" TextColor="{DynamicResource SecondaryText}" VerticalOptions="Center" />
@@ -62,12 +62,6 @@
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
-
-            <Label x:Name="SignatureLabel" FontSize="13" TextColor="{DynamicResource MutedText}" HorizontalOptions="Center" Margin="0,12">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnSignatureTapped" />
-                </Label.GestureRecognizers>
-            </Label>
 
         </VerticalStackLayout>
     </ScrollView>

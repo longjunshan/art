@@ -22,6 +22,7 @@ La version pour Windows est sur la page des [versions publiées](../../releases/
 - **Une pause** qui arrête le temps et masque la grille.
 - **Une fin sans corvée** : les 9 dernières cases se remplissent seules quand elles sont évidentes.
 - **Un affichage qui s'adapte** au mode clair ou sombre, et à l'orientation de l'écran.
+- **Six thèmes de couleur**, avec de gros chiffres toujours bien contrastés.
 
 ## Niveaux
 

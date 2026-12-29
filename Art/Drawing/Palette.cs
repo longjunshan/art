@@ -1,72 +1,14 @@
 namespace Art.Drawing;
 
 /// <summary>
-/// The colors of the app, for the light or the dark theme. In the XAML files, they are dynamic resources with the same names.
+/// The colors of the app, for the light or the dark mode and the theme of the player. In the XAML files, they are dynamic resources with the same names.
 /// </summary>
 /// <remarks>
-/// On Android, the primary color is also in the colors.xml files.
+/// On Android, the color of the default theme is also in the colors.xml files.
 /// </remarks>
 public class Palette
 {
-	static readonly Palette Light = new()
-	{
-		Background = Colors.White,
-		Ink = Colors.Black,
-		SecondaryText = Color.FromArgb("#555555"),
-		MutedText = Color.FromArgb("#6E6E6E"),
-		KeyCaption = Color.FromArgb("#777777"),
-
-		Primary = Color.FromArgb("#5AABB5"),
-		PrimaryText = Color.FromArgb("#2F7F8A"),
-		PrimaryDark = Color.FromArgb("#2F7F8A"),
-		PrimaryMedium = Color.FromArgb("#93CBD2"),
-		PrimaryLight = Color.FromArgb("#CCE7EA"),
-		PrimaryPale = Color.FromArgb("#EEF7F9"),
-
-		Note = Color.FromArgb("#B8651B"),
-		NoteLight = Color.FromArgb("#F7DCBD"),
-		NotePale = Color.FromArgb("#FDF3E7"),
-
-		Surface = Color.FromArgb("#EFEFEF"),
-		SelectedSurface = Color.FromArgb("#D3D2D5"),
-		RaisedSurface = Colors.White,
-		ThickLine = Colors.Black,
-		ThinLine = Color.FromArgb("#BABABA"),
-
-		Error = Color.FromArgb("#D32F2F"),
-		Warning = Color.FromArgb("#E57373")
-	};
-
-	static readonly Palette Dark = new()
-	{
-		Background = Color.FromArgb("#121617"),
-		Ink = Color.FromArgb("#F1F4F4"),
-		SecondaryText = Color.FromArgb("#BCC4C6"),
-		MutedText = Color.FromArgb("#98A3A6"),
-		KeyCaption = Color.FromArgb("#98A3A6"),
-
-		Primary = Color.FromArgb("#5AABB5"),
-		PrimaryText = Color.FromArgb("#8FD3DC"),
-		PrimaryDark = Color.FromArgb("#2F7F8A"),
-		PrimaryMedium = Color.FromArgb("#2F7F8A"),
-		PrimaryLight = Color.FromArgb("#1F4B51"),
-		PrimaryPale = Color.FromArgb("#1A2B2E"),
-
-		Note = Color.FromArgb("#C87428"),
-		NoteLight = Color.FromArgb("#5A3B1D"),
-		NotePale = Color.FromArgb("#3D2C1A"),
-
-		Surface = Color.FromArgb("#242B2D"),
-		SelectedSurface = Color.FromArgb("#465156"),
-		RaisedSurface = Color.FromArgb("#364043"),
-		ThickLine = Color.FromArgb("#8B979A"),
-		ThinLine = Color.FromArgb("#3B4447"),
-
-		Error = Color.FromArgb("#EF5350"),
-		Warning = Color.FromArgb("#B94A4A")
-	};
-
-	public static Palette Current { get; private set; } = Light;
+	public static Palette Current { get; private set; } = Create(isDark: false);
 
 	public required Color Background { get; init; }
 
@@ -75,9 +17,10 @@ public class Palette
 	/// </summary>
 	public required Color Ink { get; init; }
 	public required Color SecondaryText { get; init; }
-	public required Color MutedText { get; init; }
-	public required Color KeyCaption { get; init; }
 
+	/// <summary>
+	/// The color of the theme, for decorations and for backgrounds that hold a large white text.
+	/// </summary>
 	public required Color Primary { get; init; }
 
 	/// <summary>
@@ -86,12 +29,17 @@ public class Palette
 	public required Color PrimaryText { get; init; }
 
 	/// <summary>
-	/// The primary color for backgrounds that hold a white text.
+	/// The primary color for backgrounds that hold a small white text.
 	/// </summary>
 	public required Color PrimaryDark { get; init; }
 	public required Color PrimaryMedium { get; init; }
 	public required Color PrimaryLight { get; init; }
 	public required Color PrimaryPale { get; init; }
+
+	/// <summary>
+	/// The background of the bar behind the clock, on Android.
+	/// </summary>
+	public required Color StatusBar { get; init; }
 
 	/// <summary>
 	/// Covers the candidates of the selected digit. It is translucent, to stand out from any background.
@@ -123,8 +71,47 @@ public class Palette
 	/// </summary>
 	public static void Apply(AppTheme theme, ResourceDictionary resources)
 	{
-		Current = theme == AppTheme.Dark ? Dark : Light;
+		Current = Create(isDark: theme == AppTheme.Dark);
 		foreach (var property in typeof(Palette).GetProperties().Where(property => property.PropertyType == typeof(Color)))
 			resources[property.Name] = property.GetValue(Current);
+	}
+
+	/// <summary>
+	/// Calculates the colors for the settings of the player.
+	/// </summary>
+	static Palette Create(bool isDark)
+	{
+		Color Pick(string light, string dark) => Color.FromArgb(isDark ? dark : light);
+
+		var theme = Settings.Theme.Color;
+		var background = Pick("#FFFFFF", "#121617");
+		var primaryLight = background.BlendTo(theme, 0.3f);
+		return new Palette
+		{
+			Background = background,
+			Ink = Pick("#000000", "#F1F4F4"),
+			SecondaryText = Pick("#444444", "#BCC4C6"),
+
+			Primary = theme.ReadableOn(Colors.White, 3),
+			PrimaryText = theme.ReadableOn(primaryLight, 5.4),
+			PrimaryDark = theme.ReadableOn(Colors.White, 4.6),
+			PrimaryMedium = background.BlendTo(theme, 0.62f),
+			PrimaryLight = primaryLight,
+			PrimaryPale = background.BlendTo(theme, 0.1f),
+			StatusBar = isDark ? primaryLight : theme,
+
+			Note = Pick("#B8651B", "#C87428"),
+			NoteLight = Pick("#F7DCBD", "#5A3B1D"),
+			NotePale = Pick("#FDF3E7", "#3D2C1A"),
+
+			Surface = Pick("#EFEFEF", "#242B2D"),
+			SelectedSurface = Pick("#D3D2D5", "#465156"),
+			RaisedSurface = Pick("#FFFFFF", "#364043"),
+			ThickLine = Pick("#000000", "#8B979A"),
+			ThinLine = Pick("#8E8E8E", "#626F73"),
+
+			Error = Pick("#D32F2F", "#EF5350"),
+			Warning = Pick("#E57373", "#B94A4A")
+		};
 	}
 }

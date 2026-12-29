@@ -93,12 +93,12 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 
 	void DrawCell(ICanvas canvas, Position position, float cellSize, Color waveColor, float waveHeight)
 	{
-		DrawBackground(canvas, position, cellSize, Blend(board.BackgroundOf(position), waveColor, waveHeight));
+		DrawBackground(canvas, position, cellSize, board.BackgroundOf(position).BlendTo(waveColor, waveHeight));
 		if (board.Grid[position].Value is not int value)
 			return;
 
 		// The digit turns white late and quickly, to stay readable on the intermediate colors.
-		var color = Blend(board.DigitColorOf(position), Colors.White, Math.Clamp((waveHeight - 0.6f) * 5, 0, 1));
+		var color = board.DigitColorOf(position).BlendTo(Colors.White, Math.Clamp((waveHeight - 0.6f) * 5, 0, 1));
 		var fontSize = cellSize * SudokuGridDrawable.DigitScale * (1 + 0.4f * waveHeight);
 		canvas.DrawDigit(value, BoardGeometry.BoundsOf(position, cellSize), board.DigitFontOf(position), fontSize, color);
 	}
@@ -114,7 +114,4 @@ public class WaveDrawable(SudokuGridDrawable board) : IDrawable
 		var (rows, columns) = (first.Row - second.Row, first.Column - second.Column);
 		return MathF.Sqrt(rows * rows + columns * columns);
 	}
-
-	static Color Blend(Color from, Color to, float amount) =>
-		new(from.Red + (to.Red - from.Red) * amount, from.Green + (to.Green - from.Green) * amount, from.Blue + (to.Blue - from.Blue) * amount);
 }

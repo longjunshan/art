@@ -8,13 +8,6 @@ namespace Art.Views;
 /// </summary>
 public class PetView : GraphicsView
 {
-	const string PreferenceKey = "Pet";
-
-	/// <summary>
-	/// The animals to choose from. The last choice is to have none.
-	/// </summary>
-	static readonly Pet?[] Pets = [Pet.Fox, Pet.Panda, null];
-
 	readonly PetDrawable drawable = new();
 	readonly IDispatcherTimer timer;
 	readonly Stopwatch moodTime = Stopwatch.StartNew();
@@ -32,12 +25,6 @@ public class PetView : GraphicsView
 		timer = Dispatcher.CreateTimer();
 		timer.Interval = TimeSpan.FromMilliseconds(100);
 		timer.Tick += (_, _) => Animate();
-	}
-
-	static int PetIndex
-	{
-		get => Preferences.Default.Get(PreferenceKey, 0);
-		set => Preferences.Default.Set(PreferenceKey, value);
 	}
 
 	/// <summary>
@@ -71,13 +58,13 @@ public class PetView : GraphicsView
 
 	void ShowNextPet()
 	{
-		PetIndex = (PetIndex + 1) % Pets.Length;
+		Settings.PetIndex = (Settings.PetIndex + 1) % Pet.All.Length;
 		ShowPet();
 	}
 
 	void ShowPet()
 	{
-		drawable.Pet = Pets[PetIndex];
+		drawable.Pet = Pet.All[Settings.PetIndex].Pet;
 		Invalidate();
 	}
 

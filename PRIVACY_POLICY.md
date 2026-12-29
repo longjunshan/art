@@ -12,7 +12,7 @@ Pour fonctionner, l'application enregistre uniquement sur votre appareil :
 - la grille que vous êtes en train de saisir ;
 - le prénom ou le surnom que vous choisissez pour signer les grilles partagées ;
 - le prénom et le score du joueur qui vous a envoyé une grille, si vous l'ajoutez à l'application ;
-- l'animal que vous choisissez d'afficher.
+- vos réglages : le thème de couleur et l'animal affiché.
 
 L'éditeur n'a jamais accès à ces informations.
 

@@ -47,8 +47,7 @@ public partial class HomePage : ContentPage
 
 	async void OnLessonsClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new LessonListPage());
 
-	async void OnPrivacyClicked(object? sender, EventArgs e) =>
-		await Launcher.Default.OpenAsync("https://github.com/longjunshan/art/blob/main/PRIVACY_POLICY.md");
+	async void OnSettingsClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new SettingsPage());
 
 	async Task OpenAsync(SharedPuzzle sharedPuzzle)
 	{
@@ -58,7 +57,7 @@ public partial class HomePage : ContentPage
 			return;
 		}
 
-		var game = App.GameHistory.Receive(sharedPuzzle, PuzzleSharing.PlayerName);
+		var game = App.GameHistory.Receive(sharedPuzzle, Settings.PlayerName);
 		if (game.IsCompleted)
 			await DisplayAlertAsync($"Vous avez terminé « {game.Name} »", $"Vous : {game.ResultText}\n{game.OpponentText}", "OK");
 		else

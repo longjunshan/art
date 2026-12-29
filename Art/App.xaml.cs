@@ -31,5 +31,14 @@ public partial class App : Application
 		return window;
 	}
 
-	void ApplyTheme() => Palette.Apply(RequestedTheme, Resources);
+	/// <summary>
+	/// Updates the colors after a change of the settings or of the mode of the device.
+	/// </summary>
+	public void ApplyTheme()
+	{
+		Palette.Apply(RequestedTheme, Resources);
+#if ANDROID
+		(Platform.CurrentActivity as MainActivity)?.UpdateStatusBar();
+#endif
+	}
 }

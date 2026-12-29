@@ -19,7 +19,7 @@
                        HeightRequest="18"
                        VerticalOptions="Center"
                        SemanticProperties.Description="Mettre en pause" />
-                <Label x:Name="ClockLabel" FontSize="16" TextColor="{DynamicResource MutedText}" VerticalOptions="Center" />
+                <Label x:Name="ClockLabel" FontSize="16" TextColor="{DynamicResource SecondaryText}" VerticalOptions="Center" />
             </HorizontalStackLayout>
         </Grid>
     </Shell.TitleView>

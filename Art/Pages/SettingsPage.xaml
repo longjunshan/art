@@ -1,0 +1,47 @@
+<ContentPage x:Class="Art.Pages.SettingsPage"
+             Title="Réglages"
+             SafeAreaEdges="Container">
+
+    <Shell.TitleView>
+        <Label Text="Réglages" Style="{StaticResource SubpageTitle}" />
+    </Shell.TitleView>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8" MaximumWidthRequest="480">
+
+            <BoardView x:Name="Preview" WidthRequest="240" HeightRequest="240" InputTransparent="True" HorizontalOptions="Center" Margin="0,8" />
+
+            <Label Text="Thème" TextColor="{DynamicResource SecondaryText}" />
+            <Grid x:Name="ThemeKeys" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" Margin="0,0,0,8" />
+
+            <Border Style="{StaticResource Panel}" Padding="16,12">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Animal" FontSize="16" />
+                    <Grid x:Name="PetButtons" ColumnDefinitions="*,*,*" ColumnSpacing="8" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Panel}" Padding="16,12">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPlayerNameTapped" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="Votre prénom" FontSize="16" />
+                        <Label Text="Il signe les grilles que vous partagez" TextColor="{DynamicResource SecondaryText}" />
+                    </VerticalStackLayout>
+                    <Label x:Name="PlayerNameLabel"
+                           Grid.Column="1"
+                           FontFamily="{x:Static AppFonts.SemiboldFamily}"
+                           FontSize="16"
+                           TextColor="{DynamicResource PrimaryText}"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <Button Text="Confidentialité" Style="{StaticResource PanelSecondaryButton}" BackgroundColor="Transparent" Clicked="OnPrivacyClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

@@ -46,11 +46,12 @@
     <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}" />
 
     <Style TargetType="Button" x:Key="SecondaryButton" BasedOn="{StaticResource PrimaryButton}">
-        <Setter Property="TextColor" Value="{DynamicResource Primary}" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
     </Style>
 
     <Style TargetType="Button" x:Key="PanelPrimaryButton" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryDark}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="Padding" Value="4,0" />
         <Setter Property="CornerRadius" Value="22" />
@@ -58,7 +59,7 @@
     </Style>
 
     <Style TargetType="Button" x:Key="PanelSecondaryButton" BasedOn="{StaticResource PanelPrimaryButton}">
-        <Setter Property="TextColor" Value="{DynamicResource Primary}" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource RaisedSurface}" />
     </Style>
 

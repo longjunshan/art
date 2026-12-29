@@ -10,6 +10,11 @@ namespace Art.Drawing;
 /// <param name="HappyEye">The left eye when the animal is happy.</param>
 public record Pet(string[] Rows, Dictionary<char, Color> Colors, Color EyeColor, Point[] ClosedEye, Point[] HappyEye)
 {
+	/// <summary>
+	/// The animals to choose from. The last choice is to have none.
+	/// </summary>
+	public static (string Name, Pet? Pet)[] All => [("Renard", Fox), ("Panda", Panda), ("Aucun", null)];
+
 	public static Pet Fox { get; } = new(
 		[
 			"..D..........D......",

@@ -29,8 +29,8 @@ public class DigitKey : Border
 			HorizontalOptions = LayoutOptions.Center
 		};
 
-		digitLabel.SetDynamicResource(Label.TextColorProperty, nameof(Palette.Primary));
-		remainingLabel.SetDynamicResource(Label.TextColorProperty, nameof(Palette.KeyCaption));
+		digitLabel.SetDynamicResource(Label.TextColorProperty, nameof(Palette.PrimaryText));
+		remainingLabel.SetDynamicResource(Label.TextColorProperty, nameof(Palette.SecondaryText));
 
 		StrokeThickness = 0;
 		StrokeShape = new RoundRectangle { CornerRadius = 6 };
@@ -58,7 +58,7 @@ public class DigitKey : Border
 	/// </summary>
 	public void ResizeText(double keyHeight)
 	{
-		digitLabel.FontSize = Math.Clamp(keyHeight * 0.48, 1, 28);
-		remainingLabel.FontSize = Math.Clamp(keyHeight * 0.24, 1, 13);
+		digitLabel.FontSize = Math.Clamp(keyHeight * 0.48, 1, 38);
+		remainingLabel.FontSize = Math.Clamp(keyHeight * 0.24, 1, 17);
 	}
 }
