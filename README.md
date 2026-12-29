@@ -1,21 +1,23 @@
 # Art of Sudoku
 
-Un Sudoku pour iPhone, iPad, Mac et Android, qui explique les techniques de résolution au lieu de donner la réponse.
+Un Sudoku pour iPhone, iPad, Mac et Android, qui explique les techniques de résolution au lieu de donner la réponse. Un renard ou un panda en pixel art vous tient compagnie.
 
-![Une chaîne dessinée par le joueur, une astuce expliquée et le mode sombre](screenshots.png)
+![La page d'accueil, une chaîne dessinée par le joueur, une astuce expliquée et une leçon en mode sombre](screenshots.png)
 
 ## Fonctionnalités
 
 - **Des grilles illimitées**, créées sur l'appareil, sur six niveaux de difficulté.
 - **Des astuces pédagogiques** : l'application liste les techniques possibles, puis dessine et explique celle que vous choisissez.
+- **Des leçons interactives** pour découvrir les gestes, puis les chaînes, sur une vraie grille.
 - **Des chaînes à dessiner** sur la grille, pour suivre un raisonnement d'un candidat à l'autre.
+- **Un compagnon** qui réagit à la partie : il réfléchit pendant une astuce, s'inquiète d'un chiffre en double et fait la fête à la fin. On le touche pour en changer ou le cacher.
 - **Un score** qui dépend de la difficulté de la grille, des astuces utilisées et du temps passé.
 - **Un historique** des parties, à reprendre ou à rejouer.
-- **Le partage d'une grille** par message, pour comparer les scores.
+- **Des défis** : partagez une grille par message, et comparez vos scores.
 - **La saisie de vos propres grilles**, par exemple celles d'un journal.
 - **Une pause** qui arrête le temps et masque la grille.
 - **Une fin sans corvée** : les 9 dernières cases se remplissent seules quand elles sont évidentes.
-- **Un mode clair et un mode sombre**, selon le réglage de l'appareil.
+- **Un affichage qui s'adapte** au mode clair ou sombre, et à l'orientation de l'écran.
 
 ## Niveaux
 
@@ -63,6 +65,8 @@ dotnet test Art.Tests
 
 Pour ajouter une technique de résolution, il suffit d'implémenter `ITechnique` et de l'ajouter à la liste de `Solver`.
 
+Pour ajouter une leçon, il suffit d'une grille et d'une liste d'étapes dans `Lesson`. Les tests vérifient que chaque geste est possible.
+
 ## Assistance et confidentialité
 
 Une question ou un problème ? [Ouvrez un ticket](../../issues).
@@ -72,3 +76,7 @@ L'application ne collecte aucune donnée : voir la [politique de confidentialit�
 ## Licence
 
 Le code est publié sous [licence MIT](LICENSE). La police [Open Sans](https://fonts.google.com/specimen/Open+Sans) est distribuée sous [licence Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+---
+
+Fait en 🇫🇷 avec ❤️
