@@ -24,7 +24,7 @@ De même, l'application ne lit le presse-papiers que lorsque vous touchez « Dé
 
 ## Conservation et suppression
 
-Vos données restent sur votre appareil tant que vous gardez l'application. Pour les effacer, supprimez l'application. Sur Windows, supprimez aussi le dossier `%LOCALAPPDATA%\longjunshan`.
+Vos données restent sur votre appareil tant que vous gardez l'application. Pour les effacer, supprimez l'application. Sur Windows, supprimez aussi le dossier `%LOCALAPPDATA%\longjunshan` et, sur Mac, le dossier `~/Library/Containers/com.adelonem.Sudoku`.
 
 Si vous avez activé la sauvegarde de votre appareil, par exemple avec iCloud ou Google, une copie de ces données peut s'y trouver. Cette sauvegarde vous appartient et se gère dans les réglages de votre appareil.
 

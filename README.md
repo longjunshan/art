@@ -2,11 +2,11 @@
 
 Un Sudoku pour iPhone, iPad, Mac, Windows et Android, qui explique les techniques de résolution au lieu de donner la réponse. Un renard ou un panda en pixel art vous tient compagnie.
 
-![La page d'accueil, une chaîne dessinée par le joueur, une astuce expliquée et une leçon en mode sombre](screenshots.png)
+![La page d'accueil, une chaîne dessinée par le joueur, une astuce expliquée et une leçon en mode sombre avec le thème violet](screenshots.png)
 
 ## Télécharger
 
-La version pour Windows est sur la page des [versions publiées](../../releases/latest), avec les instructions d'installation.
+Les versions pour Windows et Android sont sur la page des [versions publiées](../../releases/latest), avec les instructions d'installation.
 
 ## Fonctionnalités
 
@@ -73,7 +73,7 @@ Pour ajouter une technique de résolution, il suffit d'implémenter `ITechnique`
 
 Pour ajouter une leçon, il suffit d'une grille et d'une liste d'étapes dans `Lesson`. Les tests vérifient que chaque geste est possible.
 
-Pour publier une version, il suffit d'écrire son texte dans `.github/releases`, puis d'envoyer une étiquette Git comme `v2.1`. GitHub compile alors la version Windows et prépare un brouillon de publication.
+Pour publier une version, il suffit d'écrire son texte dans `.github/releases`, puis d'envoyer une étiquette Git comme `v2.1`. GitHub compile alors la version Windows et prépare un brouillon de publication. La version Android doit être signée : elle se compile à part, puis s'ajoute au brouillon.
 
 ## Assistance et confidentialité
 
