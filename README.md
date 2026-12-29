@@ -68,6 +68,8 @@ Pour ajouter une technique de résolution, il suffit d'implémenter `ITechnique`
 
 Pour ajouter une leçon, il suffit d'une grille et d'une liste d'étapes dans `Lesson`. Les tests vérifient que chaque geste est possible.
 
+Pour publier une version, il suffit d'écrire son texte dans `.github/releases`, puis d'envoyer une étiquette Git comme `v2.1`. GitHub compile alors la version Windows et prépare un brouillon de publication.
+
 ## Assistance et confidentialité
 
 Une question ou un problème ? [Ouvrez un ticket](../../issues).
