@@ -1,3 +1,4 @@
+using Art.History;
 using Art.Lessons;
 using Art.Models;
 using Art.Solving;
@@ -165,8 +166,8 @@ public partial class LessonPage : ContentPage
 
 	async void OnStartClicked(object? sender, EventArgs e)
 	{
-		if (await LoadingView.StartGameAsync(lesson.NextLevel))
-			Navigation.RemovePage(this);
+		if (await LoadingView.CreateGameAsync(lesson.NextLevel) is Game game)
+			await this.ReplaceWithAsync(new GamePage(game));
 	}
 
 	async void OnSkipClicked(object? sender, EventArgs e) => await Navigation.PopAsync();

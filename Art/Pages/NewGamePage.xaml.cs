@@ -1,4 +1,5 @@
 using Art.Generation;
+using Art.History;
 
 namespace Art.Pages;
 
@@ -12,17 +13,12 @@ public partial class NewGamePage : ContentPage
 		LoadingView.Cancel();
 	}
 
-	// The next page replaces this one, so that the back button returns to the home page.
-
 	async void OnDifficultyTapped(object? sender, TappedEventArgs e)
 	{
-		if (await LoadingView.StartGameAsync((Difficulty)((Border)sender!).BindingContext))
-			Navigation.RemovePage(this);
+		var difficulty = (Difficulty)((Border)sender!).BindingContext;
+		if (await LoadingView.CreateGameAsync(difficulty) is Game game)
+			await this.ReplaceWithAsync(new GamePage(game));
 	}
 
-	async void OnEnterClicked(object? sender, EventArgs e)
-	{
-		await Navigation.PushAsync(new EntryPage());
-		Navigation.RemovePage(this);
-	}
+	async void OnEnterClicked(object? sender, EventArgs e) => await this.ReplaceWithAsync(new EntryPage());
 }

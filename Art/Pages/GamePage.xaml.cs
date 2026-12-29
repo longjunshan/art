@@ -294,9 +294,8 @@ public partial class GamePage : ContentPage
 
 	async void OnNewGameRequested(object? sender, EventArgs e)
 	{
-		// The new game replaces this one, so that the back button doesn't return to a completed grid.
-		if (await LoadingView.StartGameAsync(difficulty!))
-			Navigation.RemovePage(this);
+		if (await LoadingView.CreateGameAsync(difficulty!) is Game game)
+			await this.ReplaceWithAsync(new GamePage(game));
 	}
 
 	async void OnShareRequested(object? sender, EventArgs e) => await PuzzleSharing.ShareAsync(this, session.Game);

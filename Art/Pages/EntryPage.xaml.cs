@@ -78,7 +78,6 @@ public partial class EntryPage : ContentPage
 		// The game is saved even before the first move, because the player has spent time entering it.
 		var game = Game.Create(string.IsNullOrWhiteSpace(name) ? DefaultName : name.Trim(), puzzle);
 		App.GameHistory.Save(game);
-		await Navigation.PushAsync(new GamePage(game));
-		Navigation.RemovePage(this);
+		await this.ReplaceWithAsync(new GamePage(game));
 	}
 }

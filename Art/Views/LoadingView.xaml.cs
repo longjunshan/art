@@ -1,11 +1,10 @@
 using Art.Generation;
 using Art.History;
-using Art.Pages;
 
 namespace Art.Views;
 
 /// <summary>
-/// Covers a page while a puzzle is being created, then opens the puzzle.
+/// Covers a page while a puzzle is being created.
 /// </summary>
 public partial class LoadingView : ContentView
 {
@@ -14,12 +13,13 @@ public partial class LoadingView : ContentView
 	public LoadingView() => InitializeComponent();
 
 	/// <summary>
-	/// Creates a puzzle and opens it. Returns false if the player has cancelled.
+	/// Creates a game, or returns null if the player has cancelled.
+	/// Once the game is created, the view stays visible until the page is replaced.
 	/// </summary>
-	public async Task<bool> StartGameAsync(Difficulty difficulty)
+	public async Task<Game?> CreateGameAsync(Difficulty difficulty)
 	{
 		if (IsVisible)
-			return false;
+			return null;
 
 		// The view fades in, so that it goes almost unnoticed when the creation is quick.
 		Opacity = 0;
@@ -27,18 +27,11 @@ public partial class LoadingView : ContentView
 		_ = this.FadeToAsync(1, 500);
 		cancellation = new CancellationTokenSource();
 
-		try
-		{
-			if (await Generator.GenerateAsync(difficulty, cancellation.Token) is not string puzzle)
-				return false;
+		if (await Generator.GenerateAsync(difficulty, cancellation.Token) is string puzzle)
+			return Game.Create(difficulty.Name, puzzle);
 
-			await Navigation.PushAsync(new GamePage(Game.Create(difficulty.Name, puzzle)));
-			return true;
-		}
-		finally
-		{
-			IsVisible = false;
-		}
+		IsVisible = false;
+		return null;
 	}
 
 	public void Cancel() => cancellation.Cancel();
