@@ -1,4 +1,4 @@
-namespace Art.Pages;
+namespace Art.Lessons;
 
 public enum LessonGesture
 {

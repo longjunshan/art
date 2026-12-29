@@ -1,3 +1,4 @@
+using Art.Lessons;
 using Art.Models;
 using Art.Solving;
 using Art.Views;

@@ -1,3 +1,5 @@
+using Art.Lessons;
+
 namespace Art.Pages;
 
 public partial class LessonListPage : ContentPage

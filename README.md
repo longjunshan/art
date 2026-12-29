@@ -57,7 +57,7 @@ dotnet test Art.Tests
 
 ## Organisation du code
 
-- `Art.Core` : le modèle de la grille, la résolution, la création des grilles et l'historique, sans dépendance à l'interface.
+- `Art.Core` : le modèle de la grille, la résolution, la création des grilles, l'historique et les leçons, sans dépendance à l'interface.
 - `Art` : l'interface .NET MAUI.
 - `Art.Tests` : les tests de `Art.Core`.
 

@@ -1,6 +1,6 @@
 using Art.Models;
 
-namespace Art.Pages;
+namespace Art.Lessons;
 
 /// <summary>
 /// A gesture that the player has to make during a lesson.

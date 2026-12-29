@@ -22,26 +22,36 @@ public record Difficulty(string Name, string Description, int GivenDigits, ITech
 	/// </summary>
 	public int MinBottlenecks { get; init; }
 
+	public static Difficulty Easy { get; } = new(
+		"Facile", "Singletons, pour débuter", 38, UpTo(TechniqueLevel.Singles));
+
+	public static Difficulty Medium { get; } = new(
+		"Moyen", "Candidats verrouillés", 32, UpTo(TechniqueLevel.LockedCandidates), new Requirement(Only(TechniqueLevel.LockedCandidates), 2));
+
+	public static Difficulty Hard { get; } = new(
+		"Difficile", "Paires et triplets", 28, UpTo(TechniqueLevel.Subsets), new Requirement(Only(TechniqueLevel.Subsets), 2));
+
+	public static Difficulty Expert { get; } = new(
+		"Expert", "X-Wing, Skyscraper, Turbot Fish", 26, UpTo(TechniqueLevel.Patterns), new Requirement(Only(TechniqueLevel.Patterns), 1, 3));
+
+	public static Difficulty Extreme { get; } = new(
+		"Extrême", "XY-Wing, W-Wing, X-Chain", 24, UpTo(TechniqueLevel.Chains), new Requirement(Only(TechniqueLevel.Chains), 1))
+	{
+		IsSymmetrical = false,
+		MinBottlenecks = 3
+	};
+
+	public static Difficulty Diabolical { get; } = new(
+		"Diabolique", "Chaînes alternées", 22, UpTo(TechniqueLevel.Hardest), new Requirement(Only(TechniqueLevel.Hardest), 1))
+	{
+		IsSymmetrical = false,
+		MinBottlenecks = 4
+	};
+
 	/// <summary>
 	/// The levels, from the easiest to the hardest.
 	/// </summary>
-	public static Difficulty[] All { get; } =
-	[
-		new("Facile", "Singletons, pour débuter", 38, UpTo(TechniqueLevel.Singles)),
-		new("Moyen", "Candidats verrouillés", 32, UpTo(TechniqueLevel.LockedCandidates), new Requirement(Only(TechniqueLevel.LockedCandidates), 2)),
-		new("Difficile", "Paires et triplets", 28, UpTo(TechniqueLevel.Subsets), new Requirement(Only(TechniqueLevel.Subsets), 2)),
-		new("Expert", "X-Wing, Skyscraper, Turbot Fish", 26, UpTo(TechniqueLevel.Patterns), new Requirement(Only(TechniqueLevel.Patterns), 1, 3)),
-		new("Extrême", "XY-Wing, W-Wing, X-Chain", 24, UpTo(TechniqueLevel.Chains), new Requirement(Only(TechniqueLevel.Chains), 1))
-		{
-			IsSymmetrical = false,
-			MinBottlenecks = 3
-		},
-		new("Diabolique", "Chaînes alternées", 22, UpTo(TechniqueLevel.Hardest), new Requirement(Only(TechniqueLevel.Hardest), 1))
-		{
-			IsSymmetrical = false,
-			MinBottlenecks = 4
-		}
-	];
+	public static Difficulty[] All { get; } = [Easy, Medium, Hard, Expert, Extreme, Diabolical];
 
 	static ITechnique[] UpTo(TechniqueLevel level) =>
 		[.. Solver.Techniques.Where(technique => technique.Level <= level)];

@@ -4,4 +4,5 @@
 [assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Views")]
 [assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Generation", AssemblyName = "Art.Core")]
 [assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.History", AssemblyName = "Art.Core")]
+[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Lessons", AssemblyName = "Art.Core")]
 [assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Art.Solving", AssemblyName = "Art.Core")]

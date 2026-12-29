@@ -1,7 +1,7 @@
 using Art.Generation;
 using Art.Models;
 
-namespace Art.Pages;
+namespace Art.Lessons;
 
 /// <summary>
 /// A lesson on a grid already started, where the player makes some gestures one after the other.
@@ -25,7 +25,7 @@ public record Lesson(
 			new(LessonGesture.AskForHint, "Le 5 est noté en petit. Vous êtes bloqué ? Touchez l'ampoule.")
 		],
 		"L'ampoule vous montrera une technique, et vous l'expliquera.",
-		Difficulty.All[0]);
+		Difficulty.Easy);
 
 	public static Lesson Chains { get; } = new(
 		"Les chaînes",
@@ -41,7 +41,7 @@ public record Lesson(
 			new(LessonGesture.ToggleCandidate, "Un des deux bouts est donc vrai. Cette case voit les deux : touchez-la pour retirer son 9.", 9, new Position(8, 8))
 		],
 		"Voilà à quoi sert une chaîne : éliminer un candidat avec certitude !",
-		Difficulty.All[4]);
+		Difficulty.Extreme);
 
 	public static Lesson[] All { get; } = [Gestures, Chains];
 }

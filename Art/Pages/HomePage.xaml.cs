@@ -1,4 +1,5 @@
 using Art.History;
+using Art.Lessons;
 using Art.Solving;
 
 namespace Art.Pages;
