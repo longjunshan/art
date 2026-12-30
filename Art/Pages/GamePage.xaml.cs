@@ -120,7 +120,7 @@ public partial class GamePage : ContentPage
 	void Refresh()
 	{
 		if (Board.SelectedDigit is int selectedDigit && grid.IsComplete(selectedDigit))
-			Board.SelectedDigit = NextDigitToPlace(selectedDigit);
+			SelectDigit(NextDigitToPlace(selectedDigit));
 
 		Keypad.Update(grid, Board.SelectedDigit);
 		UndoKey.CanBeHeld = !grid.IsUntouched;
@@ -137,10 +137,19 @@ public partial class GamePage : ContentPage
 
 	void OnDigitTapped(object? sender, int digit)
 	{
-		Board.SelectedDigit = digit;
+		SelectDigit(digit);
 		Board.ForgetLastTap();
 		Pet.WakeUp();
 		Refresh();
+	}
+
+	/// <summary>
+	/// Chooses the digit to use on the grid. The cells around the last one are no longer shaded, as if they were linked to this digit.
+	/// </summary>
+	void SelectDigit(int? digit)
+	{
+		Board.SelectedDigit = digit;
+		Board.SelectedCell = null;
 	}
 
 	void OnCellTapped(object? sender, CellTap tap)

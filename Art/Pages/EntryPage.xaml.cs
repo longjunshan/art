@@ -35,6 +35,7 @@ public partial class EntryPage : ContentPage
 	void OnDigitTapped(object? sender, int digit)
 	{
 		Board.SelectedDigit = digit;
+		Board.SelectedCell = null;
 		Refresh();
 	}
 
