@@ -6,6 +6,8 @@ Un Sudoku pour iPhone, iPad, Mac, Windows et Android, qui explique les technique
 
 ## Télécharger
 
+La version pour iPhone et iPad est sur l'[App Store](https://apps.apple.com/fr/app/art-of-sudoku/id6762877524), en France.
+
 Les versions pour Windows et Android sont sur la page des [versions publiées](../../releases/latest), avec les instructions d'installation.
 
 ## Fonctionnalités
