@@ -53,6 +53,12 @@ public class DigitKey : Border
 		SetDynamicResource(BackgroundColorProperty, isSelected ? nameof(Palette.SelectedSurface) : nameof(Palette.Surface));
 	}
 
+	public void ShowAsNote(bool isNote)
+	{
+		digitLabel.Scale = isNote ? 0.6 : 1;
+		digitLabel.SetDynamicResource(Label.TextColorProperty, isNote ? nameof(Palette.SecondaryText) : nameof(Palette.PrimaryText));
+	}
+
 	/// <summary>
 	/// Adapts the text to the height of the key, for small phones.
 	/// </summary>

@@ -78,7 +78,7 @@
     </Style>
 
     <Style TargetType="ImageButton" x:Key="RenameButton" BasedOn="{StaticResource IconButton}">
-        <Setter Property="Source" Value="{AppThemeBinding Light=rename.png, Dark=rename_dark.png}" />
+        <Setter Property="Source" Value="{AppThemeBinding Light=pencil.png, Dark=pencil_dark.png}" />
         <Setter Property="SemanticProperties.Description" Value="Renommer" />
     </Style>
 

@@ -19,6 +19,20 @@ public class Keypad : Grid
 	/// </summary>
 	public bool HidesCompleteDigits { get; set; }
 
+	/// <summary>
+	/// Whether the digits are small, because they are written as candidates.
+	/// </summary>
+	public bool ShowsNotes
+	{
+		get;
+		set
+		{
+			field = value;
+			foreach (var key in keys)
+				key.ShowAsNote(value);
+		}
+	}
+
 	public Keypad()
 	{
 		ColumnSpacing = RowSpacing = 4;

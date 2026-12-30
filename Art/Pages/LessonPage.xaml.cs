@@ -12,6 +12,7 @@ namespace Art.Pages;
 public partial class LessonPage : ContentPage
 {
 	readonly Lesson lesson;
+	readonly LessonStep[] steps;
 	readonly SudokuGrid grid;
 	readonly ChainNote chain;
 	readonly IDispatcherTimer targetTimer;
@@ -21,8 +22,16 @@ public partial class LessonPage : ContentPage
 	{
 		InitializeComponent();
 		this.lesson = lesson;
+		steps = Settings.IsCellFirst ? lesson.CellFirstSteps : lesson.Steps;
 		Title = TitleLabel.Text = lesson.Name;
 		StartButton.Text = $"Commencer une grille {lesson.NextLevel.Name}";
+
+		// The pencil is only useful to a player who chooses the cell first.
+		if (!Settings.IsCellFirst)
+		{
+			ActionKeys.Remove(NotesKey);
+			ActionKeys.ColumnDefinitions.RemoveAt(3);
+		}
 
 		grid = new SudokuGrid(lesson.Puzzle);
 		grid.Restore(lesson.Digits, lesson.Candidates);
@@ -39,7 +48,7 @@ public partial class LessonPage : ContentPage
 	/// <summary>
 	/// What the player has to do, or null at the end.
 	/// </summary>
-	LessonStep? Step => stepIndex < lesson.Steps.Length ? lesson.Steps[stepIndex] : null;
+	LessonStep? Step => stepIndex < steps.Length ? steps[stepIndex] : null;
 
 	protected override void OnAppearing()
 	{
@@ -68,7 +77,7 @@ public partial class LessonPage : ContentPage
 		MessageLabel.Text = Step?.Message ?? lesson.Conclusion;
 		if (Step is { Digit: > 0, Gesture: not LessonGesture.SelectDigit })
 			Board.SelectedDigit = Step.Digit;
-		Keypad.Update(grid, Board.SelectedDigit);
+		Keypad.Update(grid, Settings.IsCellFirst ? null : Board.SelectedDigit);
 
 		ChainPanel.IsVisible = Board.IsEditingChain = Step?.Gesture == LessonGesture.ContinueChain;
 		EndPanel.IsVisible = Step is null;
@@ -78,8 +87,10 @@ public partial class LessonPage : ContentPage
 
 	void AnimateTarget()
 	{
-		if (Step?.Gesture == LessonGesture.SelectDigit)
+		if (Step?.Gesture is LessonGesture.SelectDigit or LessonGesture.EnterDigit)
 			Pulse(Keypad.KeyOf(Step.Digit));
+		else if (Step?.Gesture == LessonGesture.TakeNotes)
+			Pulse(NotesKey);
 		else if (Step?.Gesture == LessonGesture.AskForHint)
 			Pulse(HintKey);
 		else if (Step is not null)
@@ -94,18 +105,35 @@ public partial class LessonPage : ContentPage
 
 	void OnDigitTapped(object? sender, int digit)
 	{
-		if (Step?.Gesture != LessonGesture.SelectDigit)
+		if (Step is not { Gesture: LessonGesture.SelectDigit or LessonGesture.EnterDigit } step)
 			return;
 
-		if (digit == Step.Digit)
-			Continue();
-		else
-			MessageLabel.Text = $"Presque ! Touchez le {Step.Digit}, sur la touche qui bouge.";
+		if (digit != step.Digit)
+		{
+			MessageLabel.Text = $"Presque ! Touchez le {step.Digit}, sur la touche qui bouge.";
+			return;
+		}
+
+		if (step.Gesture == LessonGesture.EnterDigit && NotesKey.IsActive)
+			grid.ToggleCandidate(step.Cell, digit);
+		else if (step.Gesture == LessonGesture.EnterDigit)
+			grid.ToggleValue(step.Cell, digit);
+		Continue();
+	}
+
+	void OnNotesTapped(object? sender, EventArgs e)
+	{
+		if (Step?.Gesture != LessonGesture.TakeNotes)
+			return;
+
+		NotesKey.IsActive = Keypad.ShowsNotes = true;
+		Continue();
 	}
 
 	async void OnCellTapped(object? sender, CellTap tap)
 	{
-		if (Step is not LessonStep step || step.Gesture is LessonGesture.SelectDigit or LessonGesture.AskForHint)
+		if (Step is not LessonStep step
+			|| step.Gesture is LessonGesture.SelectDigit or LessonGesture.EnterDigit or LessonGesture.TakeNotes or LessonGesture.AskForHint)
 			return;
 
 		if (tap.Cell != step.Cell)
@@ -118,6 +146,11 @@ public partial class LessonPage : ContentPage
 
 		switch (step.Gesture)
 		{
+			case LessonGesture.SelectCell:
+				Board.SelectedCell = step.Cell;
+				Continue();
+				break;
+
 			case LessonGesture.PlaceDigit when tap.IsDoubleTap:
 				grid.ToggleValue(step.Cell, step.Digit);
 				Board.SelectedCell = step.Cell;

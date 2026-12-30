@@ -14,6 +14,7 @@ Les versions pour Windows et Android sont sur la page des [versions publiées](.
 
 - **Des grilles illimitées**, créées sur l'appareil, sur six niveaux de difficulté.
 - **Des astuces pédagogiques** : l'application liste les techniques possibles, puis dessine et explique celle que vous choisissez.
+- **Deux façons de saisir** : choisir la case d'abord, ou le chiffre d'abord.
 - **Des leçons interactives** pour découvrir les gestes, puis les chaînes, sur une vraie grille.
 - **Des chaînes à dessiner** sur la grille, pour suivre un raisonnement d'un candidat à l'autre.
 - **Un compagnon** qui réagit à la partie : il réfléchit pendant une astuce, s'inquiète d'un chiffre en double et fait la fête à la fin. On le touche pour en changer ou le cacher.

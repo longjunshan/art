@@ -38,6 +38,11 @@ public class SudokuGridDrawable : IDrawable
 	/// </summary>
 	public bool IsContentHidden { get; set; }
 
+	/// <summary>
+	/// The digit highlighted in the whole grid: the selected one or, if there is none, the one of the selected cell.
+	/// </summary>
+	int? HighlightedDigit => SelectedDigit ?? (SelectedCell is Position cell ? Grid[cell].Value : null);
+
 	IReadOnlyList<Candidate> VisibleChain => Hint is null && Chain is { IsVisible: true } ? Chain.Candidates : [];
 
 	public void Draw(ICanvas canvas, RectF dirtyRect)
@@ -52,6 +57,8 @@ public class SudokuGridDrawable : IDrawable
 		DrawBackgrounds(canvas, cellSize);
 		DrawCells(canvas, cellSize);
 		DrawBorders(canvas, cellSize);
+		if (Settings.IsCellFirst && Hint is null && !IsEditingChain && SelectedCell is Position selectedCell)
+			DrawFrame(canvas, selectedCell, cellSize);
 		if (Hint is not null)
 			DrawChain(canvas, Hint.Chain, Palette.Current.PrimaryText, isStrong: index => index % 2 == 0, cellSize);
 
@@ -83,8 +90,8 @@ public class SudokuGridDrawable : IDrawable
 
 	bool IsHighlighted(Position position)
 	{
-		var hasSelectedDigit = SelectedDigit is not null && Grid[position].Value == SelectedDigit;
-		return Hint is null && !IsEditingChain && (position == SelectedCell || hasSelectedDigit);
+		var hasHighlightedDigit = HighlightedDigit is not null && Grid[position].Value == HighlightedDigit;
+		return Hint is null && !IsEditingChain && (position == SelectedCell || hasHighlightedDigit);
 	}
 
 	void DrawBackgrounds(ICanvas canvas, float cellSize)
@@ -143,7 +150,7 @@ public class SudokuGridDrawable : IDrawable
 	}
 
 	(Color Text, Color? Highlight) SelectionColorsOf(Candidate candidate) =>
-		candidate.Digit == SelectedDigit && !IsEditingChain ? (Palette.Current.PrimaryText, Palette.Current.CandidateHighlight) : (Palette.Current.SecondaryText, null);
+		candidate.Digit == HighlightedDigit && !IsEditingChain ? (Palette.Current.PrimaryText, Palette.Current.CandidateHighlight) : (Palette.Current.SecondaryText, null);
 
 	(Color Text, Color? Highlight) ChainColorsOf(Candidate candidate) =>
 		candidate == VisibleChain[0] || candidate == VisibleChain[^1] ? (Colors.White, Palette.Current.Note) : (Palette.Current.SecondaryText, Palette.Current.NoteLight);
@@ -168,6 +175,16 @@ public class SudokuGridDrawable : IDrawable
 			canvas.StrokeSize = i % SudokuGrid.Size == 0 ? 4 : 2;
 			DrawLines(canvas, i, cellSize);
 		}
+	}
+
+	/// <summary>
+	/// Draws a frame inside a cell, to show where the next digit goes.
+	/// </summary>
+	static void DrawFrame(ICanvas canvas, Position position, float cellSize)
+	{
+		canvas.StrokeColor = Palette.Current.PrimaryDark;
+		canvas.StrokeSize = cellSize * 0.05f;
+		canvas.DrawRectangle(BoardGeometry.BoundsOf(position, cellSize).Inflate(-cellSize * 0.03f, -cellSize * 0.03f));
 	}
 
 	/// <summary>

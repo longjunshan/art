@@ -29,18 +29,21 @@
             <BoardView x:Name="Board" CellTapped="OnCellTapped" CandidateHeld="OnCandidateHeld" />
 
             <Keypad x:Name="Keypad" DigitTapped="OnDigitTapped">
-                <Border Style="{StaticResource ActionKey}">
-                    <Image Source="{AppThemeBinding Light=candidates.png, Dark=candidates_dark.png}" Style="{StaticResource ActionIcon}" />
-                </Border>
-                <Border x:Name="HintKey" Grid.Column="1" Style="{StaticResource ActionKey}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnHintTapped" />
-                    </Border.GestureRecognizers>
-                    <Image Source="{AppThemeBinding Light=hint.png, Dark=hint_dark.png}" Style="{StaticResource ActionIcon}" />
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource ActionKey}">
-                    <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" />
-                </Border>
+                <Grid x:Name="ActionKeys" Grid.ColumnSpan="3" ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                    <Border Style="{StaticResource ActionKey}">
+                        <Image Source="{AppThemeBinding Light=candidates.png, Dark=candidates_dark.png}" Style="{StaticResource ActionIcon}" />
+                    </Border>
+                    <Border x:Name="HintKey" Grid.Column="1" Style="{StaticResource ActionKey}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnHintTapped" />
+                        </Border.GestureRecognizers>
+                        <Image Source="{AppThemeBinding Light=hint.png, Dark=hint_dark.png}" Style="{StaticResource ActionIcon}" />
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource ActionKey}">
+                        <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" />
+                    </Border>
+                    <NotesKey x:Name="NotesKey" Grid.Column="3" Tapped="OnNotesTapped" />
+                </Grid>
             </Keypad>
 
             <!-- The chain can only be drawn on the grid, so that the player follows the lesson. -->

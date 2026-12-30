@@ -25,13 +25,44 @@ public class LessonTests
 	[MemberData(nameof(Lessons))]
 	public void EveryGestureIsPossible(Lesson lesson)
 	{
+		var grid = Play(lesson, lesson.Steps);
+		var cellFirstGrid = Play(lesson, lesson.CellFirstSteps);
+
+		Assert.Equal(grid.Digits, cellFirstGrid.Digits);
+		Assert.Equal(grid.Candidates, cellFirstGrid.Candidates);
+	}
+
+	static SudokuGrid Play(Lesson lesson, LessonStep[] steps)
+	{
 		var grid = CreateGrid(lesson);
 		var chain = new ChainNote(grid);
+		Position? selectedCell = null;
+		var isTakingNotes = false;
 
-		foreach (var (gesture, _, digit, cell) in lesson.Steps)
+		foreach (var (gesture, _, digit, cell) in steps)
 		{
 			switch (gesture)
 			{
+				case LessonGesture.SelectCell:
+					Assert.True(grid[cell].IsEmpty);
+					selectedCell = cell;
+					break;
+
+				case LessonGesture.TakeNotes:
+					isTakingNotes = true;
+					break;
+
+				case LessonGesture.EnterDigit when isTakingNotes:
+					Assert.Equal(selectedCell, cell);
+					grid.ToggleCandidate(cell, digit);
+					break;
+
+				case LessonGesture.EnterDigit:
+					Assert.Equal(selectedCell, cell);
+					Assert.Equal(grid.SolutionAt(cell), digit);
+					grid.ToggleValue(cell, digit);
+					break;
+
 				case LessonGesture.PlaceDigit:
 					Assert.Equal(grid.SolutionAt(cell), digit);
 					grid.ToggleValue(cell, digit);
@@ -52,6 +83,7 @@ public class LessonTests
 					break;
 			}
 		}
+		return grid;
 	}
 
 	[Fact]

@@ -21,6 +21,13 @@ public partial class GamePage : ContentPage
 		InitializeComponent();
 		Title = TitleLabel.Text = game.Name;
 
+		// The pencil is only useful to a player who chooses the cell first.
+		if (!Settings.IsCellFirst)
+		{
+			ActionKeys.Remove(NotesKey);
+			ActionKeys.ColumnDefinitions.RemoveAt(3);
+		}
+
 		// The puzzles entered by a player have no difficulty.
 		difficulty = Difficulty.Find(game.Name);
 
@@ -137,9 +144,15 @@ public partial class GamePage : ContentPage
 
 	void OnDigitTapped(object? sender, int digit)
 	{
+		Pet.WakeUp();
+		if (Settings.IsCellFirst)
+		{
+			EnterDigit(digit);
+			return;
+		}
+
 		SelectDigit(digit);
 		Board.ForgetLastTap();
-		Pet.WakeUp();
 		Refresh();
 	}
 
@@ -151,6 +164,22 @@ public partial class GamePage : ContentPage
 		Board.SelectedDigit = digit;
 		Board.SelectedCell = null;
 	}
+
+	/// <summary>
+	/// Writes a digit in the selected cell, or erases it if it is already there.
+	/// </summary>
+	void EnterDigit(int digit)
+	{
+		if (Board.SelectedCell is not Position cell || grid[cell].IsGiven)
+			return;
+
+		if (!NotesKey.IsActive)
+			grid.ToggleValue(cell, digit);
+		else if (grid[cell].IsEmpty)
+			grid.ToggleCandidate(cell, digit);
+	}
+
+	void OnNotesTapped(object? sender, EventArgs e) => NotesKey.IsActive = Keypad.ShowsNotes = !NotesKey.IsActive;
 
 	void OnCellTapped(object? sender, CellTap tap)
 	{

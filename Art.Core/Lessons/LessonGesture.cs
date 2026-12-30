@@ -3,9 +3,24 @@ namespace Art.Lessons;
 public enum LessonGesture
 {
 	/// <summary>
-	/// Tap a digit of the keypad.
+	/// Tap a digit of the keypad, to use it on the grid.
 	/// </summary>
 	SelectDigit,
+
+	/// <summary>
+	/// Tap a cell, to fill it with the keypad.
+	/// </summary>
+	SelectCell,
+
+	/// <summary>
+	/// Tap a digit of the keypad, to write it in the selected cell.
+	/// </summary>
+	EnterDigit,
+
+	/// <summary>
+	/// Tap the pencil, so that the next digits are candidates.
+	/// </summary>
+	TakeNotes,
 
 	/// <summary>
 	/// Tap a cell twice.

@@ -24,7 +24,8 @@ public partial class EntryPage : ContentPage
 		grid.Changed += SaveDraft;
 
 		Board.Show(grid);
-		Board.SelectedDigit = 1;
+		if (!Settings.IsCellFirst)
+			Board.SelectedDigit = 1;
 		Refresh();
 	}
 
@@ -34,6 +35,13 @@ public partial class EntryPage : ContentPage
 
 	void OnDigitTapped(object? sender, int digit)
 	{
+		if (Settings.IsCellFirst)
+		{
+			if (Board.SelectedCell is Position cell)
+				grid.ToggleValue(cell, digit);
+			return;
+		}
+
 		Board.SelectedDigit = digit;
 		Board.SelectedCell = null;
 		Refresh();

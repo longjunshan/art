@@ -30,24 +30,27 @@
             <BoardView x:Name="Board" CellTapped="OnCellTapped" CandidateHeld="OnCandidateHeld" />
 
             <Keypad x:Name="Keypad" HidesCompleteDigits="True" DigitTapped="OnDigitTapped">
-                <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Afficher tous les candidats">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnFillCandidatesTapped" />
-                    </Border.GestureRecognizers>
-                    <Image Source="{AppThemeBinding Light=candidates.png, Dark=candidates_dark.png}" Style="{StaticResource ActionIcon}" />
-                </Border>
-                <Border Grid.Column="1" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Demander une astuce">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnHintTapped" />
-                    </Border.GestureRecognizers>
-                    <Image Source="{AppThemeBinding Light=hint.png, Dark=hint_dark.png}" Style="{StaticResource ActionIcon}" />
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler le dernier coup (appui long : recommencer la grille)">
-                    <Grid>
-                        <HoldKey x:Name="UndoKey" Tapped="OnUndoTapped" Held="OnUndoHeld" />
-                        <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" InputTransparent="True" />
-                    </Grid>
-                </Border>
+                <Grid x:Name="ActionKeys" Grid.ColumnSpan="3" ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                    <Border Style="{StaticResource ActionKey}" ToolTipProperties.Text="Afficher tous les candidats">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnFillCandidatesTapped" />
+                        </Border.GestureRecognizers>
+                        <Image Source="{AppThemeBinding Light=candidates.png, Dark=candidates_dark.png}" Style="{StaticResource ActionIcon}" />
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Demander une astuce">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnHintTapped" />
+                        </Border.GestureRecognizers>
+                        <Image Source="{AppThemeBinding Light=hint.png, Dark=hint_dark.png}" Style="{StaticResource ActionIcon}" />
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource ActionKey}" ToolTipProperties.Text="Annuler le dernier coup (appui long : recommencer la grille)">
+                        <Grid>
+                            <HoldKey x:Name="UndoKey" Tapped="OnUndoTapped" Held="OnUndoHeld" />
+                            <Image Source="{AppThemeBinding Light=undo.png, Dark=undo_dark.png}" Style="{StaticResource ActionIcon}" InputTransparent="True" />
+                        </Grid>
+                    </Border>
+                    <NotesKey x:Name="NotesKey" Grid.Column="3" Tapped="OnNotesTapped" />
+                </Grid>
             </Keypad>
 
             <HintPanel x:Name="HintPanel"

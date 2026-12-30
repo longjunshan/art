@@ -13,19 +13,22 @@ public partial class SettingsPage : ContentPage
 	const int ThemesPerRow = 3;
 
 	readonly ThemeKey[] themeKeys;
+	readonly Button cellFirstButton;
+	readonly Button digitFirstButton;
 	readonly Button[] petButtons;
 
 	public SettingsPage()
 	{
 		InitializeComponent();
 		themeKeys = [.. ColorTheme.All.Select(CreateThemeKey)];
-		petButtons = [.. Pet.All.Select((pet, index) => CreatePetButton(pet.Name, index))];
+		cellFirstButton = AddButton(InputButtons, "Case d'abord", () => Settings.IsCellFirst = true);
+		digitFirstButton = AddButton(InputButtons, "Chiffre d'abord", () => Settings.IsCellFirst = false);
+		petButtons = [.. Pet.All.Select((pet, index) => AddButton(PetButtons, pet.Name, () => Settings.PetIndex = index))];
 
 		var lesson = Lesson.Chains;
 		var grid = new SudokuGrid(lesson.Puzzle);
 		grid.Restore(lesson.Digits, lesson.Candidates);
 		Preview.Show(grid);
-		Preview.SelectedDigit = lesson.Steps[0].Digit;
 
 		Refresh();
 	}
@@ -42,29 +45,38 @@ public partial class SettingsPage : ContentPage
 		return key;
 	}
 
-	Button CreatePetButton(string name, int index)
+	Button AddButton(Grid buttons, string text, Action choose)
 	{
-		var button = new Button { Text = name };
+		var button = new Button { Text = text };
 		button.Clicked += (_, _) =>
 		{
-			Settings.PetIndex = index;
+			choose();
 			Refresh();
 		};
-		PetButtons.Add(button, index);
+		buttons.Add(button, buttons.Count);
 		return button;
 	}
 
 	void Refresh()
 	{
 		((App)Application.Current!).ApplyTheme();
-		Preview.Refresh();
+		Preview.SelectedCell = Settings.IsCellFirst ? new Position(4, 4) : null;
+		Preview.SelectedDigit = Settings.IsCellFirst ? null : 9;
 
 		foreach (var key in themeKeys)
 			key.Update(isSelected: key.Theme == Settings.Theme);
+		Update(cellFirstButton, isSelected: Settings.IsCellFirst);
+		Update(digitFirstButton, isSelected: !Settings.IsCellFirst);
+		InputLabel.Text = Settings.IsCellFirst
+			? "Touchez une case, puis un chiffre. Le crayon sert à noter."
+			: "Touchez un chiffre, puis une case : une fois pour noter, deux fois pour poser.";
 		foreach (var (index, button) in petButtons.Index())
-			button.Style = (Style)Application.Current.Resources[index == Settings.PetIndex ? "PanelPrimaryButton" : "PanelSecondaryButton"];
+			Update(button, isSelected: index == Settings.PetIndex);
 		PlayerNameLabel.Text = Settings.PlayerName == "" ? "Choisir" : Settings.PlayerName;
 	}
+
+	static void Update(Button button, bool isSelected) =>
+		button.Style = (Style)Application.Current!.Resources[isSelected ? "PanelPrimaryButton" : "PanelSecondaryButton"];
 
 	async void OnPlayerNameTapped(object? sender, TappedEventArgs e)
 	{

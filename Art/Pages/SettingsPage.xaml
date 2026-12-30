@@ -16,6 +16,14 @@
 
             <Border Style="{StaticResource Panel}" Padding="16,12">
                 <VerticalStackLayout Spacing="8">
+                    <Label Text="Saisie" FontSize="16" />
+                    <Grid x:Name="InputButtons" ColumnDefinitions="*,*" ColumnSpacing="8" />
+                    <Label x:Name="InputLabel" TextColor="{DynamicResource SecondaryText}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Panel}" Padding="16,12">
+                <VerticalStackLayout Spacing="8">
                     <Label Text="Animal" FontSize="16" />
                     <Grid x:Name="PetButtons" ColumnDefinitions="*,*,*" ColumnSpacing="8" />
                 </VerticalStackLayout>

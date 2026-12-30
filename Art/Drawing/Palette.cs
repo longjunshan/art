@@ -97,7 +97,7 @@ public class Palette
 			PrimaryDark = theme.ReadableOn(Colors.White, 4.6),
 			PrimaryMedium = background.BlendTo(theme, 0.62f),
 			PrimaryLight = primaryLight,
-			PrimaryPale = background.BlendTo(theme, 0.1f),
+			PrimaryPale = background.BlendTo(theme, 0.15f),
 			StatusBar = isDark ? primaryLight : theme,
 
 			Note = Pick("#B8651B", "#C87428"),
